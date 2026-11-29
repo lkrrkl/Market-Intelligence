@@ -277,7 +277,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <div id="rec" style="font-size:13px;line-height:1.55">Carga un activo para obtener la recomendación según indicadores y señales.</div>
 <details class="nt" open><summary>▾ Detalle de las señales</summary><div id="recsig" class="sgs"></div></details>
 <div id="recexp" style="margin-top:12px;padding-top:10px;border-top:1px solid #2b343d;font-size:12px;line-height:1.6;color:#98a2ad">La explicación aparecerá aquí cuando cargues un activo.</div>
-<details class="nt"><summary>ℹ Cómo se calcula la recomendación</summary><div class="note">Cada señal vota de −1 a +1 con un peso: tendencia, momentum, RSI/Bollinger, volumen, zonas, proyección, rebote, noticias, fundamentales o derivados, social y validación histórica. La recomendación combina ese voto con el puntaje combinado y reglas de seguridad (resultados próximos, sobrecompra, noticias negativas) y se ajusta a tu perfil y filosofía: puede convertir una compra en «no encaja» o una venta técnica en «mantener». ○ = dato informativo o no disponible (no vota). No es asesoría financiera.</div></details></section><section class="card" id="stratbox"><div class="ch"><h2>Encaje con tu estrategia</h2><span class="mu" id="stsub">—</span></div><div id="stb" style="font-size:12px;line-height:1.6">Carga un activo para ver si encaja con tu perfil y tu filosofía, y qué haría tu estrategia a corto y largo plazo.</div><div id="sts" class="sgs"></div></section><section class="card"><div class="ch"><h2>Rangos de compra</h2><span class="mu" id="rgt">—</span></div><label class="mu">Capital disponible (USD) para calcular tamaños</label><input id="cap" type="number" inputmode="decimal" min="0" oninput="LS('mi_cap',this.value);rg()" style="margin-bottom:8px"><div class="rgs" id="rgb"><div class="mu">Carga un activo.</div></div><details class="nt"><summary>ℹ Cómo se calculan los rangos</summary><div class="note">Zonas = retrocesos medidos en oscilaciones semanales del activo (volatilidad reciente); stop bajo la zona; objetivo según la relación riesgo/beneficio indicada. La probabilidad de llegar a la zona es una aproximación estadística (sin tendencia) a 30 días. No es asesoría financiera.</div></details></section><section class="card"><div class="ch"><h2>Validación de la señal</h2><span class="mu" id="bth">—</span><select id="bhz" style="width:auto" onchange="cur&&cur.m&&extras(cur,{v:cur.m.v,ts:cur.m.ts})"><option>7</option><option selected>30</option><option>90</option></select></div><div class="g4" id="btg"></div><div class="st" id="bvd"></div><div class="note" id="plog">Registro de predicciones: sin datos aún.</div><details class="nt"><summary>ℹ Cómo se valida la señal</summary><div class="note">Backtest: el puntaje técnico recalculado día a día sobre el histórico y lo que pasó 30 días después. Las observaciones se solapan y la muestra es limitada: es una guía de confianza, no una garantía.</div></details></section></div>
+<details class="nt"><summary>ℹ Cómo se calcula la recomendación</summary><div class="note">Cada señal vota de −1 a +1 con un peso: tendencia, momentum, RSI/Bollinger, volumen, zonas, proyección, rebote, noticias, fundamentales o derivados, social y validación histórica. La recomendación combina ese voto con el puntaje combinado y reglas de seguridad (resultados próximos, sobrecompra, noticias negativas) y se ajusta a tu perfil y filosofía: puede convertir una compra en «no encaja» o una venta técnica en «mantener». ○ = dato informativo o no disponible (no vota). No es asesoría financiera.</div></details></section><section class="card" id="stratbox"><div class="ch"><h2>Encaje con tu estrategia</h2><span class="mu" id="stsub">—</span></div><div id="stb" style="font-size:12px;line-height:1.6">Carga un activo para ver si encaja con tu perfil y tu filosofía, y qué haría tu estrategia a corto y largo plazo.</div><div id="sts" class="sgs"></div></section><section class="card"><div class="ch"><h2>Rangos de compra</h2><span class="mu" id="rgt">—</span></div><label class="mu">Capital disponible (USD) para calcular tamaños</label><input id="cap" type="number" inputmode="decimal" min="0" oninput="LS('mi_cap',this.value);rg()" style="margin-bottom:8px"><div class="rgs" id="rgb"><div class="mu">Carga un activo.</div></div><details class="nt"><summary>ℹ Cómo se calculan los rangos</summary><div class="note">Zonas = retrocesos medidos en oscilaciones semanales del activo (volatilidad reciente); stop bajo la zona; objetivo según la relación riesgo/beneficio indicada. La probabilidad de llegar a la zona es una aproximación estadística (sin tendencia) a 30 días. No es asesoría financiera.</div></details></section><section class="card"><div class="ch"><h2>Validación de la señal</h2><span class="mu" id="bth">—</span><select id="bhz" style="width:auto" onchange="cur&&cur.m&&extras(cur,{v:cur.m.v,ts:cur.m.ts})"><option>7</option><option selected>30</option><option>90</option></select></div><div class="g4" id="btg"></div><div class="st" id="bvd"></div><div id="btsim"></div><div class="note" id="plog">Registro de predicciones: sin datos aún.</div><details class="nt"><summary>ℹ Cómo se valida la señal</summary><div class="note">Backtest: el puntaje técnico recalculado día a día sobre el histórico y lo que pasó 30 días después. Las observaciones se solapan y la muestra es limitada: es una guía de confianza, no una garantía.</div></details></section></div>
 <div class="pn" id="pn-pf"><section class="card"><div class="ch"><h2>Portafolio</h2><span><button class="btn s sm" onclick="pfRefresh()" title="Actualizar precios y señales">↻</button> <button class="btn s sm" id="pfremove-toggle" onclick="pfToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="pfNew()">＋ Añadir activo</button> <button class="btn s sm" id="csv" onclick="csv()">CSV</button></span></div><div id="pfremove-panel" class="pfremove-panel"></div><div id="pfb"></div></section><section class="card"><div class="ch"><h2>Rendimiento desde la compra</h2><span class="mu" id="pfperf-note"></span></div><div id="pfperf"><span class="mu">Añade activos al portafolio para ver cuál se revaloriza mejor.</span></div></section><section class="card"><div class="ch"><h2>Prioridad de compra</h2></div><label class="pfinv">Monto a invertir (USD)<input id="pfinv" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 100" oninput="pfAllocSoon()"></label><div id="pfalloc"><span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span></div></section><section class="card"><div class="ch"><h2>Seguimiento</h2><span><button class="btn s sm" id="wlremove-toggle" onclick="wlToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="wlNew()">＋ Añadir activo</button></span></div><div id="wlremove-panel" class="pfremove-panel"></div><div id="wl"><span class="mu">Vacío</span></div></section></div>
 <div class="pn" id="pn-cf"><section class="card" id="pfcard"><div class="ch"><h2>Perfil de inversor</h2><span class="mu" id="pfhz">—</span></div><div class="ctl2"><div><label class="mu">Perfil de riesgo</label><select id="selp" onchange="setPref(this.value,null)"></select></div><div><label class="mu">Filosofía de inversión</label><select id="self" onchange="setPref(null,this.value)"></select></div></div><div class="note" id="pfd"></div></section><section class="card"><div class="ch"><h2>Herramientas</h2></div><div class="tl"><button class="btn s" onclick="xls()">⬇ Exportar a Excel</button><button class="btn s" id="fsb" onclick="goFS()" hidden>⛶ Pantalla completa</button><button class="btn b" id="inb" onclick="instApp()" hidden>📲 Instalar app</button></div></section><section class="card"><div class="ch"><h2>Respaldo</h2></div><div class="tl"><button class="btn s" onclick="bkExport()">⬇ Exportar respaldo (JSON)</button><button class="btn s" onclick="$('bkfile').click()">⬆ Importar respaldo</button><input type="file" id="bkfile" accept="application/json,.json" hidden onchange="bkImport(this)"></div><div class="st" id="bkmsg"></div><div class="note">Incluye tu cartera (con cada compra), seguimiento, perfil, capital y registro de predicciones. No incluye tus claves de API. Todo se guarda solo en este navegador: haz un respaldo antes de limpiar datos o cambiar de teléfono.</div></section><section class="card"><div class="ch"><h2>Datos</h2></div><label class="mu">Alpha Vantage (respaldo de acciones, opcional)</label><input id="ak" type="password" placeholder="Opcional" oninput="key=this.value.trim();LS('mi_ak',key)"><label class="mu" style="display:block;margin-top:8px">Finnhub (fundamentales y resultados, gratis)</label><input id="fk" type="password" placeholder="Opcional" oninput="fk=this.value.trim();LS('mi_fk',fk)"><label class="mu" style="display:block;margin-top:8px">Proxy propio (Cloudflare Worker, opcional; recarga después)</label><input id="pxy" placeholder="https://tu-worker.workers.dev/?u=" oninput="LS('mi_px',this.value.trim())">
 <details class="nt"><summary>ℹ Fuentes de datos</summary><div class="note">Cripto: CoinGecko, CryptoCompare, Binance Futures (funding/OI), alternative.me (Fear &amp; Greed). xStocks: precios e histórico diario de Kraken (pares tokenizados). Acciones tradicionales: Yahoo Finance (directo o proxy), Finnhub (con clave). Social: Reddit y StockTwits (pueden bloquearse por CORS); X y flujos a exchanges requieren APIs de pago. Claves guardadas solo en este navegador. Logos: CoinGecko/FMP/Parqet. Herramienta informativa, no asesoría financiera.</div></details></section><div class="foot">Market Intelligence · versión móvil<br>Herramienta informativa; no constituye asesoría financiera.</div></div>
@@ -437,9 +437,9 @@ const j=await jget('https://query1.finance.yahoo.com/v1/finance/search?quotesCou
 /* ---- históricos ---- */
 async function hCrypto(a){const s=a.symbol.toUpperCase();if(!STB.includes(a.symbol.toLowerCase()))try{const k=await jget(`https://api.binance.com/api/v3/klines?symbol=${s}USDT&interval=1d&limit=1000`,D);if(Array.isArray(k)&&k.length>=200){const v=k.map(x=>+x[4]);return{v,ts:k.map(x=>x[0]),vo:k.map(x=>+x[7]),q:{price:a.price??v.at(-1),chg:a.chg??pct(v.at(-1),v.at(-2))},src:'Binance'}}}catch(e){}try{return await hCryptoAlt(a)}catch(e){}return hCryptoCG(a)}
 async function hCryptoCG(a){const pv=+$('period')?.value||365;const days=pv>=99999?'max':(pv>=3650?3650:pv>=1825?1825:Math.max(365,pv));const j=await jget(CG+`coins/${a.id}/market_chart?vs_currency=usd&days=${days}&interval=daily`,D);const P=(j.prices||[]).map((p,i)=>[p[0],p[1],j.total_volumes&&j.total_volumes[i]?j.total_volumes[i][1]:null]).filter(p=>p[1]),v=P.map(p=>p[1]),ts=P.map(p=>p[0]),vo=P.map(p=>p[2]);if(v.length<30)throw new Error('CoinGecko no devolvió suficiente histórico (posible límite de consultas, reintenta en 1 min).');return{v,ts,vo,q:{price:a.price??v.at(-1),chg:a.chg??pct(v.at(-1),v.at(-2))},src:'CoinGecko'}}
-async function hStock(a,q){if(!a.etf&&XS.has(a.symbol)){await xsSync();return hXStock(a)}let er;const nd=+($('period')?$('period').value:90),ranges=q?['1y']:nd>=99999?['max','10y','5y']:nd>1825?['10y','5y']:['5y','2y','1y'];
-for(const r of ranges)for(const h of ['query1','query2']){try{const j=await jget(`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=${r}&interval=1d&events=div`),r0=j.chart.result[0],q0=r0.indicators.quote[0],P=q0.close.map((x,i)=>[r0.timestamp[i]*1e3,x,q0.volume?q0.volume[i]:null]).filter(x=>x[1]!=null),v=P.map(x=>x[1]),ts=P.map(x=>x[0]),vo=P.map(x=>x[2]);if(v.length<30)throw new Error('Yahoo devolvió pocos datos');return{v,ts,vo,dvs:Object.values((r0.events&&r0.events.dividends)||{}).map(d=>({t:d.date*1e3,a:d.amount})).sort((x,y)=>x.t-y.t),q:{price:v.at(-1),chg:pct(v.at(-1),v.at(-2))},src:'Yahoo Finance ('+r+')'}}catch(e){er=e}}
-if(!key)throw new Error('No se pudo leer Yahoo Finance ('+(er&&er.message||'sin respuesta')+'). Es fin de semana o hay bloqueo CORS: configura un proxy o API Key de Alpha Vantage en "Datos".');
+async function hStock(a,q){const xs=!a.etf&&XS.has(a.symbol);if(xs&&q){await xsSync();return hXStock(a)}let xq=null;if(xs){try{await xsSync();xq=await krakenQuote(a)}catch(e){}}let er;const nd=+($('period')?$('period').value:90),ranges=q?['1y']:nd>=99999?['max','10y','5y']:nd>1825?['10y','5y']:['5y','2y','1y'];
+for(const r of (xs?ranges.slice(0,1):ranges))for(const h of (xs?['query1']:['query1','query2'])){try{const j=await jget(`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(a.symbol)}?range=${r}&interval=1d&events=div`),r0=j.chart.result[0],q0=r0.indicators.quote[0],P=q0.close.map((x,i)=>[r0.timestamp[i]*1e3,x,q0.volume?q0.volume[i]:null]).filter(x=>x[1]!=null),v=P.map(x=>x[1]),ts=P.map(x=>x[0]),vo=P.map(x=>x[2]);if(v.length<30)throw new Error('Yahoo devolvió pocos datos');if(xq&&Math.abs(xq.price/v.at(-1)-1)>.25)throw new Error('El precio de Yahoo no coincide con el xStock de Kraken');return{v,ts,vo,dvs:Object.values((r0.events&&r0.events.dividends)||{}).map(d=>({t:d.date*1e3,a:d.amount})).sort((x,y)=>x.t-y.t),q:{price:v.at(-1),chg:pct(v.at(-1),v.at(-2))},src:'Yahoo Finance ('+r+')'}}catch(e){er=e}}
+if(xs){await xsSync();return hXStock(a)}if(!key)throw new Error('No se pudo leer Yahoo Finance ('+(er&&er.message||'sin respuesta')+'). Es fin de semana o hay bloqueo CORS: configura un proxy o API Key de Alpha Vantage en "Datos".');
 const j=await jget(`https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${a.symbol}&outputsize=full&apikey=${encodeURIComponent(key)}`,D),s=j['Time Series (Daily)'];if(!s)throw new Error(j.Note||j.Information||'Alpha Vantage sin datos.');const E0=Object.entries(s).sort((x,y)=>x[0]<y[0]?-1:1).slice(-1260),v=E0.map(x=>+x[1]['4. close']),ts=E0.map(x=>Date.parse(x[0])),vo=E0.map(x=>+x[1]['5. volume']);return{v,ts,vo,q:{price:v.at(-1),chg:pct(v.at(-1),v.at(-2))},src:'Alpha Vantage'}}
 /* ---- dividendos (Yahoo: events=div) y reinversión ---- */
 function divCalc(dvs,v,ts){
@@ -877,9 +877,9 @@ const so=a.so;if(so&&(so.s!=null||so.tw!=null)){const c=[],t=[];if(so.s!=null){c
 else add(G7,'Sentimiento social',0,0,'N/D (Reddit/StockTwits pueden bloquearse por CORS)');
 const bt=a.bt;
 if(bt&&bt.edge!=null)add(G8,'Backtest de la señal',bt.edge>5?.6:bt.edge>-5?0:-.8,1,`Señal ALCISTA vs base: ${bt.edge>=0?'+':''}${fmt(bt.edge,0)} pts (${bt.alc.n} casos)${bt.reb&&bt.reb.n?` · rebote confirmado: ${fmt(bt.reb.up,0)}% sube (${bt.reb.n})`:''}`);
-else add(G8,'Backtest de la señal',0,0,bt?'Pocos casos alcistas: no se puede validar':'Calculando…');
+else add(G8,'Backtest de la señal',0,0,bt?'Pocos casos alcistas: no se puede validar':'Calculando…'); if(bt&&bt.sim)add(G8,'Estrategia vs comprar y mantener',bt.sim.vote,bt.sim.few?0:1,bt.sim.txt); else add(G8,'Estrategia vs comprar y mantener',0,0,bt?'Histórico insuficiente para simular (menos de 150 sesiones)':'Calculando…');
 const W=S.filter(s=>s.w>0),net=W.reduce((x,s)=>x+s.d*s.w,0)/W.reduce((x,s)=>x+s.w,0);
-const PR=PROF[prof()],earn=dte!=null&&dte<=7,negNews=a.ns&&a.ns.s<PR.nn,btBad=bt&&bt.edge!=null&&bt.edge<=-5,conf=last>m.e10||macdUp,reb=PR.reb&&dd<=PR.rebDD&&op>=PR.rebOp;
+const PR=PROF[prof()],earn=dte!=null&&dte<=7,negNews=a.ns&&a.ns.s<PR.nn,btBad=bt&&((bt.edge!=null&&bt.edge<=-5)||(bt.sim&&bt.sim.bad)),conf=last>m.e10||macdUp,reb=PR.reb&&dd<=PR.rebDD&&op>=PR.rebOp;
 let V;
 if(negNews&&net<PR.nnNet)V={sh:'EVITAR',cls:'bear',dir:-1,rg:-1,title:'EVITAR: noticias negativas',text:'🔴 <b>Las noticias recientes son claramente negativas</b> y el resto de las señales no lo compensa. Evita abrir posición hasta que cambie el relato; si ya tienes, protege con stop.',miss:'Un cambio de tono en las noticias y un cierre sobre EMA10 con MACD mejorando.'};
 else if(comb<=PR.sellComb||net<=PR.sellNet||(rsi>PR.sellRsi&&!macdUp&&net<PR.sellRsiNet))V={sh:'VENDER / EVITAR',cls:'bear',dir:-1,rg:-1,title:'VENDER / EVITAR',text:'🔴 <b>Sesgo bajista o sobrecompra.</b> Puntaje débil, señales mayormente en contra, o RSI alto con momentum deteriorándose. No persigas el precio; si tienes posición, valora reducir o proteger con stop. No es una orden automática.',miss:'Recuperar SMA20/SMA50 con MACD positivo, o un enfriamiento del RSI hacia 50–60 sin romper soportes.'};
@@ -1142,7 +1142,7 @@ load=bz(load);scan=bz(scan);initCrypto=bz(initCrypto);
 const Phi=x=>{const t=1/(1+.2316419*Math.abs(x)),p=.3989423*Math.exp(-x*x/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
 let RGS=[];
 function ranges(a){const m=a.m,P=a.price||m.last,w=Math.max(.01,Math.min(.2,m.sd*Math.sqrt(5))),T=TD(30,a.type),cap=+(LS('mi_cap')||1000),pz=h=>h>=P?1:Math.min(1,2*Phi(Math.log(h/P)/(m.sd*Math.sqrt(T))));
-return[['Más seguro','🛡',.5,1.5,3,.75,2.5,'var(--gr)'],['Moderado','⚖',1,.5,1.5,1.25,2,'var(--au)'],['Más arriesgado','🔥',1.5,0,.5,2,1.5,'var(--rd)']].map(([n,ic,rp,ha,la,sm,rr,col])=>{rp=rp*PROF[prof()].rk;const hi=P*(1-ha*w),lo=P*(1-la*w),e=(hi+lo)/2,stop=Math.max(lo*.2,lo*(1-sm*w)),rk0=e-stop,tg=e+rr*rk0,qty=Math.min(cap*rp/100/rk0,cap*PROF[prof()].maxPos/e);return{n,ic,lo,hi,e,stop,tg,rr,pz:pz(hi),qty,rp,col}})}
+return[['Más seguro','🛡',.5,1.5,3,.75,2.5,'var(--gr)'],['Moderado','⚖',1,.5,1.5,1.25,2,'var(--au)'],['Más arriesgado','🔥',1.5,0,.5,2,1.5,'var(--rd)']].map(([n,ic,rp,ha,la,sm,rr,col])=>{rp=rp*PROF[prof()].rk;const hi=P*(1-ha*w),lo=P*(1-la*w),e=(hi+lo)/2,stop=atrStop(a,e,lo,sm,n),rk0=e-stop,tg=e+rr*rk0,qty=Math.min(cap*rp/100/rk0,cap*PROF[prof()].maxPos/e);return{n,ic,lo,hi,e,stop,tg,rr,pz:pz(hi),qty,rp,col}})}
 function rg(){const a=cur;if(!a||!a.m)return;RGS=ranges(a);if(phil()==='index'){rgIdx(a);return}const rec=a.rcm?a.rcm.rg:((a.comb||0)>=60?1:0);
 $('rgt').textContent=`Precio ${money(a.price)} · oscilación semanal ±${fmt(Math.min(20,a.m.sd*Math.sqrt(5)*100),1)}%`;
 $('rgb').innerHTML=RGS.map((r,i)=>`<div class="rgc" style="border-color:${i===rec?r.col:''}"><h3 style="color:${r.col}">${r.ic} ${r.n}${i===rec?' · sugerido':''}</h3>Compra <b>${money(r.lo)} – ${money(r.hi)}</b><br><span class="mu">${sg(pct(r.lo,a.price))} a ${sg(pct(r.hi,a.price))} vs hoy</span><br>Stop <b>${money(r.stop)}</b> <span class="mu">(${sg(pct(r.stop,r.e))})</span><br>Objetivo <b>${money(r.tg)}</b> <span class="mu">(${sg(pct(r.tg,r.e))} · R:R 1:${r.rr})</span><br>Prob. de llegar a la zona (30 d): <b>${fmt(r.pz*100,0)}%</b><br>Tamaño: <b>${fmt(r.qty,r.qty<1?4:2)}</b> uds ≈ ${money(r.qty*r.e)} <span class="mu">(riesgo ${+r.rp.toFixed(2)}% del capital)</span><div style="margin-top:8px;display:flex;gap:6px"><button class="btn s sm" onclick="rgAdd(${i})">＋ Portafolio</button></div></div>`)
@@ -1457,6 +1457,127 @@ function fkNotice(a){
 function fkGo(){goTab('cf');setTimeout(()=>{const e=$('fk');if(e){e.scrollIntoView({block:'center'});e.focus()}},120)}
 const _renderStrat=renderStrat;
 renderStrat=function(a,V0,V){_renderStrat(a,V0,V);const b=$('stb');if(b)b.insertAdjacentHTML('beforeend',fkNotice(a))};
+/* ===== PASO 3 · rigor de las señales ===== */
+let CALIB_OFF=false,CALC={ref:null,len:-1,dirty:true,v:{}};
+const BT_COST=0.002; // 0,2 % por operación y por lado (comisión + deslizamiento): ajústalo a tu exchange
+
+/* --- 1) Estrategia vs comprar y mantener --- */
+/* Reglas fijadas de antemano, no ajustadas a los datos: entra con puntaje técnico ≥ 60, sale bajo 50 (histéresis para no operar en cada vaivén).
+   La señal se calcula al cierre del día i y se mantiene durante el día i+1. En efectivo no rinde nada. */
+function btSim(m){
+  const v=m.v,n=v.length,hs=m.hsA;
+  if(n<150||!hs||!hs.length)return null;
+  const R=rsiS(v),S={s20:m.s20,s50:m.s50,s200:m.s200,R,hs},start=Math.max(n>400?200:(n>120?50:30),n-1000);
+  let inpos=false,eq=1,bh=1-BT_COST,pkS=1,pkB=bh,ddS=0,ddB=0,entries=0,closed=0,wins=0,inDays=0,entryEq=1;
+  const eqS=[],eqB=[];
+  for(let i=start;i<n-1;i++){
+    const sc=tscore(v,i,S);
+    if(!inpos&&sc>=60){inpos=true;eq*=1-BT_COST;entries++;entryEq=eq}
+    else if(inpos&&sc<50){inpos=false;eq*=1-BT_COST;closed++;if(eq>entryEq)wins++}
+    const r=v[i+1]/v[i]-1;
+    if(inpos){eq*=1+r;inDays++}
+    bh*=1+r;
+    pkS=Math.max(pkS,eq);pkB=Math.max(pkB,bh);
+    ddS=Math.max(ddS,(pkS-eq)/pkS);ddB=Math.max(ddB,(pkB-bh)/pkB);
+    eqS.push(eq);eqB.push(bh);
+  }
+  const N=eqS.length;if(N<60)return null;
+  const fS=eqS[N-1]*(inpos?1-BT_COST:1),fB=eqB[N-1]*(1-BT_COST),mid=N>>1,hr=(a,b)=>(a/b-1)*100;
+  const st={ret:(fS-1)*100,dd:ddS*100,trades:entries,time:inDays/N*100,win:closed?wins/closed*100:null},bhm={ret:(fB-1)*100,dd:ddB*100};
+  const e1=hr(eqS[mid],1)-hr(eqB[mid],1-BT_COST),e2=hr(eqS[N-1],eqS[mid])-hr(eqB[N-1],eqB[mid]);
+  const ex=st.ret-bhm.ret,sc=ex+.5*(bhm.dd-st.dd),few=entries<3;
+  const good=!few&&sc>10&&e1>0&&e2>0,bad=!few&&sc<-15&&e2<0,vote=few?0:good?.6:bad?-.8:sc<-5?-.3:0;
+  const pc=x=>(x>=0?'+':'')+fmt(x,1)+'%';
+  const txt='Señal '+pc(st.ret)+' vs comprar y mantener '+pc(bhm.ret)+' · caída máx. '+fmt(st.dd,0)+'% vs '+fmt(bhm.dd,0)+'% · mitades '+pc(e1)+' / '+pc(e2)+' · '+entries+' operaciones'+(few?' (pocas: no concluyente)':'');
+  return{days:N,st,bh:bhm,e1,e2,sc,few,good,bad,vote,txt};
+}
+function renderSim(a){
+  const el=$('btsim');if(!el)return;
+  const s=a.bt&&a.bt.sim;
+  if(!s){el.innerHTML=a.m&&a.m.v.length<150?'<div class="note">Estrategia vs comprar y mantener: histórico insuficiente (menos de 150 sesiones).</div>':'';return}
+  const pc=x=>(x>=0?'+':'')+fmt(x,1)+'%',mm=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v" style="color:${c||''}">${v}</div><div class="h">${h}</div></div>`;
+  const verdict=s.few?'Pocas operaciones: no se puede concluir.':s.good?'La señal superó a comprar y mantener en las dos mitades.':s.bad?'La señal rindió peor que comprar y mantener, también en la mitad reciente: no la tomes como argumento a favor.':'Resultado mixto o inestable: la ventaja, si existe, no se sostiene en todo el período.';
+  el.innerHTML=`<div class="ch" style="margin:14px 0 8px"><h2>Estrategia vs comprar y mantener</h2><span class="mu">${s.days} sesiones · costos ${fmt(BT_COST*100,1)}% por lado</span></div><div class="g4">`+
+    mm('Con la señal',pc(s.st.ret),s.st.trades+' operaciones · '+fmt(s.st.time,0)+'% del tiempo invertido',s.st.ret>=s.bh.ret?'var(--gr)':'var(--rd)')+
+    mm('Comprar y mantener',pc(s.bh.ret),'Con costos de entrada y salida')+
+    mm('Caída máx. (señal)','−'+fmt(s.st.dd,1)+'%','Peor racha desde un máximo')+
+    mm('Caída máx. (comprar y mantener)','−'+fmt(s.bh.dd,1)+'%','Peor racha desde un máximo')+
+    `</div><div class="st">Ventaja de la señal por mitades: 1.ª ${pc(s.e1)} · 2.ª ${pc(s.e2)} (puntos porcentuales). ${verdict} Las reglas están fijadas de antemano, no se ajustaron a este activo; aun así es un solo recorrido histórico y no garantiza resultados futuros.</div>`;
+}
+const _extras=extras;
+extras=function(a,h){
+  _extras(a,h);
+  try{
+    if(a.bt&&a.m){
+      if(a.m._sim===undefined)a.m._sim=btSim(a.m);
+      a.bt.sim=a.m._sim;renderSim(a);recommend(a);
+    }
+  }catch(e){console.error(e)}
+};
+
+/* --- 2) Stops con ATR y mínimo reciente --- */
+/* ATR aproximado con cierres: suavizado de Wilder del cambio absoluto diario (el histórico guardado no trae máximos ni mínimos). */
+function atrCalc(v,p=14){
+  if(v.length<=p+1)return null;
+  let s=0;for(let i=1;i<=p;i++)s+=Math.abs(v[i]-v[i-1]);
+  let a=s/p;for(let i=p+1;i<v.length;i++)a=(a*(p-1)+Math.abs(v[i]-v[i-1]))/p;
+  return a;
+}
+const ATRP={'Más seguro':[2.5,40],'Moderado':[2,20],'Más arriesgado':[1.5,10]}; // [múltiplos de ATR, sesiones del mínimo]
+function atrStop(a,e,lo,sm,n){
+  const m=a.m,v=m.v,atr=atrCalc(v),cfg=ATRP[n]||[2,20];
+  if(!atr)return Math.max(lo*.2,lo*(1-sm*Math.max(.01,Math.min(.2,m.sd*Math.sqrt(5)))));
+  const sw=Math.min(...v.slice(-cfg[1]));
+  return Math.max(lo*.2,Math.min(e-cfg[0]*atr,sw-.25*atr));
+}
+const _rg=rg;
+rg=function(){
+  _rg();
+  const a=cur;if(!a||!a.m||phil()==='index'||!$('rgb'))return;
+  const atr=atrCalc(a.m.v);if(!atr)return;
+  $('rgb').insertAdjacentHTML('beforeend',`<div class="mu" style="grid-column:1/-1;font-size:11px">Stop = el más bajo entre <b>entrada − k×ATR</b> y el <b>mínimo reciente − 0,25×ATR</b> (k = 2,5 / 2 / 1,5 y 40 / 20 / 10 sesiones según el rango). ATR(14) aprox. ${money(atr)} (${fmt(atr/a.m.last*100,1)}% del precio), calculado con cierres: sin máximos ni mínimos intradía.</div>`);
+};
+
+/* --- 3) Calibración de la banda del 80 % con tu registro --- */
+/* Para cada predicción resuelta: u = distancia del resultado real a la mediana, medida en "mitades de banda" (en log, lado por lado).
+   Si la banda fuera perfecta, el 80 % de los u sería ≤ 1. El factor es el percentil 80 de u. Se pide un mínimo de 40 predicciones. */
+function calibInfo(type){
+  if(CALC.ref!==LG||CALC.len!==LG.length||CALC.dirty)CALC={ref:LG,len:LG.length,dirty:false,v:{}};
+  if(CALC.v[type])return CALC.v[type];
+  const U=[];
+  LG.forEach(x=>{
+    if(String(x.k).split(':')[0]!==type||!Array.isArray(x.pr))return;
+    x.pr.forEach(q=>{
+      if(!(q.r>0)||!(q.b>0)||!(q.lo>0)||!(q.hi>q.b)||!(q.b>q.lo))return;
+      const z=Math.log(q.r/q.b);U.push(z>=0?z/Math.log(q.hi/q.b):-z/Math.log(q.b/q.lo));
+    });
+  });
+  let f=1;
+  if(U.length>=40){U.sort((a,b)=>a-b);f=Math.max(.7,Math.min(2,U[Math.min(U.length-1,Math.floor(U.length*.8))]))}
+  return CALC.v[type]={f,n:U.length,cov:U.length?U.filter(u=>u<=1).length/U.length*100:null};
+}
+const _A=A;
+A=function(v,type,vo){
+  const m=_A(v,type,vo),pb0=m.pb;
+  m.pb=function(k){
+    const r=pb0.call(this,k);if(CALIB_OFF)return r;
+    const f=calibInfo(type).f;if(f===1)return r;
+    return{lo:r.b*Math.pow(r.lo/r.b,f),b:r.b,hi:r.b*Math.pow(r.hi/r.b,f)};
+  };
+  return m;
+};
+/* el registro guarda siempre la banda SIN calibrar, para no aplicar el ajuste dos veces */
+const _logPred=logPred;
+logPred=function(a){CALIB_OFF=true;try{_logPred(a)}finally{CALIB_OFF=false}};
+const _evalLog=evalLog;
+evalLog=function(a,h){_evalLog(a,h);CALC.dirty=true};
+const _lgSum=lgSum;
+lgSum=function(){
+  _lgSum();
+  const el=$('plog');if(!el)return;
+  const line=(t,nm)=>{const c=calibInfo(t);return '<br><b>Calibración · '+nm+':</b> '+(c.n>=40?'banda ×'+fmt(c.f,2)+' aplicada (cobertura bruta '+fmt(c.cov,0)+'% en '+c.n+' predicciones)':'sin ajuste (faltan predicciones resueltas: '+c.n+' de 40)')};
+  el.insertAdjacentHTML('beforeend',line('crypto','cripto')+line('stock','acciones y xStocks'));
+};
 addEventListener('resize',()=>chart());$('period').addEventListener('change',()=>{
   const need=+$('period').value;
   if(cur&&cur.m&&(need>(cur.need||0)&&(need>=99999||TD(need,cur.type)>cur.m.v.length+10))){st('Cargando más historial…');load(cur)}
