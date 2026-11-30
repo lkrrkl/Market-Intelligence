@@ -1792,11 +1792,56 @@ $$=id=>document.getElementById(id);
 let dp=null;
 /* manifiesto generado desde la propia página (un solo archivo) */
 try{
+/* manifiesto + íconos generados en la página (moneda más pequeña, más fondo) */
+(function(){
   const base=location.href.split('#')[0];
-  const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'fullscreen',display_override:['fullscreen','standalone'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],
-  icons:[{src:I192,sizes:'192x192',type:'image/png',purpose:'any'},{src:I512,sizes:'512x512',type:'image/png',purpose:'any'},{src:IM512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
-  $$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
-}catch(e){}
+  const src=new Image();
+  function make(size,scale,bg){
+    const c=document.createElement('canvas');c.width=c.height=size;
+    const x=c.getContext('2d');
+    x.fillStyle=bg;x.fillRect(0,0,size,size);
+    const s=size*scale,o=(size-s)/2;
+    x.imageSmoothingQuality='high';
+    x.drawImage(src,o,o,s,s);
+    return c.toDataURL('image/png');
+  }
+  function bgColor(){
+    try{
+      const c=document.createElement('canvas');c.width=c.height=8;
+      const x=c.getContext('2d');x.drawImage(src,0,0,8,8);
+      const d=x.getImageData(1,1,1,1).data;
+      return d[3]<200?'#0a0d11':'rgb('+d[0]+','+d[1]+','+d[2]+')';
+    }catch(e){return '#0a0d11'}
+  }
+  function build(icons,touch){
+    const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'fullscreen',display_override:['fullscreen','standalone'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
+    $$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+    if(touch){
+      document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=touch);
+    }
+  }
+  src.onload=()=>{
+    try{
+      const bg=bgColor();
+      const any192=make(192,.80,bg),any512=make(512,.80,bg),mask512=make(512,.58,bg),touch=make(180,.74,bg);
+      build([
+        {src:any192,sizes:'192x192',type:'image/png',purpose:'any'},
+        {src:any512,sizes:'512x512',type:'image/png',purpose:'any'},
+        {src:mask512,sizes:'512x512',type:'image/png',purpose:'maskable'}
+      ],touch);
+    }catch(e){fallback()}
+  };
+  /* respaldo: si algo falla, usa los íconos originales */
+  function fallback(){
+    build([
+      {src:I192,sizes:'192x192',type:'image/png',purpose:'any'},
+      {src:I512,sizes:'512x512',type:'image/png',purpose:'any'},
+      {src:IM512,sizes:'512x512',type:'image/png',purpose:'maskable'}
+    ]);
+  }
+  src.onerror=fallback;
+  src.src=IM512;
+})();
 /* service worker opcional: solo si subes sw.js junto a la página */
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 if(sa())document.documentElement.classList.add('sa');
