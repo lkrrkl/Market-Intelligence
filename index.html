@@ -675,9 +675,9 @@ async function xsSync(){if(XSPROM)return XSPROM;XSPROM=(async()=>{
  catch(e){XSI=' (Kraken no disponible; precios xStocks no verificados)';if(tb==='stock'&&$('ul'))$('ul').innerHTML=rows('stock')}
 })();try{return await XSPROM}finally{XSPROM=null}}
 function krakenResult(j){const r=j&&j.result;if(!r)return null;const k=Object.keys(r).find(x=>x!=='last');return k?r[k]:null}
-async function krakenQuote(a){const pair=XSP[a.symbol];if(!pair)throw new Error('Kraken no tiene par xStock para '+a.symbol);const j=await jget('https://api.kraken.com/0/public/Ticker?pair='+encodeURIComponent(pair)+'&asset_class=tokenized_asset');if(j.error&&j.error.length)throw new Error(j.error.join(', '));const q=krakenResult(j);if(!q||!q.c||!q.c[0])throw new Error('Kraken no devolvió ticker para '+a.symbol);const price=+q.c[0],open=+q.o;return{price,chg:open?pct(price,open):null,high:+q.h?.[1]||null,low:+q.l?.[1]||null}}
+async function krakenQuote(a){const pair=XSP[a.symbol]||XSP[luluNorm(a.symbol)];if(!pair)throw new Error('Kraken no tiene par xStock para '+a.symbol);const j=await jget('https://api.kraken.com/0/public/Ticker?pair='+encodeURIComponent(pair)+'&asset_class=tokenized_asset');if(j.error&&j.error.length)throw new Error(j.error.join(', '));const q=krakenResult(j);if(!q||!q.c||!q.c[0])throw new Error('Kraken no devolvió ticker para '+a.symbol);const price=+q.c[0],open=+q.o;return{price,chg:open?pct(price,open):null,high:+q.h?.[1]||null,low:+q.l?.[1]||null}}
 async function hXStock(a){
- const pair=XSP[a.symbol];if(!pair)throw new Error('No se encontró el par tokenizado de '+a.symbol+' en Kraken. Reintenta la sincronización del catálogo.');
+ const pair=XSP[a.symbol]||XSP[luluNorm(a.symbol)];if(!pair)throw new Error('No se encontró el par tokenizado de '+a.symbol+' en Kraken. Reintenta la sincronización del catálogo.');
  const j=await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+((+$('period')?.value||90)>=1825?'10080':'1440')+'&asset_class=tokenized_asset');
  if(j.error&&j.error.length)throw new Error(j.error.join(', '));const k=krakenResult(j);
  if(!Array.isArray(k)||k.length<30)throw new Error('Kraken no devolvió suficiente histórico para '+a.symbol);
@@ -1120,7 +1120,7 @@ function pfPick(i){PFSEL=PFLIST[i]||null;PFCOLL=!!PFSEL;try{$('pfsearch').blur()
 function pfSelect(t,s){PFSEL=(U[t]||[]).find(a=>a.symbol===s)||null;if(PFSEL){pfRenderAssets();pfPreview(true)}}
 async function pfPreview(force){const el=$('pfpreview');if(!el)return;if(!PFSEL){el.innerHTML='';return}const sel=PFSEL;if(force||!PFPX||PFPX.f!==sel){el.innerHTML='<span class="mu">Buscando precio…</span>';const r=await pxInfo(sel).catch(()=>null);if(sel!==PFSEL)return;PFPX={f:sel,r}}if(sel!==PFSEL)return;const r=PFPX.r;if(!r||!r.price){el.innerHTML='<span class="mu">No se pudo obtener el precio ahora. Puedes añadir el activo igualmente; se reintentará solo.</span>';return}const q=+$('pfqty').value,val=PFMODE==='pf'&&q>0?` · Valor de ${fmt(q,q<1?6:4)} u.: <b>${money(q*r.price)}</b>`:'';el.innerHTML=`Precio actual: <b>${money(r.price)}</b> <small>(${E(r.src)}${r.stale?' · dato guardado':''})</small>${val}`}
 function pfLots(x){if(!Array.isArray(x.lots)||!x.lots.length){const t=+String(x.id||'').replace(/\D/g,'');x.lots=[{t:t>1e12?t:Date.now(),qty:+x.qty||0,price:+x.lastPrice>0?+x.lastPrice:null,est:true}]}return x.lots}
-function findAsset(x){return(U[x.type]||[]).find(a=>a.symbol===x.symbol)||{type:x.type,id:x.assetId||x.id||x.symbol,symbol:x.symbol,name:x.name||x.symbol,img:x.img}}
+function findAsset(x){const list=U[x.type]||[];let a=list.find(a=>a.symbol===x.symbol);if(!a&&x.type==='stock'){const n=typeof luluNorm==='function'?luluNorm(x.symbol):String(x.symbol||'').toUpperCase().replace(/X$/,'');a=list.find(a=>a.symbol===n||a.symbol.toUpperCase()===n)}return a||{type:x.type,id:x.assetId||x.id||x.symbol,symbol:x.symbol,name:x.name||x.symbol,img:x.img}}
 const SIGCACHE=new Map();
 function makeSignal(a,m){const pr=PROF[prof()],ph=phil(),rsi=m.rsi,pb=m.bb&&m.bb.pb,trend=m.s200&&m.last>m.s200[nLast(m)],zone=zoneState(m,120);let buyR=prof()==='cons'?27:prof()==='mod'?30:35,sellR=prof()==='cons'?68:prof()==='mod'?72:75;if(ph==='growth')sellR+=3;if(ph==='income')sellR+=5;if(ph==='index')sellR+=7;if(ph==='value')sellR+=1;const oversold=zone.k==='buy'||(rsi<=buyR&&(pb<.28||m.dd<=-12)&&(!trend||m.last<m.s50[nLast(m)]*1.03)),overbought=zone.k==='sell'||(rsi>=sellR&&(pb>.72||m.last>m.s20[nLast(m)]*1.07));if(overbought)return{kind:'sell',label:'ATENCIÓN · SOBRECOMPRA',desc:`${zone.k==='sell'?zone.t:'RSI '+fmt(rsi,1)+' y bandas de Bollinger en zona alta.'} Zona técnica de resistencia/venta. ${ph==='index'||ph==='income'?'No implica vender automáticamente: respeta el rebalanceo o la tesis de ingresos.':'Evalúa reducir exposición o asegurar ganancias.'}`};if(oversold)return{kind:'buy',label:'COMPRA · SOBREVENTA',desc:`${zone.k==='buy'?zone.t:'RSI '+fmt(rsi,1)+' y bandas de Bollinger en zona baja.'} Zona de soporte. ${prof()==='cons'?'Espera confirmación de giro y limita el tamaño.':'Considera una entrada gradual y confirma el rebote.'}`};return{kind:'hold',label:'MANTENER',desc:`RSI ${fmt(rsi,1)}; no hay una condición clara de sobrecompra ni sobreventa para el perfil ${pr.n} y la filosofía ${PHIL[ph].n}.`}}
 function nLast(m){return m.v.length-1}
@@ -1133,10 +1133,13 @@ const ROT_XS=[['AAPL','Apple','AAPLx'],['AMZN','Amazon','AMZNx'],['GOOGL','Alpha
 const ROT_STABLE=new Set(['DAI','USDT','USDC','USDP','PYUSD','RDOC','USDS']);
 const ROT_GOLD=new Set(['PAXG','XAUT','GLD']);
 const ROT_CACHE=new Map();let ROT_RESULTS=[],ROT_BUSY=false;
-const LULU_C=new Set(ROT_CRYPTO.map(x=>x[0])),LULU_X=new Set(ROT_XS.map(x=>x[0]));
+const LULU_C=new Set(ROT_CRYPTO.map(x=>x[0])),LULU_X=new Set([...ROT_XS.map(x=>x[0]),...ROT_XS.map(x=>String(x[2]||'').toUpperCase().replace(/X$/,''))]);
+/* También acepta tickers con sufijo x de Lulubit/Kraken (GOOGLx, AAPLx, etc.) */
+ROT_XS.forEach(([s,,code])=>{LULU_X.add(s);if(code){LULU_X.add(String(code).toUpperCase());LULU_X.add(String(code).toUpperCase().replace(/X$/,''))}});
 const ROT_ALIAS={MATIC:{symbol:'pol',id:'polygon-ecosystem-token'}};
-function luluOk(x){const s=String(x.symbol||'').toUpperCase();return x.type==='crypto'?LULU_C.has(s):LULU_X.has(s)}
-function luluClass(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
+function luluNorm(sym){const s=String(sym||'').toUpperCase();if(LULU_X.has(s))return s;if(s.endsWith('X')&&LULU_X.has(s.slice(0,-1)))return s.slice(0,-1);const hit=ROT_XS.find(([, ,c])=>String(c).toUpperCase()===s||String(c).toUpperCase().replace(/X$/,'')===s);return hit?hit[0]:s}
+function luluOk(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto')return LULU_C.has(s);return LULU_X.has(s)||LULU_X.has(luluNorm(s))}
+function luluClass(x){const s=luluNorm(x.symbol);if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
 const ROT_W={cons:{trend:.20,mom:.11,entry:.25,macd:.07,risk:.37},mod:{trend:.25,mom:.16,entry:.23,macd:.09,risk:.27},agr:{trend:.28,mom:.23,entry:.21,macd:.09,risk:.19}};
 const ROT_RK={cons:.9,mod:.55,agr:.3},ROT_GAP={cons:12,mod:10,agr:8};
 function rotUniverse(){
@@ -1172,7 +1175,7 @@ function rotProjTxt(x,h){const f=v=>v==null?'—':sg(v),a='3 m: '+f(x.proj90),b=
 function rotRisk(v){return v<25?'Bajo':v<50?'Moderado':v<80?'Alto':'Muy alto'}
 async function rotLoad(a){const k=a.type+'|'+a.symbol,c=ROT_CACHE.get(k);if(c&&Date.now()-c.t<9e5)return c.v;let h;
  if(a.type==='crypto'){try{h=await hCrypto(a)}catch(e){const al=ROT_ALIAS[a.rotCode||String(a.symbol).toUpperCase()];if(!al)throw e;h=await hCrypto({...a,...al})}}
- else{await xsSync();try{h=await hStock(findAsset(a))}catch(e){if(!XSP[a.symbol])throw new Error('Sin histórico para '+(a.rotCode||a.symbol));h=await hXStock(a)}}
+ else{await xsSync();const base={...a,symbol:luluNorm(a.symbol)};try{h=await hStock(findAsset(base)||base)}catch(e){if(!XSP[base.symbol]&&!XSP[a.symbol])throw new Error('Sin histórico para '+(a.rotCode||a.symbol));h=await hXStock(XSP[base.symbol]?base:a)}}
  if(!h?.v||h.v.length<60)throw new Error('Histórico insuficiente');const m=A(h.v,a.type,h.vo),v={h,m};ROT_CACHE.set(k,{t:Date.now(),v});return v}
 /* correlación media (ponderada por valor) con el resto de la cartera, sin contar la posición que se vende */
 async function rotPortCorr(h,selfKey,exclKey){
@@ -1765,7 +1768,7 @@ function fxManual(v){
 }
 
 /* --- penalización en la prioridad de compra: peso excesivo y correlación con el resto --- */
-const pkey=x=>x.type+'|'+x.symbol;
+const pkey=x=>{const s=x.type==='stock'&&typeof luluNorm==='function'?luluNorm(x.symbol):x.symbol;return x.type+'|'+s};
 const cKey=(a,b)=>a<b?a+'#'+b:b+'#'+a;
 function pfAdjust(c,sc,share){
   if(sc==null)return null;
