@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d11"><meta name="color-scheme" content="dark">
@@ -236,7 +237,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 .allist{display:grid;gap:7px}.alrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:9px;border:1px solid #29343e;border-radius:10px;background:rgba(255,255,255,.018)}.alrow.on{border-color:#2f6b57}.alsym{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.alsym img{width:21px!important;height:21px!important;min-width:21px;border-radius:50%;object-fit:contain}
 .altag{font-size:9px;font-weight:800;padding:3px 6px;border-radius:7px;border:1px solid currentColor}.altag.t1{color:#2fd6a0}.altag.t2{color:#8fd6c8}.altag.t3{color:#8fa4b8}.altag.t4{color:#ffb45e}.altag.na{color:#98a2ad}
 .alamt{text-align:right;font-weight:800;font-size:15px;color:var(--au)}.alamt small{display:block;font-weight:500;font-size:10px;color:var(--mu)}
-.albar{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:#1a232c;overflow:hidden}.albar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#46515d,#2fd6a0);border-radius:7px}.albar span{position:relative;font-size:9px;font-weight:800;padding-left:7px;line-height:14px}
+.albar{grid-column:1/-1;position:relative;height:20px;border-radius:10px;background:#1a232c;overflow:hidden}.albar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#46515d,#2fd6a0);border-radius:10px}.albar span{position:absolute;inset:0;display:flex;align-items:center;padding-left:9px;font-size:12px;font-weight:800;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6)}
 .alwhy{grid-column:1/-1;font-size:10.5px;color:var(--mu);line-height:1.5}
 .pfpreview{font-size:12px;margin:6px 0;min-height:16px}.pfpreview small{color:var(--mu)}
 .wlrow .wlname{grid-column:1;grid-row:1}.wlrow .wlprice{grid-column:2;grid-row:1}
@@ -280,7 +281,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <details class="nt" open><summary>▾ Detalle de las señales</summary><div id="recsig" class="sgs"></div></details>
 <div id="recexp" style="margin-top:12px;padding-top:10px;border-top:1px solid #2b343d;font-size:12px;line-height:1.6;color:#98a2ad">La explicación aparecerá aquí cuando cargues un activo.</div>
 <details class="nt"><summary>ℹ Cómo se calcula la recomendación</summary><div class="note">Cada señal vota de −1 a +1 con un peso: tendencia, momentum, RSI/Bollinger, volumen, zonas, proyección, rebote, noticias, fundamentales o derivados, social y validación histórica. La recomendación combina ese voto con el puntaje combinado y reglas de seguridad (resultados próximos, sobrecompra, noticias negativas) y se ajusta a tu perfil y filosofía: puede convertir una compra en «no encaja» o una venta técnica en «mantener». ○ = dato informativo o no disponible (no vota). No es asesoría financiera.</div></details></section><section class="card" id="stratbox"><div class="ch"><h2>Encaje con tu estrategia</h2><span class="mu" id="stsub">—</span></div><div id="stb" style="font-size:12px;line-height:1.6">Carga un activo para ver si encaja con tu perfil y tu filosofía, y qué haría tu estrategia a corto y largo plazo.</div><div id="sts" class="sgs"></div></section><section class="card"><div class="ch"><h2>Rangos de compra</h2><span class="mu" id="rgt">—</span></div><label class="mu">Capital disponible (USD) para calcular tamaños</label><input id="cap" type="number" inputmode="decimal" min="0" oninput="LS('mi_cap',this.value);rg()" style="margin-bottom:8px"><div class="rgs" id="rgb"><div class="mu">Carga un activo.</div></div><details class="nt"><summary>ℹ Cómo se calculan los rangos</summary><div class="note">Zonas = retrocesos medidos en oscilaciones semanales del activo (volatilidad reciente); stop bajo la zona; objetivo según la relación riesgo/beneficio indicada. La probabilidad de llegar a la zona es una aproximación estadística (sin tendencia) a 30 días. No es asesoría financiera.</div></details></section><section class="card"><div class="ch"><h2>Validación de la señal</h2><span class="mu" id="bth">—</span><select id="bhz" style="width:auto" onchange="cur&&cur.m&&extras(cur,{v:cur.m.v,ts:cur.m.ts})"><option>7</option><option selected>30</option><option>90</option></select></div><div class="g4" id="btg"></div><div class="st" id="bvd"></div><div id="btsim"></div><div class="note" id="plog">Registro de predicciones: sin datos aún.</div><details class="nt"><summary>ℹ Cómo se valida la señal</summary><div class="note">Backtest: el puntaje técnico recalculado día a día sobre el histórico y lo que pasó 30 días después. Las observaciones se solapan y la muestra es limitada: es una guía de confianza, no una garantía.</div></details></section></div>
-<div class="pn" id="pn-pf"><section class="card"><div class="ch"><h2>Portafolio</h2><span><button class="btn s sm" onclick="pfRefresh()" title="Actualizar precios y señales">↻</button> <button class="btn s sm" id="pfremove-toggle" onclick="pfToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="pfNew()">＋ Añadir activo</button> <button class="btn s sm" id="csv" onclick="csv()">CSV</button></span></div><div id="pfremove-panel" class="pfremove-panel"></div><div id="pfb"></div></section><section class="card"><div class="ch"><h2>Rendimiento desde la compra</h2><span class="mu" id="pfperf-note"></span></div><div id="pfperf"><span class="mu">Añade activos al portafolio para ver cuál se revaloriza mejor.</span></div></section><section class="card" id="riskbox"><div class="ch"><h2>Riesgo del portafolio</h2><span class="mu" id="risksub">—</span></div><div id="riskb"><span class="mu">Añade activos al portafolio para medir su riesgo conjunto.</span></div></section><section class="card" id="rebbox"><div class="ch"><h2>Rebalanceo</h2><span class="mu" id="rebsub">—</span></div><div id="rebb"><span class="mu">Añade al menos 2 activos para ver pesos objetivo.</span></div></section><section class="card"><div class="ch"><h2>Prioridad de compra</h2></div><label class="pfinv">Monto a invertir<span style="display:flex;gap:8px;margin-top:4px"><select id="pfcur" style="width:96px" onchange="LS('mi_cur',this.value);pfAllocSoon()"><option value="USD">USD</option><option value="CRC">CRC ₡</option></select><input id="pfinv" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 100" oninput="pfAllocSoon()" style="margin-top:0"></span></label><div id="pfalloc"><span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span></div></section><section class="card" id="rotbox"><div class="ch"><h2>Rotación inteligente</h2><span class="mu">47 instrumentos autorizados</span></div><div class="note">Cuando una posición sea candidata a <b>ROTACIÓN RECOMENDADA</b>, compara alternativas exclusivamente entre las 35 criptomonedas y los 12 xStocks autorizados. Evalúa tendencia, momentum, volatilidad, caída desde máximos y escenarios estadísticos a 3 y 6 meses.</div><div class="ctl2" style="margin:8px 0"><div><label class="mu">Posición con rotación recomendada</label><select id="rotTarget" onchange="rotClear()"><option value="">Esperando señales de cartera…</option></select></div><div><label class="mu">Horizonte de evaluación</label><select id="rotHorizon" onchange="rotClear()"><option value="both">3 y 6 meses</option><option value="90">3 meses</option><option value="180">6 meses</option></select></div></div><button class="btn" id="rotBtn" onclick="rotScan()" disabled>⌕ Analizar alternativas</button><div id="rotResult" style="margin-top:10px"><span class="mu">El análisis se habilitará cuando exista al menos una posición candidata a rotación.</span></div></section><section class="card"><div class="ch"><h2>Seguimiento</h2><span><button class="btn s sm" id="wlremove-toggle" onclick="wlToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="wlNew()">＋ Añadir activo</button></span></div><div id="wlremove-panel" class="pfremove-panel"></div><div id="wl"><span class="mu">Vacío</span></div></section></div>
+<div class="pn" id="pn-pf"><section class="card"><div class="ch"><h2>Portafolio</h2><span><button class="btn s sm" onclick="pfRefresh()" title="Actualizar precios y señales">↻</button> <button class="btn s sm" id="pfremove-toggle" onclick="pfToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="pfNew()">＋ Añadir activo</button> <button class="btn s sm" id="csv" onclick="csv()">CSV</button></span></div><div id="pfremove-panel" class="pfremove-panel"></div><div id="pfb"></div></section><section class="card"><div class="ch"><h2>Rendimiento desde la compra</h2><span class="mu" id="pfperf-note"></span></div><div id="pfperf"><span class="mu">Añade activos al portafolio para ver cuál se revaloriza mejor.</span></div></section><section class="card" id="riskbox"><div class="ch"><h2>Riesgo del portafolio</h2><span class="mu" id="risksub">—</span></div><div id="riskb"><span class="mu">Añade activos al portafolio para medir su riesgo conjunto.</span></div></section><section class="card" id="rebbox"><div class="ch"><h2>Rebalanceo</h2><span class="mu" id="rebsub">—</span></div><div id="rebb"><span class="mu">Añade al menos 2 activos para ver pesos objetivo.</span></div></section><section class="card"><div class="ch"><h2>Prioridad de compra</h2></div><label class="pfinv">Monto a invertir<span style="display:flex;gap:8px;margin-top:4px"><select id="pfcur" style="width:96px" onchange="LS('mi_cur',this.value);pfAllocSoon()"><option value="USD">USD</option><option value="CRC">CRC ₡</option></select><input id="pfinv" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 100" oninput="pfAllocSoon()" style="margin-top:0"></span></label><div id="pfalloc"><span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span></div></section><section class="card" id="rotbox"><div class="ch"><h2>Rotación inteligente</h2><span class="mu">47 instrumentos de Lulubit</span></div><div class="note">Cuando una posición esté en <b>sobrecompra</b> (candidata a rotación), compara alternativas exclusivamente entre las 35 criptomonedas y los 12 xStocks de Lulubit. La puntuación pondera tendencia, momentum, calidad de la entrada (RSI, Bollinger y extensión), volatilidad según tu perfil, caída desde máximos, y mide la correlación con el resto de tu cartera. Los escenarios a 3 y 6 meses se muestran solo como referencia. No aplica a la filosofía indexada.</div><div class="ctl2" style="margin:8px 0"><div><label class="mu">Posición en sobrecompra</label><select id="rotTarget" onchange="rotClear()"><option value="">Esperando señales de cartera…</option></select></div><div><label class="mu">Horizonte de evaluación</label><select id="rotHorizon" onchange="rotClear()"><option value="both">3 y 6 meses</option><option value="90">3 meses</option><option value="180">6 meses</option></select></div><div><label class="mu">Destino</label><select id="rotDest" onchange="rotClear()"><option value="all">Todo Lulubit</option><option value="same">Mismo tipo que la posición</option></select></div><div><label class="mu">Costo por operación (%)</label><input id="rotCost" type="number" min="0" step="0.1" inputmode="decimal" value="1" oninput="LS('mi_rotcost',this.value);rotClear()"></div></div><button class="btn" id="rotBtn" onclick="rotScan()" disabled>⌕ Analizar alternativas</button><div id="rotResult" style="margin-top:10px"><span class="mu">El análisis se habilitará cuando exista al menos una posición en sobrecompra.</span></div></section><section class="card"><div class="ch"><h2>Seguimiento</h2><span><button class="btn s sm" id="wlremove-toggle" onclick="wlToggleRemove()">− Eliminar activo</button> <button class="btn s sm" onclick="wlNew()">＋ Añadir activo</button></span></div><div id="wlremove-panel" class="pfremove-panel"></div><div id="wl"><span class="mu">Vacío</span></div></section></div>
 <div class="pn" id="pn-cf"><section class="card" id="pfcard"><div class="ch"><h2>Perfil de inversor</h2><span class="mu" id="pfhz">—</span></div><div class="ctl2"><div><label class="mu">Perfil de riesgo</label><select id="selp" onchange="setPref(this.value,null)"></select></div><div><label class="mu">Filosofía de inversión</label><select id="self" onchange="setPref(null,this.value)"></select></div></div><div class="note" id="pfd"></div></section><section class="card"><div class="ch"><h2>Herramientas</h2></div><div class="tl"><button class="btn s" onclick="xls()">⬇ Exportar a Excel</button><button class="btn s" id="fsb" onclick="goFS()" hidden>⛶ Pantalla completa</button><button class="btn b" id="inb" onclick="instApp()">📲 Instalar app</button></div><div class="note" id="instmsg" style="display:none"></div></section><section class="card"><div class="ch"><h2>Tipo de cambio (USD → CRC)</h2><button class="btn s sm" onclick="fxRefresh(true)">↻ Actualizar</button></div><div class="st" id="fxst">—</div><label class="mu" style="display:block;margin-top:8px">Tipo de cambio manual (₡ por US$ 1), opcional</label><input id="fxm" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. el de compra o venta de tu banco" oninput="fxManual(this.value)"><div class="note">Sirve para mostrar tu cartera en colones junto al dólar y para escribir montos en colones. Si escribes un valor manual, tiene prioridad sobre el automático. Es una referencia: tu banco o exchange puede aplicar otro tipo de cambio.</div></section><section class="card"><div class="ch"><h2>Respaldo</h2></div><div class="tl"><button class="btn s" onclick="bkExport()">⬇ Exportar respaldo (JSON)</button><button class="btn s" onclick="$('bkfile').click()">⬆ Importar respaldo</button><input type="file" id="bkfile" accept="application/json,.json" hidden onchange="bkImport(this)"></div><div class="st" id="bkmsg"></div><div class="note">Incluye tu cartera (con cada compra), seguimiento, perfil, capital y registro de predicciones. No incluye tus claves de API. Todo se guarda solo en este navegador: haz un respaldo antes de limpiar datos o cambiar de teléfono.</div></section><section class="card"><div class="ch"><h2>Datos</h2></div><label class="mu">Alpha Vantage (respaldo de acciones, opcional)</label><input id="ak" type="password" placeholder="Opcional" oninput="key=this.value.trim();LS('mi_ak',key)"><label class="mu" style="display:block;margin-top:8px">Finnhub (fundamentales y resultados, gratis)</label><input id="fk" type="password" placeholder="Opcional" oninput="fk=this.value.trim();LS('mi_fk',fk)"><label class="mu" style="display:block;margin-top:8px">Proxy propio (Cloudflare Worker, opcional; recarga después)</label><input id="pxy" placeholder="https://tu-worker.workers.dev/?u=" oninput="LS('mi_px',this.value.trim())">
 <details class="nt"><summary>ℹ Fuentes de datos</summary><div class="note">Cripto: CoinGecko, CryptoCompare, Binance Futures (funding/OI), alternative.me (Fear &amp; Greed). xStocks: precios e histórico diario de Kraken (pares tokenizados). Acciones tradicionales: Yahoo Finance (directo o proxy), Finnhub (con clave). Social: Reddit y StockTwits (pueden bloquearse por CORS); X y flujos a exchanges requieren APIs de pago. Claves guardadas solo en este navegador. Logos: CoinGecko/FMP/Parqet. Herramienta informativa, no asesoría financiera.</div></details></section><div class="foot">Market Intelligence · versión móvil<br>Herramienta informativa; no constituye asesoría financiera.</div></div>
 </main></div><nav class="bn" id="bn"><button data-t="mk" class="on" onclick="goTab('mk')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg><span>Mercado</span></button><button data-t="an" onclick="goTab('an')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M3 21h18"/></svg><span>Análisis</span></button><button data-t="st" onclick="goTab('st')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><span>Estrategia</span></button><button data-t="pf" onclick="goTab('pf')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18"/></svg><span>Cartera</span></button><button data-t="cf" onclick="goTab('cf')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -1132,47 +1133,83 @@ const ROT_XS=[['AAPL','Apple','AAPLx'],['AMZN','Amazon','AMZNx'],['GOOGL','Alpha
 const ROT_STABLE=new Set(['DAI','USDT','USDC','USDP','PYUSD','RDOC','USDS']);
 const ROT_GOLD=new Set(['PAXG','XAUT','GLD']);
 const ROT_CACHE=new Map();let ROT_RESULTS=[],ROT_BUSY=false;
+const LULU_C=new Set(ROT_CRYPTO.map(x=>x[0])),LULU_X=new Set(ROT_XS.map(x=>x[0]));
+const ROT_ALIAS={MATIC:{symbol:'pol',id:'polygon-ecosystem-token'}};
+function luluOk(x){const s=String(x.symbol||'').toUpperCase();return x.type==='crypto'?LULU_C.has(s):LULU_X.has(s)}
+function luluClass(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
+const ROT_W={cons:{trend:.20,mom:.11,entry:.25,macd:.07,risk:.37},mod:{trend:.25,mom:.16,entry:.23,macd:.09,risk:.27},agr:{trend:.28,mom:.23,entry:.21,macd:.09,risk:.19}};
+const ROT_RK={cons:.9,mod:.55,agr:.3},ROT_GAP={cons:12,mod:10,agr:8};
 function rotUniverse(){
  const c=ROT_CRYPTO.map(([symbol,name,id])=>{const found=U.crypto.find(a=>a.symbol.toUpperCase()===symbol);return found?{...found,rotCode:symbol,rotName:name,rotGroup:ROT_STABLE.has(symbol)?'Reserva':ROT_GOLD.has(symbol)?'Oro':'Cripto'}:{type:'crypto',id,symbol:symbol.toLowerCase(),name,rotCode:symbol,rotName:name,rotGroup:ROT_STABLE.has(symbol)?'Reserva':ROT_GOLD.has(symbol)?'Oro':'Cripto'}});
  const x=ROT_XS.map(([symbol,name,code])=>({type:'stock',id:symbol,symbol,name,rotCode:code,rotName:name,rotGroup:symbol==='SPY'||symbol==='QQQ'?'ETF tokenizado':symbol==='GLD'?'Oro':'Acción tokenizada'}));
  return [...c,...x];
 }
-function rotTargets(){return PF.filter(x=>x.signal&&x.signal.kind==='sell'&&(+x.qty||0)>1e-9)}
-function rotRenderTargets(){const sel=$('rotTarget'),btn=$('rotBtn'),out=$('rotResult');if(!sel||!btn)return;const prev=sel.value,items=rotTargets();sel.innerHTML=items.length?items.map(x=>`<option value="${E(x.type+'|'+x.symbol)}">ROTACIÓN RECOMENDADA · ${E(x.symbol.toUpperCase())} · ${E(x.name||x.symbol)}</option>`).join(''):'<option value="">No hay posiciones con señal REDUCIR</option>';if(items.some(x=>x.type+'|'+x.symbol===prev))sel.value=prev;btn.disabled=!items.length||ROT_BUSY;if(!items.length&&out&&!ROT_BUSY)out.innerHTML='<span class="mu">No hay posiciones con rotación recomendada. Cuando una posición presente señal de salida, podrás comparar sustitutos dentro del universo autorizado.</span>'}
+function rotTargets(){if(phil()==='index')return[];return PF.filter(x=>x.signal&&x.signal.kind==='sell'&&(+x.qty||0)>1e-9&&!ROT_STABLE.has(String(x.symbol).toUpperCase()))}
+function rotRenderTargets(){const sel=$('rotTarget'),btn=$('rotBtn'),out=$('rotResult');if(!sel||!btn)return;const prev=sel.value,items=rotTargets(),pas=phil()==='index';sel.innerHTML=items.length?items.map(x=>`<option value="${E(x.type+'|'+x.symbol)}">SOBRECOMPRA · ${E(x.symbol.toUpperCase())} · ${E(x.name||x.symbol)}</option>`).join(''):`<option value="">${pas?'Filosofía pasiva: no se rota por señales':'No hay posiciones en sobrecompra'}</option>`;if(items.some(x=>x.type+'|'+x.symbol===prev))sel.value=prev;btn.disabled=!items.length||ROT_BUSY;if(!items.length&&out&&!ROT_BUSY)out.innerHTML=pas?'<span class="mu">Tu filosofía es indexada/pasiva: no se rota por señales técnicas. Rebalancea una vez al año o con aportes nuevos (ver Rebalanceo).</span>':'<span class="mu">No hay posiciones en sobrecompra. Cuando una posición lo esté, podrás comparar sustitutos dentro de los 47 instrumentos de Lulubit.</span>'}
 function rotClear(){if($('rotResult'))$('rotResult').innerHTML='<span class="mu">Pulsa «Analizar alternativas» para actualizar la comparación.</span>';ROT_RESULTS=[]}
 function rotTargetAsset(){const k=$('rotTarget')?.value||'',x=PF.find(a=>a.type+'|'+a.symbol===k);return x||null}
 function rotClamp(x,a=0,b=100){return Math.max(a,Math.min(b,x))}
 function rotCorr(h1,h2){if(!h1?.v||!h1?.ts||!h2?.v||!h2?.ts)return null;const day=t=>Math.floor((t<1e11?t*1000:t)/864e5),a=new Map(),b=new Map();h1.ts.forEach((t,i)=>{if(h1.v[i]>0)a.set(day(t),h1.v[i])});h2.ts.forEach((t,i)=>{if(h2.v[i]>0)b.set(day(t),h2.v[i])});const ds=[...a.keys()].filter(d=>b.has(d)).sort((x,y)=>x-y).slice(-100);if(ds.length<35)return null;const ra=[],rb=[];for(let i=1;i<ds.length;i++){ra.push(Math.log(a.get(ds[i])/a.get(ds[i-1])));rb.push(Math.log(b.get(ds[i])/b.get(ds[i-1])))}const ma=ra.reduce((s,x)=>s+x,0)/ra.length,mb=rb.reduce((s,x)=>s+x,0)/rb.length;let cov=0,va=0,vb=0;for(let i=0;i<ra.length;i++){const x=ra[i]-ma,y=rb[i]-mb;cov+=x*y;va+=x*x;vb+=y*y}return va&&vb?cov/Math.sqrt(va*vb):null}
-function rotScore(a,m,corr){
- const n=m.v.length-1,last=m.last,s20=m.s20[n],s50=m.s50[n],s200=m.s200[n];
+function rotScore(a,m,corr,horizon){
+ const n=m.v.length-1,last=m.last,s20=m.s20[n],s50=m.s50[n],s200=m.s200[n],pf=prof(),W=ROT_W[pf]||ROT_W.mod;
  const trend=(last>s20?25:0)+(last>s50?35:0)+(last>s200?40:0);
  const mom=rotClamp(50+(m.mom90||0)*1.15);
- const rsi=m.rsi>=45&&m.rsi<=65?100:m.rsi<30?35:m.rsi<45?70:m.rsi<=75?75:25;
+ /* calidad de la entrada: castiga la sobrecompra (RSI, Bollinger y extensión sobre la media de 20) */
+ const rs=m.rsi,rsiS=rs>=40&&rs<=60?100:rs<30?45:rs<40?75:rs<=70?70:rs<=75?40:15;
+ const pb=m.bb&&m.bb.pb!=null?m.bb.pb:.5,pbS=pb<=.8?100:rotClamp(100-(pb-.8)*350);
+ const ext=s20>0?(last/s20-1)*100:0,extS=ext<=3?100:rotClamp(100-(ext-3)*8);
+ const entry=rsiS*.5+pbS*.25+extS*.25;
  const macd=m.hist>m.hist1?100:25;
- const vol=Math.max(0,m.vol||0),risk=rotClamp(100-vol*.55-Math.max(0,Math.abs(m.dd||0)-20)*.35);
- let proj90=null,proj180=null,forecast=50;try{const p=m.pj(90);if(p&&p.b>0){proj90=pct(p.b,last);forecast=rotClamp(50+rotClamp(proj90,-30,30)*1.25)}}catch(e){}try{const p=m.pj(180);if(p&&p.b>0)proj180=pct(p.b,last)}catch(e){}
- let score=trend*.25+mom*.24+rsi*.12+macd*.10+risk*.19+forecast*.10;
+ const vol=Math.max(0,m.vol||0),risk=rotClamp(100-vol*(ROT_RK[pf]||.55)-Math.max(0,Math.abs(m.dd||0)-20)*.35);
+ let proj90=null,proj180=null;try{const p=m.pj(90);if(p&&p.b>0)proj90=pct(p.b,last)}catch(e){}try{const p=m.pj(180);if(p&&p.b>0)proj180=pct(p.b,last)}catch(e){}
+ const projSel=horizon==='90'?proj90:horizon==='180'?proj180:(proj90!=null&&proj180!=null?(proj90+proj180)/2:(proj90!=null?proj90:proj180));
+ let score=trend*W.trend+mom*W.mom+entry*W.entry+macd*W.macd+risk*W.risk;
  if(corr!=null)score+=corr<.35?4:corr>.8?-5:0;
- return{score:rotClamp(score),trend,mom,rsi,macd,risk,vol,dd:m.dd,mom90:m.mom90,proj90,proj180,corr,last,stable:ROT_STABLE.has(a.rotCode),gold:ROT_GOLD.has(a.rotCode)};
+ const code=a.rotCode||String(a.symbol||'').toUpperCase();
+ return{score:rotClamp(score),trend,mom,entry,rsi:rs,macd,risk,vol,dd:m.dd,mom90:m.mom90,proj90,proj180,projSel,corr,last,stable:ROT_STABLE.has(code),gold:ROT_GOLD.has(code)};
 }
+function rotProjTxt(x,h){const f=v=>v==null?'—':sg(v),a='3 m: '+f(x.proj90),b='6 m: '+f(x.proj180);return 'escenario (informativo) '+(h==='90'?a:h==='180'?b:a+' · '+b)}
 function rotRisk(v){return v<25?'Bajo':v<50?'Moderado':v<80?'Alto':'Muy alto'}
-async function rotLoad(a){const k=a.type+'|'+a.symbol,c=ROT_CACHE.get(k);if(c&&Date.now()-c.t<12*60e5)return c.v;let h;if(a.type==='crypto')h=await hCrypto(a);else{await xsSync();if(!XSP[a.symbol])throw new Error('Kraken no ofrece histórico para '+a.rotCode);h=await hXStock(a)}if(!h?.v||h.v.length<60)throw new Error('Histórico insuficiente');const m=A(h.v,a.type,h.vo),v={h,m};ROT_CACHE.set(k,{t:Date.now(),v});return v}
+async function rotLoad(a){const k=a.type+'|'+a.symbol,c=ROT_CACHE.get(k);if(c&&Date.now()-c.t<9e5)return c.v;let h;
+ if(a.type==='crypto'){try{h=await hCrypto(a)}catch(e){const al=ROT_ALIAS[a.rotCode||String(a.symbol).toUpperCase()];if(!al)throw e;h=await hCrypto({...a,...al})}}
+ else{await xsSync();try{h=await hStock(findAsset(a))}catch(e){if(!XSP[a.symbol])throw new Error('Sin histórico para '+(a.rotCode||a.symbol));h=await hXStock(a)}}
+ if(!h?.v||h.v.length<60)throw new Error('Histórico insuficiente');const m=A(h.v,a.type,h.vo),v={h,m};ROT_CACHE.set(k,{t:Date.now(),v});return v}
+/* correlación media (ponderada por valor) con el resto de la cartera, sin contar la posición que se vende */
+async function rotPortCorr(h,selfKey,exclKey){
+ const others=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9&&pkey(c.x)!==selfKey&&pkey(c.x)!==exclKey);
+ if(!others.length||!h)return null;
+ const Hs=await Promise.all(others.map(c=>pfHist(c.x)));let num=0,den=0;
+ others.forEach((c,i)=>{const r=rotCorr(h,Hs[i]);if(r!=null){const w=c.p*c.q;num+=w*r;den+=w}});
+ return den>0?num/den:null;
+}
 async function rotScan(){
  if(ROT_BUSY)return;const target=rotTargetAsset(),box=$('rotResult'),btn=$('rotBtn');if(!target||!box)return;
- ROT_BUSY=true;rotRenderTargets();box.innerHTML='<span class="mu">Preparando el universo autorizado…</span>';
+ ROT_BUSY=true;rotRenderTargets();box.innerHTML='<span class="mu">Preparando el universo de Lulubit…</span>';
  try{
-  await xsSync();const ta=findAsset(target),th=await rotLoad({...ta,rotCode:target.symbol,rotName:target.name||target.symbol});const ts=rotScore(target,th.m,null),univ=rotUniverse().filter(a=>!(a.type===target.type&&a.symbol===target.symbol)&&!PF.some(p=>p.type===a.type&&p.symbol===a.symbol));
-  const eligible=univ.filter(a=>!ROT_STABLE.has(a.rotCode)||ROT_STABLE.has(target.symbol.toUpperCase()));let done=0,valid=[],failed=[];box.innerHTML=`<span class="mu">Analizando ${eligible.length} alternativas autorizadas… 0/${eligible.length}</span>`;
-  let cursor=0;const workers=Array.from({length:4},async()=>{while(cursor<eligible.length){const i=cursor++,a=eligible[i];try{const z=await rotLoad(a),corr=rotCorr(th.h,z.h),sc=rotScore(a,z.m,corr);valid.push({a,...sc,src:z.h.src})}catch(e){failed.push({a,e:e.message})}done++;if(done%3===0||done===eligible.length)box.innerHTML=`<span class="mu">Analizando alternativas… ${done}/${eligible.length} · ${valid.length} con datos válidos</span>`}});await Promise.all(workers);
-  const horizon=$('rotHorizon')?.value||'both';valid.sort((a,b)=>{const av=horizon==='180'?(a.proj180??-999):horizon==='90'?(a.proj90??-999):((a.proj90??0)+(a.proj180??0))/2;const bv=horizon==='180'?(b.proj180??-999):horizon==='90'?(b.proj90??-999):((b.proj90??0)+(b.proj180??0))/2;return(b.score-a.score)*.7+(bv-av)*.3});
-  ROT_RESULTS=valid;const top=valid.slice(0,5),best=top[0],gap=best?best.score-ts.score:0,good=best&&gap>=8&&best.score>=58;
-  const targetLabel=E(target.symbol.toUpperCase()),scoreColor=ts.score>=65?'var(--gr)':ts.score<45?'var(--rd)':'var(--au)';
-  let html=`<div class="m" style="margin-bottom:9px"><div class="k">Evaluación de rotación · ${targetLabel}</div><div class="v" style="color:${scoreColor}">${fmt(ts.score,0)}/100</div><div class="h">Tendencia ${ts.trend>=60?'favorable':'débil'} · RSI ${fmt(th.m.rsi,0)} · volatilidad ${fmt(ts.vol,1)}% · escenario 3 m: ${ts.proj90==null?'—':sg(ts.proj90)} · 6 m: ${ts.proj180==null?'—':sg(ts.proj180)}</div></div>`;
-  if(good)html+=`<div class="almsg ok" style="margin-bottom:8px"><b>Alternativa con ventaja técnica:</b> ${E(best.a.rotCode)} supera al activo actual por ${fmt(gap,0)} puntos. Es una candidata para estudiar, no una orden de compra.</div>`;
-  else html+=`<div class="note" style="margin-bottom:8px">No se identificó una alternativa que supere con suficiente margen al activo actual (mínimo 8 puntos y 58/100). Considera mantener liquidez o revisar más adelante.</div>`;
+  await xsSync();
+  const horizon=$('rotHorizon')?.value||'both',dest=$('rotDest')?.value||'all',cost=Math.max(0,+($('rotCost')?.value)||0),pf=prof(),tkey=pkey(target);
+  const ta=findAsset(target),th=await rotLoad({...ta,rotCode:String(target.symbol).toUpperCase(),rotName:target.name||target.symbol});
+  const tcorr=await rotPortCorr(th.h,tkey,tkey),ts=rotScore(target,th.m,tcorr,horizon);
+  /* universo cerrado: 35 criptos + 12 xStocks de Lulubit; lo que ya tienes solo entra si está por debajo de su peso objetivo */
+  const held=new Map((REB_ROWS||[]).filter(r=>!r.fixed&&r.d>0).map(r=>[pkey(r.c.x),r]));
+  const eligible=rotUniverse().filter(a=>pkey(a)!==tkey&&(!PF.some(p=>pkey(p)===pkey(a))||held.has(pkey(a)))&&!ROT_STABLE.has(a.rotCode)&&(dest==='all'||a.type===target.type));
+  let done=0,valid=[],failed=[];box.innerHTML=`<span class="mu">Analizando ${eligible.length} alternativas de Lulubit… 0/${eligible.length}</span>`;
+  let cursor=0;const workers=Array.from({length:4},async()=>{while(cursor<eligible.length){const i=cursor++,a=eligible[i];try{const z=await rotLoad(a),tc=rotCorr(th.h,z.h),pc=await rotPortCorr(z.h,pkey(a),tkey),sc=rotScore(a,z.m,pc,horizon);valid.push({a,...sc,tcorr:tc,held:held.has(pkey(a)),src:z.h.src})}catch(e){failed.push({a,e:e.message})}done++;if(done%3===0||done===eligible.length)box.innerHTML=`<span class="mu">Analizando alternativas… ${done}/${eligible.length} · ${valid.length} con datos válidos</span>`}});await Promise.all(workers);
+  valid.sort((a,b)=>b.score-a.score);
+  ROT_RESULTS=valid;const top=valid.slice(0,5),best=top[0],gap=best?best.score-ts.score:0,need=ROT_GAP[pf]||10;
+  const need2=need+2*cost;
+  const passScore=!!best&&best.score>=58,passGap=gap>=need,passCost=gap>=need2,good=passScore&&passGap&&passCost;
+  const targetLabel=E(target.symbol.toUpperCase()),scoreColor=ts.score>=65?'var(--gr)':ts.score<45?'var(--rd)':'var(--au)',entryTxt=ts.entry<45?'sobrecomprada':ts.entry<70?'neutral':'favorable';
+  let html=`<div class="m" style="margin-bottom:9px"><div class="k">Evaluación de rotación · ${targetLabel}${luluOk(target)?'':' · fuera de Lulubit'}</div><div class="v" style="color:${scoreColor}">${fmt(ts.score,0)}/100</div><div class="h">Tendencia ${ts.trend>=60?'favorable':'débil'} · entrada ${entryTxt} · RSI ${fmt(th.m.rsi,0)} · volatilidad ${fmt(ts.vol,1)}% · ${rotProjTxt(ts,horizon)}</div></div>`;
+  if(good)html+=`<div class="almsg ok" style="margin-bottom:8px"><b>Alternativa con ventaja técnica:</b> ${E(best.a.rotCode)} supera al activo actual por ${fmt(gap,0)} puntos (mínimo ${fmt(need2,0)}: ${need} de tu perfil más ${fmt(2*cost,1)} por el costo de vender y comprar). Es una candidata para estudiar, no una orden de compra.</div>`;
+  else{
+   const why=[];if(!best)why.push('no hay alternativas con datos suficientes');else{if(!passScore)why.push('la mejor alternativa solo alcanza '+fmt(best.score,0)+'/100 (mínimo 58)');if(!passGap)why.push('su ventaja es de '+fmt(gap,0)+' puntos (mínimo '+need+' para tu perfil)');if(!passCost)why.push('esa ventaja no cubre el costo de vender y comprar (se exigen '+fmt(need2,0)+' puntos con tu costo de '+fmt(cost,1)+' % por operación)')}
+   html+=`<div class="note" style="margin-bottom:8px">No se recomienda rotar ahora: ${why.join('; ')}. ${ts.score<50?'Como la posición está sobrecomprada y su puntuación es baja, también puedes tomar ganancias parciales y dejar esa parte en liquidez (USDC o USDT, disponibles en Lulubit).':'Considera mantener la posición y revisar más adelante.'}</div>`;
+  }
+  if(phil()==='income')html+='<div class="mu pfnote" style="margin-bottom:8px">Filosofía de dividendos: la tesis de ingresos manda sobre la señal técnica. Rota solo si el flujo de pagos de esta posición no justifica mantenerla.</div>';
   html+='<div class="sgh">Mejores alternativas disponibles</div>';
-  html+=top.length?top.map((r,i)=>{const p90=r.proj90==null?'—':sg(r.proj90),p180=r.proj180==null?'—':sg(r.proj180),corr=r.corr==null?'N/D':fmt(r.corr,2),cl=r.score>=65?'var(--gr)':r.score<45?'var(--rd)':'var(--au)';return `<div class="pfrow" style="grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px"><div class="pfa">${im(r.a,'sm')}<div><b>${E(r.a.rotCode)}</b><small>${E(r.a.rotName)} · ${E(r.a.rotGroup)} · ${rotRisk(r.vol)} riesgo</small><small>3 m: ${p90} · 6 m: ${p180} · Corr. con ${targetLabel}: ${corr}</small></div></div><div class="pfv" style="color:${cl}">${fmt(r.score,0)}/100<small>Oportunidad</small></div><button class="btn s sm" style="grid-column:1/-1" onclick="rotOpen(${i})">Ver análisis</button></div>`}).join(''):'<span class="mu">No hay alternativas con histórico suficiente en este momento.</span>';
-  html+=`<div class="mu pfnote" style="margin-top:8px">Universo evaluado: 35 criptomonedas y 12 xStocks. Datos disponibles: ${valid.length}/${eligible.length}; sin histórico o par tokenizado: ${failed.length}. Fuentes: Binance/CoinGecko y Kraken xStocks. Puntuación técnica ponderada: tendencia, momentum, RSI, MACD, volatilidad y caída máxima. Las proyecciones son escenarios estadísticos, no objetivos ni rendimientos esperados garantizados.${failed.length?' Símbolos sin datos: '+E(failed.map(x=>x.a.rotCode).join(', '))+'.':''}</div>`;
+  html+=top.length?top.map((r,i)=>{const c1=r.tcorr==null?'N/D':fmt(r.tcorr,2),c2=r.corr==null?'N/D':fmt(r.corr,2),cl=r.score>=65?'var(--gr)':r.score<45?'var(--rd)':'var(--au)';return `<div class="pfrow" style="grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px"><div class="pfa">${im(r.a,'sm')}<div><b>${E(r.a.rotCode)}</b><small>${E(r.a.rotName)} · ${E(r.a.rotGroup)} · ${rotRisk(r.vol)} riesgo${r.held?' · ya en tu cartera (bajo su objetivo)':''}</small><small>${rotProjTxt(r,horizon)} · Corr. con ${targetLabel}: ${c1} · con tu cartera: ${c2}</small></div></div><div class="pfv" style="color:${cl}">${fmt(r.score,0)}/100<small>Oportunidad</small></div><button class="btn s sm" style="grid-column:1/-1" onclick="rotOpen(${i})">Ver análisis</button></div>`}).join(''):'<span class="mu">No hay alternativas con histórico suficiente en este momento.</span>';
+  html+=`<div class="mu pfnote" style="margin-top:8px">Universo evaluado: 35 criptomonedas y 12 xStocks de Lulubit${dest==='same'?' (solo el mismo tipo que la posición)':''}. Datos disponibles: ${valid.length}/${eligible.length}; sin histórico: ${failed.length}. Fuentes: Binance/Kraken/CoinGecko (cripto) y Yahoo con respaldo de Kraken xStocks (acciones). La puntuación pondera tendencia, momentum, calidad de la entrada, MACD y riesgo (volatilidad y caída desde máximos, más o menos exigente según tu perfil), y suma o resta puntos según su correlación con el resto de tu cartera. El escenario a 3 y 6 meses es solo informativo: extrapola la tendencia reciente, por lo que no entra en la puntuación ni en la decisión. No se descuentan impuestos ni diferencias de precio, y la regla de ventaja mínima no se ha validado con un backtest.${failed.length?' Símbolos sin datos: '+E(failed.map(x=>x.a.rotCode).join(', '))+'.':''}</div>`;
   box.innerHTML=html;
  }catch(e){box.innerHTML='<span class="mu">No se pudo completar el análisis: '+E(e.message||e)+'</span>'}
  finally{ROT_BUSY=false;rotRenderTargets();if(btn)btn.disabled=!rotTargets().length}
@@ -1185,7 +1222,7 @@ function watchRows(){const el=$('wl');if(!el)return;el.innerHTML=W.length?'<div 
 function rw(){watchRows();if(W.length)refreshWatchSignals()}
 async function refreshWatchSignals(){const list=[...W];await Promise.all(list.map(async(a)=>{const [sig,h]=await Promise.all([signalFor(a),watchHistory(a)]);const x=W.find(w=>w.type===a.type&&(w.id===a.id||w.symbol===a.symbol));if(x){x.signal=sig;x.watchRet=h.ret;x.spark=h.v;x.price=h.price??x.price;if(!x.id)x.id=a.id||a.symbol}}));watchRows();sbSave()}
 function rwNoRefresh(){watchRows()}
-async function pfr(){if(!PF.length){$('pfb').innerHTML='<span class="mu">Sin activos. Pulsa «＋ Añadir activo» para registrar las cantidades que tienes.</span>';rotRenderTargets();return}const [P,S]=await Promise.all([Promise.all(PF.map(x=>pxInfo(x).catch(()=>null))),Promise.all(PF.map(signalFor))]);let tv=0,miss=0;const rows=PF.map((x,i)=>{const r=P[i],p=r&&r.price,sig=S[i],q=+x.qty||0;x.signal=sig;pfLots(x);if(p&&!r.stale){x.lastPrice=p;pfSnap(x,p)}if(p)tv+=p*q;else miss++;const src=r?`<span class="pxsrc${r.stale?' stale':''}">${E(r.src)}</span>`:'';return `<div class="pfrow"><div class="pfa"><span class="sigbadge ${sig.kind}" title="${E(sig.desc||'')}">${E(sig.label)}</span>${im(findAsset(x),'sm')}<div><b>${E(x.symbol.toUpperCase())}</b><small>${fmt(q,q<1?6:4)} unidades · ${p?money(p)+' c/u':'precio no disponible'} ${src}</small></div></div><div class="pfv">${money(p?q*p:null)}<small>Valor actual</small></div>${opLine(x,p,q,i)}${sigRefHtml(sig)}</div>`}).join('');$('pfb').innerHTML=`<div class="g3"><div class="m" style="grid-column:1/-1"><div class="k">Valor total del portafolio</div><div class="v">${money(tv)}</div><div class="h">${crcN(tv)?'≈ '+crcN(tv):''}</div>${miss?`<small class="mu">⚠ ${miss} activo(s) sin precio. Pulsa ↻ para reintentar.</small>`:''}</div></div><div class="pfl">${rows}</div>`;PFCUR=PF.map((x,i)=>({x,r:P[i],sig:S[i],p:P[i]&&P[i].price,q:+x.qty||0})).filter(c=>c.q>1e-9);sbSave();pfAfter();rotRenderTargets();if($('pfremove-panel')?.classList.contains('open'))pfRenderRemoveList()}
+async function pfr(){if(!PF.length){$('pfb').innerHTML='<span class="mu">Sin activos. Pulsa «＋ Añadir activo» para registrar las cantidades que tienes.</span>';PFCUR=[];if(typeof pfRisk==='function')pfRisk();rotRenderTargets();return}const [P,S]=await Promise.all([Promise.all(PF.map(x=>pxInfo(x).catch(()=>null))),Promise.all(PF.map(signalFor))]);let tv=0,miss=0;const rows=PF.map((x,i)=>{const r=P[i],p=r&&r.price,sig=S[i],q=+x.qty||0;x.signal=sig;pfLots(x);if(p&&!r.stale){x.lastPrice=p;pfSnap(x,p)}if(p)tv+=p*q;else miss++;const src=r?`<span class="pxsrc${r.stale?' stale':''}">${E(r.src)}</span>`:'';return `<div class="pfrow"><div class="pfa"><span class="sigbadge ${sig.kind}" title="${E(sig.desc||'')}">${E(sig.label)}</span>${im(findAsset(x),'sm')}<div><b>${E(x.symbol.toUpperCase())}</b><small>${fmt(q,q<1?6:4)} unidades · ${p?money(p)+' c/u':'precio no disponible'} ${src}</small></div></div><div class="pfv">${money(p?q*p:null)}<small>Valor actual</small></div>${opLine(x,p,q,i)}${sigRefHtml(sig)}</div>`}).join('');$('pfb').innerHTML=`<div class="g3"><div class="m" style="grid-column:1/-1"><div class="k">Valor total del portafolio</div><div class="v">${money(tv)}</div><div class="h">${crcN(tv)?'≈ '+crcN(tv):''}</div>${miss?`<small class="mu">⚠ ${miss} activo(s) sin precio. Pulsa ↻ para reintentar.</small>`:''}</div></div><div class="pfl">${rows}</div>`;PFCUR=PF.map((x,i)=>({x,r:P[i],sig:S[i],p:P[i]&&P[i].price,q:+x.qty||0})).filter(c=>c.q>1e-9);sbSave();pfAfter();rotRenderTargets();if($('pfremove-panel')?.classList.contains('open'))pfRenderRemoveList()}
 function csv(){const t='tipo,simbolo,cantidad\n'+PF.map(x=>[x.type,x.symbol,x.qty].join(',')).join('\n'),l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='portafolio.csv';l.click()}
 function alAdd(){const a=cur,v=+$('alpx').value;if(!a||!(v>0)){st('Carga un activo e indica el precio');return}if(AL.length>=free().al){st('Límite de alertas de tu plan: '+free().al);return}AL.push({id:'a'+Date.now(),type:a.type,symbol:a.symbol,op:$('alop').value,px:v,f:0});$('alpx').value='';sbSave();alr()}
 async function alr(){$('aln').textContent='Las alertas se revisan cada 2 min mientras esta página esté abierta (acepta las notificaciones del navegador). Sin servidor no hay avisos con la página cerrada.';
@@ -1634,19 +1671,48 @@ lgSum=function(){
   const line=(t,nm)=>{const c=calibInfo(t);return '<br><b>Calibración · '+nm+':</b> '+(c.n>=40?'banda ×'+fmt(c.f,2)+' aplicada (cobertura bruta '+fmt(c.cov,0)+'% en '+c.n+' predicciones)':'sin ajuste (faltan predicciones resueltas: '+c.n+' de 40)')};
   el.insertAdjacentHTML('beforeend',line('crypto','cripto')+line('stock','acciones y xStocks'));
 };
-let REB_ROWS=[];
+let REB_ROWS=[],REB_TV=0;
+const REB_CLASSCAP={cons:{Cripto:.25,Acciones:.75,Oro:.30},mod:{Cripto:.45,Acciones:.85,Oro:.30},agr:{Cripto:.75,Acciones:1,Oro:.25}};
+/* riesgo igualado con presupuestos: devuelve pesos u (suma 1) tal que cada activo aporta su parte bud[i] del riesgo total, usando la matriz de covarianzas Sg */
+function rebErc(Sg,bud,vv){
+ const n=Sg.length,M=Sg.map((r,i)=>r.map((x,j)=>i===j?x+1e-6:x));
+ let u=vv.map(v=>1/v);{const s=u.reduce((a,b)=>a+b,0);u=u.map(x=>x/s)}
+ for(let it=0;it<500;it++){
+  const m=M.map(row=>row.reduce((s,x,j)=>s+x*u[j],0)),rc=u.map((x,i)=>x*m[i]),tot=rc.reduce((a,b)=>a+b,0);
+  if(!(tot>0))break;let mx=0;
+  const nu=u.map((x,i)=>{const r=rc[i]/tot;mx=Math.max(mx,Math.abs(r-bud[i]));return x*Math.pow(bud[i]/Math.max(r,1e-12),.5)});
+  const s=nu.reduce((a,b)=>a+b,0);u=nu.map(x=>x/s);if(mx<1e-7)break;
+ }
+ return u;
+}
+/* topes por activo (lim) y por clase (cc); el excedente se reparte entre los no bloqueados. Si no cabe, queda sin asignar (liquidez) */
+function rebCap(t0,cls,lim,cc){
+ let t=t0.slice();const lock=t.map(()=>false);
+ for(let it=0;it<60;it++){
+  let ex=0;
+  t.forEach((x,k)=>{if(x>lim+1e-9){ex+=x-lim;t[k]=lim;lock[k]=true}});
+  Object.keys(cc).forEach(c=>{const mem=[];t.forEach((x,k)=>{if(cls[k]===c)mem.push(k)});const sm=mem.reduce((s,k)=>s+t[k],0);if(sm>cc[c]+1e-9){const f=cc[c]/sm;mem.forEach(k=>{ex+=t[k]*(1-f);t[k]*=f;lock[k]=true})}});
+  if(ex<=1e-12)break;
+  const fs=t.reduce((s,x,k)=>s+(lock[k]?0:x),0);if(fs<=1e-12)break;
+  t=t.map((x,k)=>lock[k]?x:x+ex*x/fs);
+ }
+ return t;
+}
 function rebAlt(key){
  const box=$('rebAltPanel');if(!box)return;
- const row=REB_ROWS.find(r=>r.c.x.type+'|'+r.c.x.symbol===key);
+ const row=REB_ROWS.find(r=>!r.fixed&&pkey(r.c.x)===key);
  if(!row||row.d>=0){box.innerHTML='<span class="mu">No hay un excedente que redistribuir para esta posición.</span>';return}
- const amount=Math.max(0,-row.amt),candidates=REB_ROWS.filter(r=>r.d>0&&r.t>0);
- let html=`<div class="note"><b>Alternativa de balanceo · ${E(row.c.x.symbol.toUpperCase())}</b><br>Excedente estimado: <b>${moneyD(amount)}</b>. Esta propuesta usa únicamente los objetivos de peso del Rebalanceo; no consulta ni activa Rotación inteligente.</div>`;
- if(candidates.length){const total=candidates.reduce((s,r)=>s+r.d*tv,0),invest=Math.min(amount,total),left=Math.max(0,amount-invest);html+='<div class="sgh" style="margin-top:8px">Redistribuir entre posiciones por debajo de su objetivo</div>'+candidates.map(r=>{const share=total>0?invest*(r.d*tv)/total:0;return `<div class="pfrk"><div class="pfrk1">${im(findAsset(r.c.x),'sm')}<b>${E(r.c.x.symbol.toUpperCase())}</b></div><div class="pfrk2">${fmt(r.s*100,0)}% → ${fmt(r.t*100,0)}%</div><div class="pfrk3">Asignación orientativa: <b>${moneyD(share)}</b></div></div>`}).join('');if(left>0.01)html+=`<div class="almsg warn" style="margin-top:8px">El excedente supera lo que necesitan las demás posiciones para alcanzar sus objetivos. Mantener el remanente en liquidez: <b>${moneyD(left)}</b>.</div>`;}
- else html+='<div class="almsg warn" style="margin-top:8px">No hay otras posiciones por debajo de su objetivo. En este caso, mantener el importe en liquidez es la alternativa más coherente con el modelo actual.</div>';
+ const tv=REB_TV,amount=Math.max(0,-row.amt);
+ const cand=REB_ROWS.filter(r=>!r.fixed&&r.lulu&&r.d>0&&r.t>0&&r.amt>0),ready=cand.filter(r=>!(r.sig&&r.sig.kind==='sell'&&phil()!=='index')),wait=cand.filter(r=>!ready.includes(r));
+ let html=`<div class="note"><b>Alternativa de balanceo · ${E(row.c.x.symbol.toUpperCase())}</b><br>Excedente estimado: <b>${moneyD(amount)}</b>. Solo se reparte entre activos de Lulubit que están por debajo de su objetivo. Si prefieres entrar a un activo que no tienes, usa Rotación inteligente.</div>`;
+ if(ready.length){const total=ready.reduce((s,r)=>s+r.amt,0),invest=Math.min(amount,total),left=Math.max(0,amount-invest);
+  html+='<div class="sgh" style="margin-top:8px">Redistribuir entre posiciones por debajo de su objetivo</div>'+ready.map(r=>{const share=total>0?invest*r.amt/total:0;return `<div class="pfrk"><div class="pfrk1">${im(findAsset(r.c.x),'sm')}<b>${E(r.c.x.symbol.toUpperCase())}</b></div><div class="pfrk2">${fmt(r.s*100,0)}% → ${fmt(r.t*100,0)}%</div><div class="pfrk3">Asignación orientativa: <b>${moneyD(share)}</b></div></div>`}).join('');
+  if(left>0.01)html+=`<div class="almsg warn" style="margin-top:8px">El excedente supera lo que necesitan las demás posiciones para alcanzar sus objetivos. Mantener el remanente en liquidez: <b>${moneyD(left)}</b>.</div>`;
+ }else html+='<div class="almsg warn" style="margin-top:8px">No hay otras posiciones de Lulubit por debajo de su objetivo en condiciones de comprar. Mantener el importe en liquidez es la alternativa más coherente con el modelo actual.</div>';
+ if(wait.length)html+=`<div class="mu pfnote" style="margin-top:6px">En espera por sobrecompra: <b>${E(wait.map(r=>r.c.x.symbol.toUpperCase()).join(', '))}</b>. Están por debajo de su objetivo, pero conviene entrar gradual o esperar un retroceso.</div>`;
  html+='<div class="almsg ok" style="margin-top:8px"><b>Opción de liquidez:</b> conservar '+moneyD(amount)+' sin reinvertir hasta que aparezca una asignación más conveniente.</div><div class="mu pfnote">Son importes orientativos antes de comisiones, impuestos y posibles diferencias de precio. No se ejecuta ninguna operación.</div>';
  box.innerHTML=html;
 }
-
 /* ===== PASO 4 · riesgo del portafolio, rebalanceo y colones ===== */
 let PFRISK=null,PFRISKTOK=0,FXT=0;
 const PFADJ=new Map();
@@ -1730,7 +1796,7 @@ async function pfRisk(){
   const tok=++PFRISKTOK,rb=$('riskb'),bb=$('rebb');if(!rb||!bb)return;
   const pos=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);
   if(!pos.length){
-    PFRISK=null;$('risksub').textContent='—';$('rebsub').textContent='—';
+    PFRISK=null;REB_ROWS=[];REB_TV=0;$('risksub').textContent='—';$('rebsub').textContent='—';
     rb.innerHTML='<span class="mu">Añade activos al portafolio para medir su riesgo conjunto.</span>';
     bb.innerHTML='<span class="mu">Añade al menos 2 activos para ver pesos objetivo.</span>';return;
   }
@@ -1762,7 +1828,7 @@ async function pfRisk(){
     const sp=Math.sqrt(vp),rc=w.map((wa,a)=>{let s=0;for(let b=0;b<K;b++)s+=w[b]*C[a][b];return vp>0?wa*s/vp:0});
     let I=1,pk=1,dd=0;rp.forEach(x=>{I*=1+x;pk=Math.max(pk,I);dd=Math.max(dd,(pk-I)/pk)});
     const srt=rp.slice().sort((a,b)=>a-b),wsig=w.reduce((s,wa,a)=>s+wa*sig[a],0);
-    R={T,K,ppy,sig,w,rc,volP:sp*Math.sqrt(ppy)*100,avgVol:wsig*Math.sqrt(ppy)*100,dr:sp>0?wsig/sp:1,mdd:dd*100,p5:srt[Math.floor(T*.05)],
+    R={T,K,ppy,C,sig,w,rc,volP:sp*Math.sqrt(ppy)*100,avgVol:wsig*Math.sqrt(ppy)*100,dr:sp>0?wsig/sp:1,mdd:dd*100,p5:srt[Math.floor(T*.05)],
        effR:1/rc.reduce((s,x)=>s+x*x,0),corr:(a,b)=>C[a][b]/((sig[a]*sig[b])||1),first:days[0],last:days[T]};
     cov=ws/tv*100;
     if(days.length<253)limName=sym(idx.slice().sort((a,b)=>maps[a].size-maps[b].size)[0]);
@@ -1812,36 +1878,54 @@ async function pfRisk(){
   rb.innerHTML=h;
   $('risksub').textContent=R?'Vol. '+fmt(R.volP,0)+'% · caída máx. −'+fmt(R.mdd,0)+'%':nP+' activos';
 
-  /* --- rebalanceo: peso objetivo ∝ volatilidad^-k, con tope por activo --- */
-  if(nP<2){
-    bb.innerHTML='<span class="mu">Con un solo activo no hay qué rebalancear: el 100 % del riesgo está en él.</span>';$('rebsub').textContent='—';
+  /* --- rebalanceo v2: riesgo igualado con correlaciones, topes por activo y por clase, solo universo de Lulubit --- */
+  const cls=pos.map(c=>luluClass(c.x)),inLulu=pos.map(c=>luluOk(c.x)),varIdx=[],fixIdx=[];
+  pos.forEach((c,i)=>{(inLulu[i]&&cls[i]!=='Liquidez'?varIdx:fixIdx).push(i)});
+  const nV=varIdx.length,fxTxt=fixIdx.map(i=>sym(i)+(inLulu[i]?' (liquidez)':' (fuera de Lulubit)'));
+  const fixedNote=fxTxt.length?'<div class="mu pfnote">Se mantienen sin cambios: <b>'+E(fxTxt.join(', '))+'</b>. La liquidez la decides tú y no se recomienda comprar lo que Lulubit no ofrece.</div>':'';
+  if(nV<2){
+    bb.innerHTML='<span class="mu">'+(nP<2?'Con un solo activo no hay qué rebalancear: el 100 % del riesgo está en él.':'Se necesitan al menos 2 activos de Lulubit con riesgo (no estables) para calcular pesos objetivo.')+'</span>'+fixedNote;
+    REB_ROWS=[];REB_TV=tv;$('rebsub').textContent='—';
   }else{
     const kk={cons:1.5,mod:1,agr:.5}[prof()]||1,jOf=new Map(idx.map((i,j)=>[i,j]));
     const vol=pos.map((c,i)=>R&&jOf.has(i)?R.sig[jOf.get(i)]*Math.sqrt(R.ppy):(c.x.type==='crypto'?.8:.3));
-    let t=vol.map(v=>Math.pow(Math.max(v,.15),-kk));const s0=t.reduce((s,x)=>s+x,0);t=t.map(x=>x/s0);
-    const lock=t.map(()=>false);
-    for(let it=0;it<10;it++){
-      let ex=0;t.forEach((x,i)=>{if(x>lim+1e-9){ex+=x-lim;t[i]=lim;lock[i]=true}});
-      if(ex<=1e-12)break;
-      const fs=t.reduce((s,x,i)=>s+(lock[i]?0:x),0);if(fs<=0)break;
-      t=t.map((x,i)=>lock[i]?x:x+ex*x/fs);
-    }
-    const rows=pos.map((c,i)=>({c,s:W[i],t:t[i],d:t[i]-W[i],amt:(t[i]-W[i])*tv,vol:vol[i],est:!(R&&jOf.has(i))})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
-    REB_ROWS=rows;
-    const need=Math.max(...rows.map(r=>r.s*tv/r.t))-tv;
-    const act=r=>Math.abs(r.d)<.03?['OK','var(--mu)','Dentro de ±3 puntos del objetivo']:r.d>0?['Añadir','var(--gr)','Comprar ≈ '+moneyD(r.amt)]:['Reducir','var(--au)','Vender ≈ '+moneyD(-r.amt)];
-    bb.innerHTML='<div class="pfrank">'+rows.map(r=>{const a=act(r);
-      return `<div class="pfrk"><div class="pfrk1">${im(findAsset(r.c.x),'sm')}<b>${E(r.c.x.symbol.toUpperCase())}</b>${r.est?' <span class="pxsrc stale" title="Sin histórico suficiente: se usó una volatilidad típica">vol. estimada</span>':''}</div><div class="pfrk2">${fmt(r.s*100,0)}% → ${fmt(r.t*100,0)}%<small style="color:${a[1]}">${a[0]}</small></div><div class="pfrk3">${a[2]} · volatilidad ${fmt(r.vol*100,0)}% anual</div>${a[0]==='Reducir'?`<button class="btn s sm" style="margin-top:5px" onclick="rebAlt('${E(r.c.x.type+'|'+r.c.x.symbol)}')">Buscar alternativa de balanceo</button>`:''}</div>`}).join('')+'</div><div id="rebAltPanel" style="margin-top:8px"></div>'
-      +(need>tv*.02?`<div class="almsg warn" style="margin-top:10px">Sin vender nada, llegarías al objetivo aportando ≈ <b>${moneyD(need)}</b> nuevos, repartidos entre los activos que están por debajo.</div>`:'<div class="almsg ok" style="margin-top:10px">Tu cartera ya está cerca del objetivo.</div>')
-      +(phil()==='index'?'<div class="mu pfnote">Tu filosofía es indexada: rebalancea una vez al año o con aportes nuevos. Este objetivo reparte el riesgo; no replica un índice.</div>':'')
-      +'<div class="mu pfnote">El objetivo asigna más peso a los activos menos volátiles (peso ∝ volatilidad<sup>−'+kk+'</sup>, según tu perfil) con un tope por activo. Es una regla simple de reparto de riesgo: no considera rendimientos esperados ni garantiza resultados. Antes de vender, ten en cuenta comisiones e impuestos; rebalancear con aportes nuevos suele costar menos.</div>';
-    $('rebsub').textContent='Perfil '+PR.n+' · tope '+fmt(lim*100,0)+'% por activo';
+    const cv=(a,b)=>{if(a===b)return vol[a]*vol[a];if(R&&jOf.has(a)&&jOf.has(b))return R.C[jOf.get(a)][jOf.get(b)]*R.ppy;return vol[a]*vol[b]*(pos[a].x.type===pos[b].x.type?.6:.3)};
+    const vv=varIdx.map(i=>Math.max(vol[i],.15)),b0=vv.map(v=>Math.pow(v,1-kk)),bs=b0.reduce((s,x)=>s+x,0),bud=b0.map(x=>x/bs);
+    const Sg=varIdx.map(a=>varIdx.map(b=>cv(a,b)));
+    const fixW=fixIdx.reduce((s,i)=>s+W[i],0),S=Math.max(0,1-fixW),lim2=Math.max(PR.maxPos,1.25*S/nV);
+    const u=rebErc(Sg,bud,vv),t=rebCap(u.map(x=>x*S),varIdx.map(i=>cls[i]),lim2,REB_CLASSCAP[prof()]||{});
+    const St=t.reduce((s,x)=>s+x,0),spare=Math.max(0,S-St),minT=Math.max(5,tv*.01);
+    const mk=(i,k)=>{const fixed=k<0,s=W[i],tt=fixed?s:t[k];return{c:pos[i],s,t:tt,d:tt-s,amt:(tt-s)*tv,vol:vol[i],est:!(R&&jOf.has(i)),cls:cls[i],lulu:inLulu[i],fixed,sig:pos[i].sig}};
+    const rows=[...varIdx.map((i,k)=>mk(i,k)).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)),...fixIdx.map(i=>mk(i,-1))];
+    REB_ROWS=rows;REB_TV=tv;
+    const pas=phil()==='index';
+    const act=r=>{
+      if(r.fixed)return['Sin cambios','var(--mu)',r.lulu?'Liquidez: la decides tú':'Fuera de Lulubit: no se rebalancea'];
+      const band=Math.min(.05,.25*r.t);
+      if(Math.abs(r.d)<band||Math.abs(r.amt)<minT)return['OK','var(--mu)','Dentro de la banda de tolerancia (±'+fmt(band*100,1)+' pts) o monto menor a '+moneyD(minT)];
+      const k=r.sig&&r.sig.kind;
+      if(r.d>0)return k==='sell'&&!pas?['Añadir · esperar','var(--au)','Faltan ≈ '+moneyD(r.amt)+' · está en sobrecompra: entra gradual o espera un retroceso']:['Añadir','var(--gr)','Comprar ≈ '+moneyD(r.amt)];
+      return k==='buy'&&!pas?['Reducir · aplazar','var(--au)','Sobran ≈ '+moneyD(-r.amt)+' · está en zona de compra: mejor reduce con aportes nuevos o espera']:['Reducir','var(--au)','Vender ≈ '+moneyD(-r.amt)];
+    };
+    const vr=rows.filter(r=>!r.fixed&&r.t>0),Su=vr.reduce((s,r)=>s+r.t,0),V=vr.reduce((s,r)=>s+r.s,0)*tv,Vn=Math.max(...vr.map(r=>r.s*tv*Su/r.t)),need=Math.max(0,Vn-V);
+    const adds=vr.map(r=>({r,a:r.t/Su*Vn-r.s*tv})).filter(x=>x.a>=minT&&!(x.r.sig&&x.r.sig.kind==='sell'&&!pas)).sort((a,b)=>b.a-a.a);
+    const cs={};rows.forEach(r=>{const k=r.fixed?(r.lulu?'Liquidez':'Fuera de Lulubit'):r.cls;(cs[k]=cs[k]||[0,0]);cs[k][0]+=r.s;cs[k][1]+=r.t});if(spare>.001)cs['Sin asignar']=[0,spare];
+    const csTxt=Object.keys(cs).map(k=>E(k)+' '+fmt(cs[k][0]*100,0)+'% → '+fmt(cs[k][1]*100,0)+'%').join(' · ');
+    bb.innerHTML='<div class="mu pfnote" style="margin:0 0 8px"><b>Por clase (actual → objetivo):</b> '+csTxt+'</div><div class="pfrank">'+rows.map(r=>{const a=act(r);
+      return `<div class="pfrk"${r.fixed?' style="opacity:.75"':''}><div class="pfrk1">${im(findAsset(r.c.x),'sm')}<b>${E(r.c.x.symbol.toUpperCase())}</b> <span class="pxsrc">${E(r.fixed?(r.lulu?'Liquidez':'Fuera de Lulubit'):r.cls)}</span>${r.est?' <span class="pxsrc stale" title="Sin histórico suficiente: se usó una volatilidad típica">vol. estimada</span>':''}</div><div class="pfrk2">${fmt(r.s*100,0)}% → ${fmt(r.t*100,0)}%<small style="color:${a[1]}">${a[0]}</small></div><div class="pfrk3">${a[2]} · volatilidad ${fmt(r.vol*100,0)}% anual</div>${a[0].indexOf('Reducir')===0?`<button class="btn s sm" style="margin-top:5px" onclick="rebAlt('${E(pkey(r.c.x))}')">Buscar alternativa de balanceo</button>`:''}</div>`}).join('')+'</div><div id="rebAltPanel" style="margin-top:8px"></div>'
+      +fixedNote
+      +(spare>.02?`<div class="almsg warn" style="margin-top:10px">Con los topes de tu perfil, ≈ <b>${fmt(spare*100,0)}%</b> de la cartera no tiene dónde asignarse entre estos activos: mantenlo en liquidez o suma otros activos de Lulubit.</div>`:'')
+      +(need>tv*.02?`<div class="almsg warn" style="margin-top:10px">Sin vender nada, llegarías al objetivo aportando ≈ <b>${moneyD(need)}</b> nuevos${adds.length?': '+adds.map(x=>E(x.r.c.x.symbol.toUpperCase())+' '+moneyD(x.a)).join(' · '):''}. Los activos en sobrecompra esperan.</div>`:'<div class="almsg ok" style="margin-top:10px">Tu cartera ya está cerca del objetivo.</div>')
+      +(pas?'<div class="mu pfnote">Tu filosofía es indexada: rebalancea una vez al año o con aportes nuevos y sin mirar señales técnicas. Este objetivo reparte el riesgo; no replica un índice.</div>':'')
+      +'<div class="mu pfnote">El objetivo reparte el riesgo de forma pareja entre los activos de Lulubit teniendo en cuenta cuánto se mueven juntos (correlación); tu perfil ajusta cuánto riesgo se asigna a los más volátiles. Hay tope por activo (≈ '+fmt(lim2*100,0)+'%) y por clase. Solo se actúa si el desvío supera una banda (la menor entre 5 puntos y el 25 % del objetivo) y el monto es relevante; con las señales técnicas solo se afina el momento. No considera rendimientos esperados ni garantiza resultados. Antes de vender, ten en cuenta comisiones e impuestos; rebalancear con aportes nuevos suele costar menos.</div>';
+    $('rebsub').textContent='Perfil '+PR.n+' · tope '+fmt(lim2*100,0)+'% por activo · solo Lulubit';
   }
   pfAlloc(); // la prioridad de compra ya puede usar la correlación recién calculada
 }
 
 fxLoadCache();fxRender();fxRefresh(false);
 if($('pfcur'))$('pfcur').value=LS('mi_cur')||'USD';
+if($('rotCost'))$('rotCost').value=LS('mi_rotcost')||'1';
 addEventListener('resize',()=>chart());$('period').addEventListener('change',()=>{
   const need=+$('period').value;
   if(cur&&cur.m&&(need>(cur.need||0)&&(need>=99999||TD(need,cur.type)>cur.m.v.length+10))){st('Cargando más historial…');load(cur)}
