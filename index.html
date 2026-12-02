@@ -1138,7 +1138,7 @@ const LULU_C=new Set(ROT_CRYPTO.map(x=>x[0])),LULU_X=new Set([...ROT_XS.map(x=>x
 ROT_XS.forEach(([s,,code])=>{LULU_X.add(s);if(code){LULU_X.add(String(code).toUpperCase());LULU_X.add(String(code).toUpperCase().replace(/X$/,''))}});
 const ROT_ALIAS={MATIC:{symbol:'pol',id:'polygon-ecosystem-token'}};
 function luluNorm(sym){const s=String(sym||'').toUpperCase();if(LULU_X.has(s))return s;if(s.endsWith('X')&&LULU_X.has(s.slice(0,-1)))return s.slice(0,-1);const hit=ROT_XS.find(([, ,c])=>String(c).toUpperCase()===s||String(c).toUpperCase().replace(/X$/,'')===s);return hit?hit[0]:s}
-function luluOk(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto')return LULU_C.has(s);return LULU_X.has(s)||LULU_X.has(luluNorm(s))}
+function xsBase(sym){const s=String(sym||'').toUpperCase();return s.length>2&&s.endsWith('X')&&LULU_X.has(s.slice(0,-1))?s.slice(0,-1):s} function isXsTok(x){const s=String(x.symbol||'').toUpperCase();return x.type==='stock'||(!LULU_C.has(s)&&s.length>2&&s.endsWith('X')&&LULU_X.has(s.slice(0,-1)))} function luluOk(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto'&&!isXsTok(x))return LULU_C.has(s);return LULU_X.has(s)||LULU_X.has(luluNorm(s))||LULU_X.has(xsBase(s))}
 function luluClass(x){const s=luluNorm(x.symbol);if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
 const ROT_W={cons:{trend:.20,mom:.11,entry:.25,macd:.07,risk:.37},mod:{trend:.25,mom:.16,entry:.23,macd:.09,risk:.27},agr:{trend:.28,mom:.23,entry:.21,macd:.09,risk:.19}};
 const ROT_RK={cons:.9,mod:.55,agr:.3},ROT_GAP={cons:12,mod:10,agr:8};
@@ -1768,7 +1768,7 @@ function fxManual(v){
 }
 
 /* --- penalización en la prioridad de compra: peso excesivo y correlación con el resto --- */
-const pkey=x=>{const s=x.type==='stock'&&typeof luluNorm==='function'?luluNorm(x.symbol):x.symbol;return x.type+'|'+s};
+const pkey=x=>{const xs=typeof isXsTok==='function'&&isXsTok(x);return (xs?'stock':x.type)+'|'+(xs?xsBase(x.symbol):x.symbol)};
 const cKey=(a,b)=>a<b?a+'#'+b:b+'#'+a;
 function pfAdjust(c,sc,share){
   if(sc==null)return null;
@@ -1970,7 +1970,7 @@ let dp=null;
     }catch(e){return '#0a0d11'}
   }
   function build(icons,touch){
-    const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'fullscreen',display_override:['fullscreen','standalone'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
+    const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'standalone',display_override:['standalone','minimal-ui'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
     $$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
     if(touch){
       document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=touch);
