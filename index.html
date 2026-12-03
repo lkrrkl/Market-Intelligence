@@ -2116,4 +2116,12 @@ chips();
 
 <div class="pfmodal" id="pfmodal" hidden><div class="pfshade" onclick="pfClose()"></div><section class="pfbox"><h3 id="pfmtitle">Añadir activo al portafolio</h3><div class="muted" id="pfmsub">Selecciona el mercado y el activo que deseas incorporar.</div><div class="pftypes"><button class="btn s on" data-kind="crypto" onclick="pfModalType('crypto')">₿ Criptomonedas</button><button class="btn s" data-kind="stock" onclick="pfModalType('stock')">◈ xStocks</button></div><input id="pfsearch" placeholder="Buscar por símbolo o nombre…" oninput="PFCOLL=false;pfRenderAssets()"><div class="pfassets" id="pfassets"></div><div class="pfpreview" id="pfpreview"></div><div class="pfinputs" id="pfqtybox" style="grid-template-columns:1fr 1fr"><label>Cantidad<input id="pfqty" type="number" min="0" step="any" inputmode="decimal" placeholder="0.00" oninput="pfPreview()"></label><label>Precio de compra (USD)<input id="pfprice" type="number" min="0" step="any" inputmode="decimal" placeholder="Opcional"></label><label style="grid-column:1/-1">Fecha de compra<input id="pfdate" type="date"></label><div class="mu" style="grid-column:1/-1;font-size:11px">Si dejas el precio vacío: con fecha de hoy se usa el precio actual; con una fecha pasada se estima con el histórico (luego puedes corregirlo en «Operaciones»).</div></div><div class="pfactions"><button class="btn s" onclick="pfClose()">Cancelar</button><button class="btn" id="pfsubmit" onclick="pfSubmit()">Añadir al portafolio</button></div></section></div>
 <div class="pfmodal" id="opmodal" hidden><div class="pfshade" onclick="opClose()"></div><section class="pfbox"><h3 id="optitle">Operaciones</h3><div class="muted" id="opsub"></div><div id="opsell"></div><div class="pgh">Historial</div><div id="oplist"></div><div class="pfactions"><button class="btn s" onclick="opClose()">Cerrar</button></div></section></div>
+<script>
+(function(){
+  function tc(){var m=document.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content','#0a0d11')}}
+  document.addEventListener('focusin',function(){tc();setTimeout(tc,150);setTimeout(tc,500)});
+  document.addEventListener('focusout',function(){setTimeout(tc,150)});
+  if(window.visualViewport)visualViewport.addEventListener('resize',function(){tc();window.scrollTo(0,0)});
+})();
+</script>
 </body></html>
