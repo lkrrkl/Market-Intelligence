@@ -2124,4 +2124,90 @@ chips();
   if(window.visualViewport)visualViewport.addEventListener('resize',function(){tc();window.scrollTo(0,0)});
 })();
 </script>
+  <!-- ===== MARKET INTELLIGENCE · ADD-ON LARGO PLAZO =====
+Pegar COMPLETO justo antes de </body> en tu index.html actual. No modifica nada existente: se engancha a show() y reutiliza tus funciones. -->
+<script id="lt-addon">
+(function(){
+const HZ=[[180,'6 meses'],[365,'1 año'],[730,'2 años'],[1095,'3 años'],[1460,'4 años'],[1825,'5 años']],D=864e5,GAP0={...ROT_GAP};
+let HOR=+LS('mi_hor')||365;
+const P=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'')+fmt(x*100,0)+'%',avg=a=>a.reduce((p,q)=>p+q,0)/(a.length||1);
+const applyHor=()=>{const f=HOR>=730?1.6:HOR>=365?1.3:1;Object.keys(GAP0).forEach(k=>ROT_GAP[k]=GAP0[k]*f)};applyHor();
+/* --- UI: selector de horizonte, chips 2A/3A y tarjeta --- */
+$('pfcard').insertAdjacentHTML('beforeend','<div style="margin-top:10px"><label class="mu">Horizonte de inversión</label><select id="selh">'+HZ.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('')+'</select><div class="note">Define el plazo con que se evalúan las estadísticas, el veredicto y la exigencia de la rotación. Los gráficos de 24 h a 5 años siguen disponibles.</div></div>');
+$('selh').value=HOR;$('selh').onchange=e=>{HOR=+e.target.value;LS('mi_hor',HOR);applyHor();cur&&cur.m&&renderLT(cur)};
+$('pchips').querySelector('[data-p="1825"]').insertAdjacentHTML('beforebegin','<button data-p="730">2A</button><button data-p="1095">3A</button>');
+$('period').insertAdjacentHTML('beforeend','<option value="730">2 años</option><option value="1095">3 años</option>');
+document.querySelectorAll('#pchips button[data-p="730"],#pchips button[data-p="1095"]').forEach(b=>b.addEventListener('click',()=>{$('period').value=b.dataset.p;chips();$('period').dispatchEvent(new Event('change'))}));
+const box=document.createElement('section');box.className='card';box.id='ltbox';box.hidden=true;
+box.innerHTML='<div class="ch"><h2>Largo plazo</h2><span class="mu" id="ltsub">—</span></div><div id="ltb"></div>';
+document.querySelector('#pn-an .ah').insertAdjacentElement('afterend',box);
+/* --- estadísticas históricas por ventanas de tiempo --- */
+function ltStats(m){
+ const v=m.v,t=m.ts,n=v.length;if(!t||t.length!==n||n<60)return null;
+ const span=(t[n-1]-t[0])/D,spd=(n-1)/span,run=[];let pk=0;
+ v.forEach((x,i)=>{pk=Math.max(pk,x);run[i]=x/pk-1});
+ const H=HZ.map(([d,l])=>{
+  if(span<d*1.2)return{d,l,n:0};
+  const r=[],c=[];let j=0;
+  for(let i=0;i<n;i++){while(j<n&&t[j]<t[i]+d*D)j++;if(j>=n)break;const x=v[j]/v[i]-1;r.push(x);if(Math.abs(run[i]-run[n-1])<=.1)c.push(x)}
+  r.sort((a,b)=>a-b);const med=r[r.length>>1];
+  return{d,l,n:r.length,pos:r.filter(x=>x>0).length/r.length,med,p10:r[r.length*.1|0],p90:r[r.length*.9|0],min:r[0],cn:c.length,cpos:c.length?c.filter(x=>x>0).length/c.length:null}});
+ const lr=[];for(let i=1;i<n;i++)lr.push(Math.log(v[i]/v[i-1]));
+ const mu=avg(lr),sd=Math.sqrt(avg(lr.map(x=>(x-mu)**2))),yr={},ys=[];
+ t.forEach((x,i)=>yr[new Date(x).getUTCFullYear()]=v[i]);
+ const yk=Object.keys(yr).map(Number).sort();for(let k=1;k<yk.length;k++)ys.push([yk[k],yr[yk[k]]/yr[yk[k-1]]-1,k===yk.length-1]);
+ let ath=0;v.forEach((x,i)=>{if(x>=v[ath])ath=i});
+ const s2=m.s200.filter(x=>x!=null),ab=s2.length?m.v.slice(-s2.length).filter((x,i)=>x>s2[i]).length/s2.length:null;
+ return{H,span,spd,lr,mu,vol:sd*Math.sqrt(spd*365)*100,cagr:Math.pow(v[n-1]/v[0],365/span)-1,mdd:Math.min(...run),dd:run[n-1],since:(t[n-1]-t[ath])/D,ab,ys};
+}
+/* --- proyección por remuestreo de bloques (conserva solo 30 % de la tendencia histórica) --- */
+function ltProj(S){
+ const r=S.lr.map(x=>x-.7*S.mu),B=Math.max(1,Math.min(Math.round(20*S.spd),r.length>>2)),rnd=mb(11),N=700;
+ return HZ.map(([d,l])=>{const k=Math.max(1,Math.round(d*S.spd)),a=new Float32Array(N);
+  for(let s=0;s<N;s++){let c=0,j=0;while(j<k){const o=rnd()*(r.length-B)|0;for(let b=0;b<B&&j<k;b++,j++)c+=r[o+b]}a[s]=Math.exp(c)-1}
+  a.sort();return{d,l,p10:a[N*.1|0],p50:a[N*.5|0],p90:a[N*.9|0],loss:a.filter(x=>x<0).length/N}});
+}
+/* --- veredicto a tu horizonte (la recomendación original queda como capa de timing) --- */
+function ltVerdict(a,S){
+ const m=a.m,n=m.v.length,t=m.ts,last=m.last,s50=m.s50[n-1],s200=m.s200[n-1],lg=HOR>=730,I=d=>{const x=t[n-1]-d*D;let i=n-1;while(i>0&&t[i]>x)i--;return t[i]<=x?i:-1};
+ const trend=s200!=null?((last>s200?1:-1)+(s50>s200?1:-1))/2:(s50!=null?(last>s50?.5:-.5):0),i365=I(365),i30=I(30),
+ mom=i365>=0&&i30>=0?clp((m.v[i30]/m.v[i365]-1)*2.5):0,dd=S.dd,
+ ddS=dd<=-.4?(trend>0?.6:-.3):dd<=-.2?(trend>0?.4:-.1):dd>-.05?-.2:0,
+ h=S.H.find(z=>z.d===HOR),hs=h&&h.n>=20?clp(((h.cn>=15?(h.pos+h.cpos)/2:h.pos)-.5)*3):0,
+ tm=m.rsi>=75?-.6:m.rsi>=70?-.3:m.rsi<=35?.4:0,pf=a.phe&&a.type==='stock'?(a.phe.fit-.5)*2:null;
+ const W=[[trend,lg?.25:.3],[mom,lg?.15:.25],[ddS,lg?.2:.1],[hs,lg?.25:.2],[tm,lg?.05:.1]];if(pf!=null)W.push([pf,lg?.1:.05]);
+ const sc=W.reduce((s,z)=>s+z[0]*z[1],0)/W.reduce((s,z)=>s+z[1],0),wait=m.rsi>=70,rev=HOR<=365?'cada 3 meses':'cada 6 meses';
+ let L,cls,tx;
+ if(sc>=.35){L=wait?'ACUMULAR EN TRAMOS (esperar retroceso)':'ACUMULAR';cls='bull';tx='Tendencia, momentum de 12 meses y estadística histórica a tu plazo se alinean. Divide la compra en 3–4 tramos (mensuales) en lugar de entrar de una vez.'}
+ else if(sc>=.1){L='ACUMULAR GRADUAL';cls='reb';tx='Sesgo positivo sin confirmación completa: compras pequeñas y periódicas (DCA), sin apurarte.'}
+ else if(sc>-.2){L='MANTENER';cls='neu';tx='Sin ventaja clara a este horizonte. Conserva lo que tienes y no añadas por impulso.'}
+ else if(sc>-.45){L='REDUCIR PARCIAL';cls='bear';tx='La tendencia larga se debilita o la historia a tu plazo no respalda el activo. Valora recortar por tramos.'}
+ else{L='EVITAR / REDUCIR';cls='bear';tx='Tendencia larga rota y estadística desfavorable a tu plazo.'}
+ return{L,cls,tx:tx+' Revisa '+rev+'. Invalida la tesis un cierre semanal bajo la media larga con la media de 50 bajo la de 200.',sc};
+}
+/* --- render --- */
+function renderLT(a){
+ const b=$('ltb');if(!a||!a.m){box.hidden=true;return}box.hidden=false;
+ const S=ltStats(a.m);a.lt=S;
+ if(!S){$('ltsub').textContent='—';b.innerHTML='<div class="mu">Historial insuficiente para estadísticas de largo plazo.</div>';return}
+ const hz=HZ.find(z=>z[0]===HOR)[1],V=ltVerdict(a,S),PJ=ltProj(S),mm=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v" style="color:${c||''}">${v}</div><div class="h">${h}</div></div>`;
+ $('ltsub').textContent='Tu horizonte: '+hz+' · historial '+fmt(S.span/365,1)+' años';
+ const rows=S.H.map(h=>{const on=h.d===HOR;return h.n?`<div class="rgc" style="${on?'border-color:var(--au)':''}"><h3>${h.l}${on?' · tu horizonte':''}</h3>Terminó en positivo: <b>${fmt(h.pos*100,0)}%</b> de ${h.n} ventanas<br>Mediana <b>${P(h.med)}</b> · P10 <b>${P(h.p10)}</b> · P90 <b>${P(h.p90)}</b><br>Peor caso: <b style="color:var(--rd)">${P(h.min)}</b>${h.cn>=15?`<br><span class="mu">Con una caída parecida a la actual (${fmt(S.dd*100,0)}%): ${fmt(h.cpos*100,0)}% positivo en ${h.cn} casos</span>`:''}</div>`:`<div class="rgc" style="opacity:.6"><h3>${h.l}</h3><span class="mu">Historial insuficiente (se pide ≥ ${fmt(h.d*1.2/365,1)} años)</span></div>`}).join('');
+ const pj=PJ.map(p=>{const on=p.d===HOR;return`<div class="rgc" style="${on?'border-color:var(--au)':''}"><h3>${p.l}</h3>${money(a.price*(1+p.p10))} · <b>${money(a.price*(1+p.p50))}</b> · ${money(a.price*(1+p.p90))}<br><span class="mu">P10 ${P(p.p10)} · P50 ${P(p.p50)} · P90 ${P(p.p90)} · prob. de pérdida ${fmt(p.loss*100,0)}%</span></div>`}).join('');
+ const mx=Math.max(.1,...S.ys.map(y=>Math.abs(y[1]))),yb=S.ys.slice(-8).map(y=>`<div style="display:grid;grid-template-columns:46px 1fr 52px;gap:6px;align-items:center;font-size:11px"><span class="mu">${y[0]}${y[2]?' (año en curso)':''}</span><div class="bar" style="margin:0"><i style="width:${Math.min(100,Math.abs(y[1])/mx*100)}%;background:${y[1]>=0?'var(--gr)':'var(--rd)'}"></i></div><b style="color:${y[1]>=0?'var(--gr)':'var(--rd)'}">${P(y[1])}</b></div>`).join('');
+ b.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${V.cls}">${V.L}</span><span class="mu">Puntaje a ${hz}: ${V.sc>=0?'+':''}${fmt(V.sc*100,0)}</span></div><div style="margin:8px 0;font-size:13px;line-height:1.5">${V.tx}</div>
+ <div class="mu" style="font-size:11px;margin-bottom:10px">Esta es la capa de tesis. La «Recomendación» de la pestaña Estrategia sigue siendo la capa de timing de corto plazo.</div>
+ <div class="g3" style="margin-bottom:10px">${mm('Retorno anual (CAGR)',P(S.cagr),'Todo el historial')}${mm('Volatilidad anual',fmt(S.vol,0)+'%','Riesgo del activo')}${mm('Caída máx.','−'+fmt(Math.abs(S.mdd)*100,0)+'%','Hoy: '+fmt(S.dd*100,0)+'% del máximo',S.mdd<-.5?'var(--rd)':'')}</div>
+ <div class="g3" style="margin-bottom:10px">${mm('Días desde el máximo',fmt(S.since,0),'Mientras más, más lenta la recuperación')}${mm('Sobre la media larga',S.ab==null?'—':fmt(S.ab*100,0)+'%','% del tiempo con precio sobre SMA200')}${mm('Años analizados',fmt(S.span/365,1),'Muestra disponible')}</div>
+ <div class="sgh">Estadística histórica por horizonte (ventanas móviles)</div><div class="rgs" style="margin:6px 0 10px">${rows}</div>
+ <div class="sgh">Escenarios por remuestreo de bloques (P10 · mediana · P90)</div><div class="rgs" style="margin:6px 0 10px">${pj}</div>
+ <div class="sgh">Retorno por año</div><div style="display:grid;gap:4px;margin:6px 0 10px">${yb}</div>
+ ${S.span<1700?'<button class="btn s sm" onclick="$(\'period\').value=1825;chips();$(\'period\').dispatchEvent(new Event(\'change\'))">Cargar hasta 5 años de historial</button>':''}
+ <div class="note">Las ventanas se solapan y el historial es limitado (en cripto y xStocks suele ser corto): usa estas cifras como contexto, no como promesa. Las proyecciones conservan solo el 30 % de la tendencia pasada para no extrapolar rachas; los conos a 3–5 años son muy anchos por naturaleza. No es asesoría financiera.</div>`;
+}
+window.renderLT=renderLT;
+const _show=show;show=function(a,h){_show(a,h);try{renderLT(a)}catch(e){console.error(e)}};
+if(cur&&cur.m)renderLT(cur);
+})();
+</script>
 </body></html>
