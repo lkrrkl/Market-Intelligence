@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d11"><meta name="color-scheme" content="dark">
@@ -244,7 +245,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 .wlrow .wlmetrics{grid-column:1/-1;grid-row:2}.wlrow .sigref{grid-row:3}
 .pfassets-hint{padding:10px 4px;color:var(--mu);font-size:12px;text-align:center}
 
-</style></head><body><div id="ld"></div>
+#needb .chip .lg{width:16px!important;height:16px!important;min-width:16px;padding:1px;border-radius:50%}#needb .chip{font-size:11px;padding:3px 8px 3px 4px}#mapz{display:flex;gap:6px;align-items:center;margin:0 0 8px}#mapz button{flex:none}#mapz .st{margin:0;flex:1;min-height:0}#mapb{touch-action:none}</style></head><body><div id="ld"></div>
 <div id="pfgate" hidden><div class="pgb"><h2 style="font-size:15px">Configura tu perfil de inversor</h2><div class="mu" style="margin-top:4px">De tu perfil de riesgo y tu filosofía dependen las señales de compra y venta, los rangos, el escáner y las listas. Puedes cambiarlos cuando quieras.</div>
 <div class="pgh">1 · Perfil de riesgo</div><div class="pgg" id="pgp"></div>
 <div class="pgh">2 · Filosofía de inversión</div><div class="pgg" id="pgf"></div>
@@ -258,7 +259,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <div class="fl"><select id="fitf" onchange="tab(tb)"><option value="rec">Para mi perfil</option><option value="all">Todos</option></select><select id="catf" onchange="tab(tb)"><option value="">Categorías</option></select></div>
 <select id="luf" onchange="LS('mi_luf',this.value);tab(tb)" style="margin-bottom:8px"><option value="all">Todos los activos</option><option value="lulu">Solo Lulubit (35 criptos + 12 xStocks)</option></select><div class="mu fitn" id="fitn"></div><div class="st" id="lu">Sin datos</div><div class="ul" id="ul"></div></section><section class="card" id="mk-map" hidden><div class="ch"><h2>Mapa de oportunidades</h2></div>
 <div class="seg2"><button class="on" id="mpc" onclick="mapSet('crypto')">Cripto</button><button id="mps" onclick="mapSet('stock')">xStocks</button><button id="mpl" onclick="mapSet(null,1)">✓ Lulubit</button></div>
-<div class="mu" style="margin:8px 0">Cómo leerlo: <b>→ izquierda</b> = más caída desde su máximo; <b>↑ arriba</b> = sube en 30 días. Verde = encaja con tu perfil; borde dorado = está en Lulubit; burbuja grande = más capitalización. La zona verde es donde conviene acumular por tramos. Toca una burbuja para analizarla.</div><div id="mapb"></div></section><section class="card" id="mk-scan" hidden><div class="ch"><h2 id="sct">Oportunidades: caídas con rebote</h2></div>
+<div class="mu" style="margin:8px 0">Cómo leerlo: <b>← izquierda</b> = más caída desde su máximo; <b>↑ arriba</b> = sube en 30 días. Verde = encaja con tu perfil; borde dorado = está en Lulubit. Pellizca con dos dedos para acercar, arrastra para moverte y toca una burbuja para analizarla.</div><div id="mapz"><button class="ib sm" onclick="mapZoom(1.5)" aria-label="Acercar">＋</button><button class="ib sm" onclick="mapZoom(1/1.5)" aria-label="Alejar">−</button><button class="ib sm" onclick="mapReset()" aria-label="Restablecer">⟲</button><div class="st" id="mapst"></div></div><div id="mapb"></div></section><section class="card" id="mk-scan" hidden><div class="ch"><h2 id="sct">Oportunidades: caídas con rebote</h2></div>
 <select id="sty"><option value="stock">xStocks (top 100)</option><option value="crypto">Criptomonedas (top 100)</option></select>
 <select id="suni" style="margin-top:8px" onchange="LS('mi_suni',this.value)"><option value="lulu">Universo: Lulubit (47 activos · más rápido)</option><option value="top">Universo: Top 100 completo (más lento)</option></select>
 <div class="mu" id="scd" style="margin:8px 0">Enfoque largo plazo: caída fuerte desde máximos + tendencia larga (SMA200) no rota + sobreventa/giro + noticias y contexto. Sirve para acumular en tramos, no para operar a corto plazo.</div>
@@ -2288,20 +2289,47 @@ if(cur&&cur.m)renderLT(cur);
 })();
 
 /* ===== Mapa, radar y complemento de cartera (v-novato) ===== */
-let MAPT='crypto',MAPL=false;
-const _cl=v=>Math.max(0,Math.min(100,v));
-function mapSet(t,l){if(t)MAPT=t;if(l)MAPL=!MAPL;$('mpc').classList.toggle('on',MAPT==='crypto');$('mps').classList.toggle('on',MAPT==='stock');$('mpl').classList.toggle('on',MAPL);mapRender()}
-function mapRender(){const box=$('mapb');if(!box)return;const t=MAPT;
+let MAPT='crypto',MAPL=false,MZ=null,MXD=false,MXB=false;
+const MD0={x0:-100,x1:5,y0:-60,y1:60},MFD={x0:-100,x1:5,y0:-60,y1:60};
+function mClamp(z){[['x0','x1','x',6],['y0','y1','y',6]].forEach(([a,b,k,mn])=>{const lo=MFD[a],hi=MFD[b];let sp=Math.max(mn,Math.min(hi-lo,z[b]-z[a])),st=Math.max(lo,Math.min(hi-sp,z[a]));z[a]=st;z[b]=st+sp});return z}
+function mapReset(){MZ={...MD0};mapRender()}
+function mapZoom(k){if(!MZ)MZ={...MD0};const cx=(MZ.x0+MZ.x1)/2,cy=(MZ.y0+MZ.y1)/2,sx=(MZ.x1-MZ.x0)/k,sy=(MZ.y1-MZ.y0)/k;MZ=mClamp({x0:cx-sx/2,x1:cx+sx/2,y0:cy-sy/2,y1:cy+sy/2});mapRender()}
+function mapSet(t,l){if(t)MAPT=t;if(l)MAPL=!MAPL;$('mpc').classList.toggle('on',MAPT==='crypto');$('mps').classList.toggle('on',MAPT==='stock');$('mpl').classList.toggle('on',MAPL);if(MAPT==='stock'&&!MXD)mapLoadStocks();mapReset()}
+async function mapLoadStocks(){if(MXB)return;MXB=true;const st=$('mapst');try{await xsSync()}catch(e){}
+ let cache={};try{const c=JSON.parse(LS('mi_xmap')||'null');if(c&&Date.now()-c.t<216e5)cache=c.d}catch(e){}
+ let L=U.stock.filter(a=>!a.etf&&XSP[a.symbol]);L.sort((p,q)=>(luluOk(q)?1:0)-(luluOk(p)?1:0));L=L.slice(0,120);
+ L.forEach(a=>{const c=cache[a.symbol];if(c){a.ath=c[0];a.c30=c[1]}});const q=L.filter(a=>!cache[a.symbol]),n=q.length;let done=0;
+ const upd=()=>{if(st)st.textContent=n?(done<n?`Cargando xStocks en línea… ${done}/${n}`:`xStocks actualizadas en línea (${L.length})`):`xStocks al día (${L.length})`;if(MAPT==='stock'&&!$('mk-map').hidden)mapRender()};upd();
+ const w=async()=>{while(q.length){const a=q.shift();try{const j=await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(XSP[a.symbol])+'&interval=1440&asset_class=tokenized_asset'),k=krakenResult(j);if(Array.isArray(k)&&k.length>=40){const v=k.map(x=>+x[4]).filter(x=>x>0),m=v.length,hi=Math.max(...v.slice(-252));a.ath=(v[m-1]/hi-1)*100;a.c30=pct(v[m-1],v[Math.max(0,m-31)]);cache[a.symbol]=[a.ath,a.c30]}}catch(e){}done++;if(done%4===0)upd();await new Promise(r=>setTimeout(r,200))}};
+ await Promise.all([w(),w(),w()]);try{LS('mi_xmap',JSON.stringify({t:Date.now(),d:cache}))}catch(e){}MXD=true;MXB=false;upd()}
+function mapBind(box){if(box._b)return;box._b=1;box.style.touchAction='none';const P=new Map();let S=null,mv=false;
+ const G=()=>{const sv=box.querySelector('svg');if(!sv)return null;const r=sv.getBoundingClientRect();return{l:r.left,t:r.top,iw:r.width-50,ih:r.height-40}};
+ const dist=()=>{const a=[...P.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)},mid=()=>{const a=[...P.values()];return{x:a.reduce((s,p)=>s+p.x,0)/a.length,y:a.reduce((s,p)=>s+p.y,0)/a.length}};
+ const start=()=>{S={Z:{...MZ},m:mid(),d:dist()}};
+ box.addEventListener('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{box.setPointerCapture(e.pointerId)}catch(_){}if(P.size===1)mv=false;start()});
+ box.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!S)return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});const g=G();if(!g)return;const m=mid(),k=S.d>0&&P.size>1?S.d/dist():1,Z=S.Z,sx=(Z.x1-Z.x0),sy=(Z.y1-Z.y0);
+  if(Math.hypot(m.x-S.m.x,m.y-S.m.y)>7||k!==1)mv=true;if(!mv)return;
+  const fx=(S.m.x-g.l-40)/g.iw,fy=(S.m.y-g.t-10)/g.ih,nx=sx*k,ny=sy*k,ax=Z.x0+fx*sx,ay=Z.y1-fy*sy,mx=(m.x-g.l-40)/g.iw,my=(m.y-g.t-10)/g.ih;
+  MZ=mClamp({x0:ax-mx*nx,x1:ax-mx*nx+nx,y1:ay+my*ny,y0:ay+my*ny-ny});if(!box._r)box._r=requestAnimationFrame(()=>{box._r=0;mapRender()})});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===0&&!mv){const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('[data-i]');if(c)mapPick(c.dataset.t,+c.dataset.i)}if(P.size)start()};
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+ box.addEventListener('wheel',e=>{e.preventDefault();const g=G();if(!g||!MZ)return;const k=e.deltaY<0?1.2:1/1.2,fx=(e.clientX-g.l-40)/g.iw,fy=(e.clientY-g.t-10)/g.ih,sx=MZ.x1-MZ.x0,sy=MZ.y1-MZ.y0,ax=MZ.x0+fx*sx,ay=MZ.y1-fy*sy,nx=sx/k,ny=sy/k;MZ=mClamp({x0:ax-fx*nx,x1:ax-fx*nx+nx,y1:ay+fy*ny,y0:ay+fy*ny-ny});mapRender()},{passive:false});
+ window.addEventListener('resize',()=>{if(!$('mk-map').hidden)mapRender()})}
+function mapRender(){const box=$('mapb');if(!box)return;mapBind(box);if(!MZ)MZ={...MD0};const t=MAPT;
  let L=(U[t]||[]).map((a,i)=>({a,i,y:a.c30!=null?a.c30:a.chg})).filter(({a,y})=>a.ath!=null&&y!=null&&!a.etf&&!(t==='crypto'&&typeof isStable==='function'&&isStable(a)));
  if(MAPL)L=L.filter(({a})=>luluOk(a));
- if(L.length<4){box.innerHTML='<div class="mu" style="padding:10px">Aún no hay suficientes datos de caída y 30 días. Abre «Top 100» y toca ↻ para cargarlos.</div>';return}
- const W=340,H=300,pl=36,pb=24,pt=8,pr=8,cx=v=>pl+(Math.max(-80,Math.min(0,v))+80)/80*(W-pl-pr),cy=v=>pt+(1-(Math.max(-40,Math.min(40,v))+40)/80)*(H-pt-pb);
- let o=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;background:#0b0f14;border-radius:12px"><rect x="${cx(-45)}" y="${cy(40)}" width="${cx(-15)-cx(-45)}" height="${cy(-5)-cy(40)}" rx="8" fill="#2fd6a01a" stroke="#2fd6a066" stroke-dasharray="4 3"/><text x="${cx(-45)+6}" y="${cy(40)+13}" fill="#2fd6a0" font-size="9" font-weight="800">ZONA DE ACUMULACIÓN</text><line x1="${pl}" x2="${W-pr}" y1="${cy(0)}" y2="${cy(0)}" stroke="#3a444e"/>`;
- [-80,-60,-40,-20,0].forEach(v=>o+=`<text x="${cx(v)}" y="${H-8}" fill="#98a2ad" font-size="9" text-anchor="middle">${v}%</text>`);
- [-40,-20,0,20,40].forEach(v=>o+=`<text x="${pl-4}" y="${cy(v)+3}" fill="#98a2ad" font-size="9" text-anchor="end">${v>0?'+':''}${v}%</text>`);
- L.sort((p,q)=>(q.a.rank||60)-(p.a.rank||60)).forEach(({a,i,y})=>{const f=staticFit(a).f,r=a.rank?Math.max(5,13-4*Math.log10(a.rank)):7,c=f>=.45?'#2fd6a0':f>=.22?'#e6b84a':'#ff5c6c',lu=luluOk(a);
-  o+=`<g onclick="mapPick('${t}',${i})" style="cursor:pointer"><circle cx="${cx(a.ath)}" cy="${cy(y)}" r="${r}" fill="${c}" fill-opacity=".55" stroke="${lu?'#f3d27a':c}" stroke-width="${lu?2.5:1}"/>${r>=8?`<text x="${cx(a.ath)}" y="${cy(y)+3}" fill="#fff" font-size="8" font-weight="800" text-anchor="middle" pointer-events="none">${E(a.symbol.toUpperCase().slice(0,4))}</text>`:''}</g>`});
- box.innerHTML=o+'</svg><div class="lgd"><span><i style="background:#2fd6a0"></i>Encaja</span><span><i style="background:#e6b84a"></i>Parcial</span><span><i style="background:#ff5c6c"></i>No encaja</span><span><i style="background:#f3d27a"></i>Lulubit</span></div>'}
+ if(L.length<4){box.innerHTML='<div class="mu" style="padding:10px">'+(t==='stock'&&!MXD?'Descargando datos en línea de las xStocks…':'Aún no hay suficientes datos. Abre «Top 100» y toca ↻.')+'</div>';return}
+ const W=box.clientWidth||340,H=Math.round(Math.min(380,W*.95)),pl=40,pb=30,pt=10,pr=10,iw=W-pl-pr,ih=H-pt-pb,{x0,x1,y0,y1}=MZ,zm=(MD0.x1-MD0.x0)/(x1-x0);
+ const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),cx=v=>pl+(cl(v,MFD.x0,MFD.x1)-x0)/(x1-x0)*iw,cy=v=>pt+(1-(cl(v,MFD.y0,MFD.y1)-y0)/(y1-y0))*ih;
+ const tk=(a,b)=>{const raw=(b-a)/5,st=[1,2,5,10,20,25,50,100].find(q=>q>=raw)||100,r=[];for(let v=Math.ceil(a/st)*st;v<=b;v+=st)r.push(v);return r};
+ let o=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block;background:#0b0f14;border-radius:12px;user-select:none"><defs><clipPath id="mc"><rect x="${pl}" y="${pt}" width="${iw}" height="${ih}"/></clipPath></defs><g clip-path="url(#mc)">`;
+ tk(x0,x1).forEach(v=>o+=`<line x1="${cx(v)}" x2="${cx(v)}" y1="${pt}" y2="${pt+ih}" stroke="#1d242c" stroke-width="1"/>`);tk(y0,y1).forEach(v=>o+=`<line x1="${pl}" x2="${pl+iw}" y1="${cy(v)}" y2="${cy(v)}" stroke="${v===0?'#3a444e':'#1d242c'}" stroke-width="1"/>`);
+ o+=`<rect x="${cx(-45)}" y="${cy(60)}" width="${cx(-15)-cx(-45)}" height="${cy(-5)-cy(60)}" rx="6" fill="#2fd6a014" stroke="#2fd6a077" stroke-dasharray="4 3"/><text x="${cx(-45)+5}" y="${Math.max(cy(40),pt+12)}" fill="#2fd6a0" font-size="9" font-weight="800">ZONA DE ACUMULACIÓN</text>`;
+ const bz=Math.min(1.7,Math.pow(zm,.35));
+ L.sort((p,q)=>(q.a.rank||99)-(p.a.rank||99)).forEach(({a,i,y})=>{const px=cx(a.ath),py=cy(y);if(px<pl-20||px>pl+iw+20||py<pt-20||py>pt+ih+20)return;const f=staticFit(a).f,r=(a.rank?Math.max(4.5,11-3.2*Math.log10(a.rank)):6.5)*bz,c=f>=.45?'#2fd6a0':f>=.22?'#e6b84a':'#ff5c6c',lu=luluOk(a);
+  o+=`<g data-i="${i}" data-t="${t}" style="cursor:pointer"><circle cx="${px}" cy="${py}" r="${r}" fill="${c}" fill-opacity=".5" stroke="${lu?'#f3d27a':c}" stroke-width="${lu?1.8:1}"/>${r>=9||zm>=2.2?`<text x="${px}" y="${py-r-2}" fill="#eef1f4" font-size="9" font-weight="700" text-anchor="middle" stroke="#0b0f14" stroke-width="2.5" paint-order="stroke" pointer-events="none">${E(a.symbol.toUpperCase().slice(0,5))}</text>`:''}</g>`});
+ o+='</g>';tk(x0,x1).forEach(v=>o+=`<text x="${cx(v)}" y="${H-14}" fill="#98a2ad" font-size="9" text-anchor="middle">${v}%</text>`);tk(y0,y1).forEach(v=>o+=`<text x="${pl-4}" y="${cy(v)+3}" fill="#98a2ad" font-size="9" text-anchor="end">${v>0?'+':''}${v}%</text>`);
+ o+=`<text x="${pl+iw/2}" y="${H-2}" fill="#6f7a86" font-size="9" text-anchor="middle">${t==='stock'?'caída vs. máx. 52 sem.':'caída vs. máx. histórico'} · ↑ cambio 30 días</text></svg><div class="lgd"><span><i style="background:#2fd6a0"></i>Encaja</span><span><i style="background:#e6b84a"></i>Parcial</span><span><i style="background:#ff5c6c"></i>No encaja</span><span><i style="background:#f3d27a"></i>Lulubit</span><span>${L.length} activos · zoom ×${zm.toFixed(1)}</span></div>`;box.innerHTML=o}
 function mapPick(t,i){goTab('an');load(U[t][i])}
 function radarRender(m,nsc){const b=$('radarb');if(!b||!cur)return;const P=PROF[prof()],ph=philEval(cur),pf=profFit(cur),vm=(P.vmax[cur.type]||999),vo=m.vol;
  const stab=vm>=999?_cl(100-vo/2):_cl(100*(1-.6*vo/vm));
