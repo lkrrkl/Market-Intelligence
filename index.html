@@ -257,18 +257,19 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <div class="pn on" id="pn-mk"><div class="seg" id="mkseg"><button class="on" data-s="top" onclick="mkSub('top')">Top 100</button><button data-s="scan" onclick="mkSub('scan')">Oportunidades</button></div><section class="card" id="mk-top"><div class="ch"><h2>Top 100</h2><button class="ib sm" onclick="retryStocks()" title="Volver a consultar los precios" aria-label="Actualizar precios">↻</button></div>
 <div class="seg2"><button class="on" id="tc" onclick="tab('crypto')">Cripto</button><button id="ts" onclick="tab('stock')">xStocks</button></div>
 <div class="fl"><select id="fitf" onchange="tab(tb)"><option value="rec">Para mi perfil</option><option value="all">Todos</option></select><select id="catf" onchange="tab(tb)"><option value="">Categorías</option></select></div>
-<div class="mu fitn" id="fitn"></div><div class="st" id="lu">Sin datos</div><div class="ul" id="ul"></div></section><section class="card" id="mk-scan" hidden><div class="ch"><h2 id="sct">Oportunidades: caídas con rebote</h2></div>
+<select id="luf" onchange="LS('mi_luf',this.value);tab(tb)" style="margin-bottom:8px"><option value="all">Todos los activos</option><option value="lulu">Solo Lulubit (35 criptos + 12 xStocks)</option></select><div class="mu fitn" id="fitn"></div><div class="st" id="lu">Sin datos</div><div class="ul" id="ul"></div></section><section class="card" id="mk-scan" hidden><div class="ch"><h2 id="sct">Oportunidades: caídas con rebote</h2></div>
 <select id="sty"><option value="stock">xStocks (top 100)</option><option value="crypto">Criptomonedas (top 100)</option></select>
-<div class="mu" id="scd" style="margin:8px 0">Caída fuerte + sobreventa + giro confirmado (MACD, EMA10, mínimos crecientes, divergencia RSI) + noticias y contexto.</div>
+<select id="suni" style="margin-top:8px" onchange="LS('mi_suni',this.value)"><option value="lulu">Universo: Lulubit (47 activos · más rápido)</option><option value="top">Universo: Top 100 completo (más lento)</option></select>
+<div class="mu" id="scd" style="margin:8px 0">Enfoque largo plazo: caída fuerte desde máximos + tendencia larga (SMA200) no rota + sobreventa/giro + noticias y contexto. Sirve para acumular en tramos, no para operar a corto plazo.</div>
 <label class="mu">Caída mínima vs máx. 52 sem.: <b id="tv">20</b>%</label><input type="range" id="thr" min="10" max="60" value="20" oninput="tv.textContent=this.value" style="padding:0">
 <button class="btn wide" id="sb" onclick="scan()">Escanear</button>
-<div class="st" id="ss">Acciones: ~1–3 min. Cripto: preselecciona las 18 más castigadas (~40 s).</div><div id="rc" style="margin-top:8px"></div></section></div>
+<div class="st" id="ss">Lulubit: ~20–40 s. Top 100: 1–3 min. Los resultados aparecen en cuanto termina el análisis técnico y se afinan con noticias.</div><div id="rc" style="margin-top:8px"></div></section></div>
 <div class="pn" id="pn-an"><section class="card ah"><div class="ah1"><span id="al"></span><div class="ahn"><div class="mu" id="an">—</div><div class="price" id="pr">—</div><div id="pc" class="mu">Esperando datos</div></div>
 <div class="ahr"><span class="tag neu" id="tg">SIN ANÁLISIS</span><div class="row"><button class="ib" id="go" onclick="cur&&load(cur)" aria-label="Sincronizar">↻</button><button class="ib" onclick="addW()" aria-label="Agregar a seguimiento">★</button></div></div></div>
 <div class="rngw" id="rngw" hidden><div class="rngl"><span id="rlo">—</span><span>Rango 52 semanas</span><span id="rhi">—</span></div><div class="rngb"><i id="rmk"></i></div></div>
 <div class="g4"><div class="m"><div class="k">RSI (14)</div><div class="v" id="rsi">—</div><div class="h" id="rh">Fuerza relativa</div></div><div class="m"><div class="k">Caída vs máx. 52 sem.</div><div class="v" id="dd2">—</div><div class="h">Distancia al máximo</div></div><div class="m"><div class="k">Volatilidad anual</div><div class="v" id="vol">—</div><div class="h" id="rk">—</div></div><div class="m"><div class="k">Momentum 30D</div><div class="v" id="mo">—</div><div class="h" id="mc">MACD —</div></div></div>
 <div class="sub src" id="src">Fuente: —</div></section><section class="card"><div class="ch"><h2>Precio y proyección</h2><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag neu" id="trendlbl" style="font-size:10px;padding:3px 10px;letter-spacing:.4px">—</span><span class="mu" id="cr">—</span></span></div>
-<div id="pchips"><button data-p="1">24h</button><button data-p="30">1M</button><button data-p="90" class="on">3M</button><button data-p="180">6M</button><button data-p="365">1A</button><button data-p="1825">5A</button></div>
+<div id="pchips"><button data-p="1">24h</button><button data-p="30">1M</button><button data-p="90" class="on">3M</button><button data-p="180">6M</button><button data-p="365">1A</button></div>
 <select id="period" hidden><option value="1">24 horas</option><option value="30">1 mes</option><option value="90" selected>3 meses</option><option value="180">6 meses</option><option value="365">1 año</option><option value="1825">5 años</option></select>
 <div class="chrd" id="chrd"><span class="mu">☝ Toca y desliza sobre el gráfico para ver precio y fecha</span></div>
 <div class="cw"><canvas id="cv"></canvas></div>
@@ -276,7 +277,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <div class="sc"><div class="gz"><div class="gauge" id="g1"><b id="n1">—</b></div><small>TÉCNICO</small></div><div class="gz"><div class="gauge" id="g2"><b id="n2">—</b></div><small id="nl">NOTICIAS</small></div><div class="gz"><div class="gauge" id="g3"><b id="n3">—</b></div><small>COMBINADO</small></div></div>
 <div class="g4" style="grid-template-columns:repeat(3,1fr)" id="pj"></div>
 <details class="nt"><summary>ℹ Cómo se calculan los escenarios</summary><div class="note">Escenarios = simulación con volatilidad dinámica (tipo GARCH, retornos históricos remuestreados, drift mínimo); la banda 10–90 % se ensancha antes de resultados trimestrales. En acciones se cuentan días bursátiles. No es una predicción ni asesoría financiera.</div></details></section><section class="card" id="confbox"><div class="ch"><h2>Calidad de los datos</h2><span class="mu" id="confsub">—</span></div><div id="confb" class="mu">Carga un activo para ver qué tan completos son sus datos.</div></section><section class="card"><div class="ch"><h2 id="fxt">Contexto</h2><span class="mu">Fundamentales / derivados / social</span></div><div class="g4" id="fx"><div class="mu">Selecciona un activo.</div></div></section><section class="card"><div class="ch"><h2>Noticias y sentimiento</h2><span class="mu" id="nm">—</span></div><div class="news" id="nw"><div class="mu">Sin noticias aún.</div></div></section></div>
-<div class="pn" id="pn-st"><section class="card" id="sthdr" style="padding:12px 14px"><div class="ah1" style="grid-template-columns:auto minmax(0,1fr)"><span id="stal"></span><div class="ahn"><div class="mu" id="stan">Carga un activo en Análisis</div><div class="mu" id="stsym" style="font-size:12px;margin-top:2px">La estrategia se calcula sobre el activo en análisis</div></div></div></section><section class="card" id="recbox"><div class="ch"><h2>Recomendación</h2><span class="mu" id="recsub">Integra todas las señales del análisis</span></div>
+<div class="pn" id="pn-st"><section class="card" id="sthdr" style="padding:12px 14px"><div class="ah1" style="grid-template-columns:auto minmax(0,1fr)"><span id="stal"></span><div class="ahn"><div class="mu" id="stan">Carga un activo en Análisis</div><div class="mu" id="stsym" style="font-size:12px;margin-top:2px">La estrategia se calcula sobre el activo en análisis</div></div></div></section><section class="card" id="recbox"><div class="ch"><h2>Timing de corto plazo</h2><span class="mu" id="recsub">Integra todas las señales del análisis</span></div>
 <div id="rec" style="font-size:13px;line-height:1.55">Carga un activo para obtener la recomendación según indicadores y señales.</div>
 <details class="nt" open><summary>▾ Detalle de las señales</summary><div id="recsig" class="sgs"></div></details>
 <div id="recexp" style="margin-top:12px;padding-top:10px;border-top:1px solid #2b343d;font-size:12px;line-height:1.6;color:#98a2ad">La explicación aparecerá aquí cuando cargues un activo.</div>
@@ -850,18 +851,19 @@ const n=m.v.length,last=m.last,rsi=m.rsi,macdUp=m.hist>m.hist1,macdPos=m.hist>0,
 dte=a.fx&&a.fx.dte!=null&&a.fx.dte>=0?a.fx.dte:null,zs=zoneState(m,120),op=opp(m,a.type),P0=a.price||last,p30=m.pj(30),pr30=pct(p30.b,P0),S=[],
 add=(g,k,d,w,t)=>S.push({g,k,d:clp(d),w,t}),avg=x=>x.reduce((p,q)=>p+q,0)/x.length;
 const G1='Tendencia',G2='Momentum',G3='Sobrecompra / sobreventa',G4='Volumen',G5='Zonas, proyección y rebote',G6='Riesgo',G7='Noticias y contexto',G8='Validación histórica';
-if(s20!=null&&s50!=null)add(G1,'Precio vs SMA20 / SMA50',((last>s20?1:-1)+(last>s50?1:-1))/2,1,`Precio ${last>s20?'sobre':'bajo'} SMA20 y ${last>s50?'sobre':'bajo'} SMA50`);
-if(s200!=null)add(G1,'Tendencia larga (SMA200)',((last>s200?1:-1)+(s50>s200?1:-1))/2,1.5,`Precio ${last>s200?'sobre':'bajo'} SMA200 · SMA50 ${s50>s200?'sobre (cruce alcista)':'bajo (cruce bajista)'} SMA200`);
+if(s20!=null&&s50!=null)add(G1,'Precio vs SMA20 / SMA50',((last>s20?1:-1)+(last>s50?1:-1))/2,.6,`Precio ${last>s20?'sobre':'bajo'} SMA20 y ${last>s50?'sobre':'bajo'} SMA50`);
+if(s200!=null)add(G1,'Tendencia larga (SMA200)',((last>s200?1:-1)+(s50>s200?1:-1))/2,2.5,`Precio ${last>s200?'sobre':'bajo'} SMA200 · SMA50 ${s50>s200?'sobre (cruce alcista)':'bajo (cruce bajista)'} SMA200`);
 else add(G1,'Tendencia larga (SMA200)',0,0,'Historial insuficiente (<200 sesiones)');
-add(G2,'Momentum 30D / 90D',(m.mom>3?1:m.mom<-3?-1:0)*.7+(m.mom90>5?1:m.mom90<-5?-1:0)*.3,1,`30D ${sg(m.mom)} · 90D ${sg(m.mom90)}`);
-add(G2,'MACD',macdPos?(macdUp?1:.3):(macdUp?.2:-1),1,`Histograma ${macdPos?'positivo':'negativo'} y ${macdUp?'mejorando':'deteriorándose'}`);
-add(G2,'Precio vs EMA10 (corto plazo)',last>m.e10?.6:-.6,.7,`Precio ${last>m.e10?'sobre':'bajo'} EMA10`);
+const i12=Math.max(0,n-(a.type==='crypto'?366:253)),r12=pct(last,m.v[i12]);add(G1,'Retorno 12 meses',r12>25?1:r12>5?.5:r12>-10?0:r12>-30?-.6:-1,n>i12+150?1.5:0,`12 meses ${sg(r12)}${n>i12+150?'':' (historial corto)'}`);
+add(G2,'Momentum 30D / 90D',(m.mom>3?1:m.mom<-3?-1:0)*.7+(m.mom90>5?1:m.mom90<-5?-1:0)*.3,.7,`30D ${sg(m.mom)} · 90D ${sg(m.mom90)}`);
+add(G2,'MACD',macdPos?(macdUp?1:.3):(macdUp?.2:-1),.6,`Histograma ${macdPos?'positivo':'negativo'} y ${macdUp?'mejorando':'deteriorándose'}`);
+add(G2,'Precio vs EMA10 (corto plazo)',last>m.e10?.6:-.6,.3,`Precio ${last>m.e10?'sobre':'bajo'} EMA10`);
 add(G3,'RSI (14)',rsi>=75?-.7:rsi>=70?-.4:rsi<=30?.5:rsi>55?.4:rsi<45?-.3:0,1,`RSI ${fmt(rsi,1)} · ${rsi>=70?'sobrecompra':rsi<=30?'sobreventa':'zona intermedia'}${m.div?' · divergencia alcista':''}`);
 add(G3,'Bandas de Bollinger (20, 2σ)',m.bb.pb>1?-.5:m.bb.pb<0?.5:0,.7,`%B ${fmt(m.bb.pb*100,0)}% · ancho ${fmt(m.bb.bw*100,1)}%${m.bb.pb>1?' · sobre la banda superior':m.bb.pb<0?' · bajo la banda inferior':''}`);
 if(m.udv!=null&&m.rvol!=null){const c5=pct(last,m.v[Math.max(0,n-6)]);add(G4,'Flujo de volumen',(m.udv>1.3?.6:m.udv<.77?-.6:0)+(m.rvol>1.25?(c5>0?.3:-.3):0),1,`Volumen en subidas/bajadas (20D) ${fmt(m.udv,2)} · volumen 5D vs 20D ×${fmt(m.rvol,2)}`)}
 else add(G4,'Flujo de volumen',0,0,'Sin datos de volumen para este activo');
 add(G5,'Zona del gráfico (120 sesiones)',zs.d,1,zs.t);
-add(G5,'Proyección a 30 días (mediana)',pr30>3?1:pr30>.5?.4:pr30<-3?-1:pr30<-.5?-.4:0,.6,`Mediana ${sg(pr30)} · rango ${money(p30.lo)}–${money(p30.hi)} (drift mínimo: peso bajo)`);
+add(G5,'Proyección a 30 días (mediana)',pr30>3?1:pr30>.5?.4:pr30<-3?-1:pr30<-.5?-.4:0,.3,`Mediana ${sg(pr30)} · rango ${money(p30.lo)}–${money(p30.hi)} (drift mínimo: peso bajo)`);
 if(dd<=-15)add(G5,'Rebote tras caída',op>=60?1:op>=45?.4:op<30?-.5:0,1.2,`Puntaje de rebote ${Math.round(op)}/100 · caída ${sg(dd)}${m.hl?' · mínimos crecientes':''}${m.div?' · divergencia':''}`);
 add(G6,'Volatilidad anual',0,0,`${fmt(m.vol,1)}% · ${m.vol>75?'riesgo alto':m.vol>35?'riesgo medio':'riesgo moderado'}`);
 if(a.ns)add(G7,'Noticias',a.ns.s/60,.8,`${a.ns.n} titulares · sentimiento ${sg(a.ns.s)} (léxico simple, con más peso a lo reciente)`);else add(G7,'Noticias',0,0,'Sin noticias disponibles');
@@ -914,7 +916,7 @@ function fillCat(){
 }
 function rows(t){
   const f=$('catf')?$('catf').value:'';
-  const onlyRec=($('fitf')?$('fitf').value:'rec')==='rec';let list=U[t].map((a,i)=>({a,i,sf:staticFit(a)})).filter(({a})=>!(a.etf)&&(!f||catOf(a)===f));const tot=list.length;if(onlyRec)list=list.filter(z=>z.sf.f>=.22);list.sort((p,q)=>Math.round(q.sf.f*10)-Math.round(p.sf.f*10)||p.i-q.i);if($('fitn'))$('fitn').textContent=onlyRec?`Mostrando ${list.length} de ${tot} que encajan con ${PROF[prof()].n} · ${PHIL[phil()].n}${t==='stock'?' · solo xStocks'+XSI:''}`:`Mostrando todos (${tot}) con su nivel de encaje${t==='stock'?' · solo xStocks'+XSI:''}`;
+  const onlyRec=($('fitf')?$('fitf').value:'rec')==='rec';const onlyLulu=($('luf')?$('luf').value:'all')==='lulu';let list=U[t].map((a,i)=>({a,i,sf:staticFit(a)})).filter(({a})=>(!(a.etf)||(onlyLulu&&luluOk(a)))&&(!f||catOf(a)===f)&&(!onlyLulu||luluOk(a)));const tot=list.length;if(onlyRec)list=list.filter(z=>z.sf.f>=.22);list.sort((p,q)=>Math.round(q.sf.f*10)-Math.round(p.sf.f*10)||p.i-q.i);if($('fitn'))$('fitn').textContent=onlyRec?`Mostrando ${list.length} de ${tot} que encajan con ${PROF[prof()].n} · ${PHIL[phil()].n}${t==='stock'?' · solo xStocks'+XSI:''}`:`Mostrando todos (${tot})${onlyLulu?' · solo Lulubit':''} con su nivel de encaje${t==='stock'?' · solo xStocks'+XSI:''}`;
   if(!list.length)return '<div class="mu" style="padding:8px">'+(tot?'Ningún activo de esta lista encaja con tu perfil y filosofía. Elige «Todos los activos del Top» o cambia tu perfil.':'Ningún activo en esta categoría dentro del Top cargado.')+'</div>';
   return list.map(({a,i,sf})=>{
     const catName=((t==='crypto'?CAT_CRYPTO:CAT_STOCK).find(c=>c.id===(a.cat||catOf(a)))||{}).name||'';
@@ -922,17 +924,36 @@ function rows(t){
     return `<div class="ur" title="${tip}" onclick="pickU('${t}',${i})">${im(a)}<div class="n"><strong>${E(a.symbol.toUpperCase())}<span class="ft ${sf.f>=.45?'y':sf.f>=.22?'p':'n'}" title="${E(sf.tip)}">${sf.f>=.45?'✔ Encaja':sf.f>=.22?'◐ Parcial':'✖ No encaja'}</span></strong><small>${a.rank?'#'+a.rank+' · ':''}${E(a.name)}${catName?' · '+E(catName):''}</small></div>${window.spark?spark(a):''}<div class="p">${a.price!=null?money(a.price):'—'}<br><span style="color:${a.chg==null?'':a.chg>=0?'var(--gr)':'var(--rd)'}">${a.chg!=null?sg(a.chg):''}</span></div></div>`;
   }).join('');
 }
+async function ensureLulu(t){
+  if(($('luf')?$('luf').value:'all')!=='lulu')return;
+  if(t==='stock'){ROT_XS.forEach(([sy,nm])=>{if(!U.stock.some(a=>a.symbol===sy))U.stock.push({type:'stock',id:sy,symbol:sy,name:nm,etf:false,cat:catOf({type:'stock',symbol:sy,name:nm})})});return}
+  const miss=ROT_CRYPTO.filter(([sy])=>!U.crypto.some(a=>a.symbol.toUpperCase()===sy));
+  miss.forEach(([sy,nm,id])=>U.crypto.push({type:'crypto',id,symbol:sy.toLowerCase(),name:nm,_lulu:1}));
+  if(!miss.length)return;
+  try{const j=await jget(CG+'coins/markets?vs_currency=usd&ids='+miss.map(x=>x[2]).join(',')+'&price_change_percentage=24h,30d&sparkline=true',D);
+   j.forEach(c=>{const a=U.crypto.find(z=>z.id===c.id);if(a){Object.assign(a,{img:c.image,price:c.current_price,chg:c.price_change_percentage_24h,rank:c.market_cap_rank,c30:c.price_change_percentage_30d_in_currency,ath:c.ath_change_percentage,spk:c.sparkline_in_7d&&c.sparkline_in_7d.price?c.sparkline_in_7d.price.filter((_,i)=>i%4===0):null});a.cat=catOf(a)}});
+   if(tb==='crypto')$('ul').innerHTML=rows('crypto')}catch(e){}
+}
 function tab(t){
   tb=t;
+  if($('luf')&&!tab._i){tab._i=1;$('luf').value=LS('mi_luf')||'all';if($('suni'))$('suni').value=LS('mi_suni')||'lulu'}
   $('tc').classList.toggle('on',t==='crypto');
   $('ts').classList.toggle('on',t==='stock');
   fillCat();
-  $('ul').innerHTML=rows(t);
+  $('ul').innerHTML=rows(t);ensureLulu(t).then(()=>{if(tb===t)$('ul').innerHTML=rows(t)});
   if(t==='stock'&&!stocksAttempted&&!stocksLoading)initStocks();
 }
 const pickU=(t,i)=>load(U[t][i]);
-async function initCrypto(){try{const j=await jget(CG+'coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,30d&sparkline=true',D);U.crypto=j.map(c=>{const o={type:'crypto',id:c.id,symbol:c.symbol,name:c.name,img:c.image,price:c.current_price,chg:c.price_change_percentage_24h,rank:c.market_cap_rank,c30:c.price_change_percentage_30d_in_currency,ath:c.ath_change_percentage,spk:c.sparkline_in_7d&&c.sparkline_in_7d.price?c.sparkline_in_7d.price.filter((_,i)=>i%4===0):null};o.cat=catOf(o);return o});conn('Mercado cargado','var(--gr)')}
-catch(e){U.crypto=[['bitcoin','btc','Bitcoin'],['ethereum','eth','Ethereum'],['solana','sol','Solana'],['ripple','xrp','XRP']].map(x=>({type:'crypto',id:x[0],symbol:x[1],name:x[2]}));conn('CoinGecko no disponible (lista reducida)','var(--rd)')}tab(tb)}
+const mapCG=j=>j.map(c=>{const o={type:'crypto',id:c.id,symbol:c.symbol,name:c.name,img:c.image,price:c.current_price,chg:c.price_change_percentage_24h,rank:c.market_cap_rank,c30:c.price_change_percentage_30d_in_currency,ath:c.ath_change_percentage,spk:c.sparkline_in_7d&&c.sparkline_in_7d.price?c.sparkline_in_7d.price.filter((_,i)=>i%4===0):null};o.cat=catOf(o);return o});
+async function ccTop(){const j=await jget('https://min-api.cryptocompare.com/data/top/mktcapfull?limit=100&tsym=USD',D);return(j.Data||[]).filter(x=>x.RAW&&x.RAW.USD).map((x,i)=>{const sy=x.CoinInfo.Name,rot=ROT_CRYPTO.find(r=>r[0]===sy),o={type:'crypto',id:rot?rot[2]:x.CoinInfo.FullName.toLowerCase().replace(/[^a-z0-9]+/g,'-'),symbol:sy.toLowerCase(),name:x.CoinInfo.FullName,img:x.CoinInfo.ImageUrl?'https://www.cryptocompare.com'+x.CoinInfo.ImageUrl:null,price:x.RAW.USD.PRICE,chg:x.RAW.USD.CHANGEPCT24HOUR,rank:i+1};o.cat=catOf(o);return o})}
+async function initCrypto(){
+ let cached=null;try{const c=JSON.parse(LS('mi_cm')||'null');if(c&&Array.isArray(c.d)&&c.d.length>=50&&Date.now()-c.t<864e5)cached=c}catch(e){}
+ if(cached){U.crypto=cached.d;conn('Mercado (caché) · actualizando…','var(--au)');tab(tb)}
+ const keep=()=>{try{LS('mi_cm',JSON.stringify({t:Date.now(),d:U.crypto.filter(a=>!a._lulu)}))}catch(e){}};
+ try{U.crypto=mapCG(await jget(CG+'coins/markets?vs_currency=usd&order=market_cap_desc&per_page=100&page=1&price_change_percentage=24h,30d&sparkline=true',D));keep();conn('Mercado cargado','var(--gr)')}
+ catch(e){try{const l=await ccTop();if(l.length>=30){const old=cached?cached.d:[];l.forEach(a=>{const p=old.find(z=>z.symbol===a.symbol);if(p){a.c30=p.c30;a.ath=p.ath;a.spk=p.spk;if(!a.img)a.img=p.img}});U.crypto=l;keep();conn('Mercado cargado (CryptoCompare)','var(--gr)')}else throw e}
+  catch(e2){if(!cached){U.crypto=[['bitcoin','btc','Bitcoin'],['ethereum','eth','Ethereum'],['solana','sol','Solana'],['ripple','xrp','XRP']].map(x=>({type:'crypto',id:x[0],symbol:x[1],name:x[2]}));conn('Fuentes no disponibles (lista reducida)','var(--rd)')}else conn('Sin red: mostrando datos guardados','var(--au)')}}
+ tab(tb)}
 
 /* ---- precios de acciones (Top) ---- */
 let stocksLoading=false;
@@ -941,10 +962,25 @@ function qLoad(){try{const c=JSON.parse(LS('mi_q')||'null');if(!c||Date.now()-c.
 function qSave(){try{const d={};U.stock.forEach(a=>{if(a.price!=null)d[a.symbol]=[a.price,a.chg,a.hi52]});if(Object.keys(d).length)LS('mi_q',JSON.stringify({t:Date.now(),d}))}catch(e){}}
 
 async function quoteChart(a){const q=await krakenQuote(a);a.price=q.price;a.chg=q.chg;a.hi52=null;return a.price!=null}
+const nrm=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+async function krakenBatch(list){
+ const done=new Set(),chunks=[];for(let i=0;i<list.length;i+=20)chunks.push(list.slice(i,i+20));
+ await Promise.all(chunks.map(async ch=>{try{
+  const by={};ch.forEach(a=>{const p=XSP[a.symbol]||XSP[luluNorm(a.symbol)];if(p)by[nrm(p)]=a});
+  const pairs=ch.map(a=>XSP[a.symbol]||XSP[luluNorm(a.symbol)]).filter(Boolean);if(!pairs.length)return;
+  const j=await jget('https://api.kraken.com/0/public/Ticker?pair='+encodeURIComponent(pairs.join(','))+'&asset_class=tokenized_asset');
+  if(!j.result)return;
+  Object.entries(j.result).forEach(([k,q])=>{const a=by[nrm(k)];if(a&&q&&q.c&&q.c[0]){const price=+q.c[0],open=+q.o;a.price=price;a.chg=open?pct(price,open):null;done.add(a.symbol)}})
+ }catch(e){}}));
+ return done}
 async function initStocks(force=false){
  if(stocksLoading||(!force&&stocksAttempted))return;stocksLoading=true;stocksAttempted=true;const status=$('lu');let ok=0,failed=0;
- try{await xsSync();const list=U.stock.filter(a=>!a.etf&&XS.has(a.symbol));list.forEach(a=>{a.price=null;a.chg=null});
-  const q=[...list];let done=0;const worker=async()=>{while(q.length){const a=q.shift();try{if(await quoteChart(a))ok++}catch(e){}status.textContent='xStocks · Kraken: '+(++done)+'/'+list.length}};await Promise.all(Array.from({length:8},worker));failed=list.filter(a=>a.price==null).length;
+ try{qLoad();await xsSync();const list=U.stock.filter(a=>!a.etf&&XS.has(a.symbol));status.textContent='xStocks · Kraken: cargando precios…';
+  const got=await krakenBatch(list);ok=got.size;
+  const rest=list.filter(a=>!got.has(a.symbol)),q=[...rest];let done=0;
+  if(tb==='stock')$('ul').innerHTML=rows('stock');
+  const worker=async()=>{while(q.length){const a=q.shift();try{if(await quoteChart(a))ok++}catch(e){}status.textContent='xStocks · Kraken: '+(++done)+'/'+rest.length+' (individual)'}};
+  await Promise.all(Array.from({length:6},worker));failed=list.filter(a=>a.price==null).length;qSave();
  }finally{stocksLoading=false;if(tb==='stock')$('ul').innerHTML=rows('stock');status.textContent=ok?`xStocks: ${ok} precios de Kraken cargados${failed?' · '+failed+' sin par/precio':''}`:'Kraken no devolvió precios xStocks. Pulsa ↻ para reintentar.'}
 }
 function retryStocks(){
@@ -986,15 +1022,47 @@ else o=c('Fear & Greed',a.fg?a.fg.v:N,a.fg?a.fg.c:'Mercado cripto')+c('Funding',
 if(a.type==='stock')o+=c('Dividendo',f&&f.dy!=null?fmt(f.dy,2)+'%':(a.dvd?fmt(a.dvd.yld,2)+'%':N),'Rendimiento anual')+c('P/B',f&&f.pb!=null?fmt(f.pb,1):N,'Precio / valor en libros');o+=c('Reddit',so&&so.s!=null?sg(so.s):N,so?so.n+' posts/semana':'Sin datos')+c('StockTwits',so&&so.tw!=null?sg(so.tw):N,'Bull vs Bear')+c('X / Twitter',N,'API de pago');$('fx').innerHTML=o;$('fxt').textContent=a.type==='stock'?'Fundamentales y contexto':'Derivados y contexto'}
 /* ---- estrategia de rebote ---- */
 const opp=(m,ty)=>{let s=Math.min(30,-m.dd*(ty==='crypto'?.45:.8))+(m.rsi<30?20:m.rsi<40?12:m.rsi<50?4:0)+(m.hist>m.hist1?10:0)+(m.last>m.e10?8:0)+(m.hl?8:0)+(m.div?12:0);if(m.mom<-25&&m.hist<m.hist1&&m.last<m.e10)s-=15;if(pct(m.last,m.v.at(-2))<-5)s-=8;if(ty==='crypto'&&m.dd<-85)s-=15;return Math.max(0,Math.min(100,s))};
-async function scan(){const ty=$('sty').value,thr=+$('thr').value,res=[];$('sb').disabled=true;$('rc').innerHTML='';if(phil()==='index'){try{await scanIdx(ty)}catch(e){$('ss').textContent='Error: '+e.message}$('sb').disabled=false;return}
-if(ty==='stock'){const list=U.stock.filter(a=>!a.etf&&staticFit(a).f>=.22&&!(a.price!=null&&a.hi52>0&&pct(a.price,a.hi52)>-(thr-3))),q=[...list];let n=0;const wk=async()=>{while(q.length){const a=q.shift();try{const r=await hStock(a,1);a.m=A(r.v,'stock');a.price=r.q.price;a.chg=r.q.chg;res.push(a)}catch(e){}$('ss').textContent=`Analizando ${++n}/${list.length}…`}};await Promise.all(Array.from({length:5},wk))}
-else{const pre=U.crypto.filter(a=>!STB.includes(a.symbol.toLowerCase())&&(a.c30<=-8||a.ath<=-40)&&staticFit(a).f>=.22).sort((x,y)=>x.c30-y.c30).slice(0,18);let n=0;for(const a of pre){let slow=1;try{const r=await hCrypto(a);slow=r.src!=='Binance';a.m=A(r.v,'crypto');res.push(a)}catch(e){}$('ss').textContent=`Analizando ${++n}/${pre.length} cripto (límite de CoinGecko)…`;if(slow)await new Promise(r=>setTimeout(r,1800))}}
-if(!res.length){$('ss').textContent='No hay candidatas para tu perfil y filosofía, o no se pudieron leer datos (CORS/proxy/límite). Reintenta en un minuto o ajusta tu perfil.';$('sb').disabled=false;return}
-let c=res.filter(a=>a.m.dd<=-thr).map(a=>({a,o:opp(a.m,ty)})).sort((x,y)=>y.o-x.o).slice(0,14);$('ss').textContent='Leyendo noticias, contexto y social de las candidatas…';const F=ty==='crypto'?await fg():null;
-await Promise.all(c.map(async x=>{const a=x.a;try{a.nw=await news(a);a.ns=a.nw.length?sent(a.nw):null}catch(e){a.ns=null}x.n=a.ns;if(ty==='stock')a.fx=await fund(a).catch(()=>null);else{a.dv=await deriv(a).catch(()=>null);a.fg=F}a.so=await social(a).catch(()=>null);x.f=Math.max(0,Math.min(100,x.o+(x.n?x.n.s/5:0)+adj(a)))}));
-c=c.filter(x=>{const q=philEval(x.a);x.pe=q;return q.fit>=.35&&profFit(x.a).f>=.4}).slice(0,10);c.forEach(x=>{x.f=clp(x.f+(x.pe.fit-.5)*30,0,100)});c.sort((x,y)=>y.f-x.f);SC=c.map(x=>{const a=x.a,m=a.m,nv=x.n?x.n.s:null,er=a.fx&&a.fx.dte!=null&&a.fx.dte<=7,cf=m.last>m.e10||m.hist>m.hist1,v=nv!=null&&nv<-25?['Evitar: noticias negativas','rd']:er?['Cautela: resultados en '+a.fx.dte+' d','au']:x.f>=60&&cf?(PROF[prof()].reb?['Compra por rebote (confirmado)','gr']:['Vigilar: tu perfil no compra rebotes','au']):x.f>=45?['Vigilar: falta confirmación','au']:['Cuchillo cayendo','rd'];
-return{type:ty,id:a.id,symbol:a.symbol,name:a.name,img:a.img,f:x.f,v,d:`${sg(m.dd)} vs máx. · RSI ${fmt(m.rsi,0)} · noticias ${nv==null?'N/D':sg(nv)}${m.div?' · div. alcista':''}${m.hl?' · mín. crecientes':''}`}});
-rr();$('ss').textContent=`Escaneo ${ty==='stock'?'de acciones':'cripto'} completo (${res.length} analizados, ${new Date().toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'})}). Puntaje = caída + sobreventa + giro + noticias + contexto.`;$('sb').disabled=false;sbSave()}
+const ltq=m=>{const n=m.v.length,s2=m.s200[n-1],s5=m.s50[n-1];let q=0;if(s2!=null){const r=m.last/s2-1;q+=r>=0?10:r>-.15?4:r>-.35?-4:-12;if(s5!=null&&s5>s2)q+=4}return q};
+async function scan(){
+ const ty=$('sty').value,thr=+$('thr').value,uni=$('suni')?$('suni').value:'lulu',res=[];let fail=0;
+ $('sb').disabled=true;$('rc').innerHTML='';SC=[];
+ const end=m=>{$('ss').textContent=m;$('sb').disabled=false};
+ try{
+ if(phil()==='index'){await scanIdx(ty);$('sb').disabled=false;return}
+ let list;
+ if(ty==='stock'){
+  if(uni==='lulu')ROT_XS.forEach(([sy,nm])=>{if(!U.stock.some(a=>a.symbol===sy))U.stock.push({type:'stock',id:sy,symbol:sy,name:nm,etf:false,cat:catOf({type:'stock',symbol:sy,name:nm})})});
+  list=U.stock.filter(a=>!a.etf&&(uni==='lulu'?luluOk(a):(XS.has(a.symbol)&&staticFit(a).f>=.22)));
+ }else{
+  if(uni==='lulu')ROT_CRYPTO.forEach(([sy,nm,id])=>{if(!U.crypto.some(a=>a.symbol.toUpperCase()===sy))U.crypto.push({type:'crypto',id,symbol:sy.toLowerCase(),name:nm,_lulu:1})});
+  list=U.crypto.filter(a=>!isStable(a)&&!ROT_GOLD.has(String(a.symbol).toUpperCase())&&(uni==='lulu'?luluOk(a):((a.c30==null||a.c30<=-8||a.ath<=-40)&&staticFit(a).f>=.22)));
+  list.sort((x,y)=>(x.ath??0)-(y.ath??0));list=list.slice(0,uni==='lulu'?36:24);
+ }
+ if(!list.length){end('No hay activos para escanear con este universo y tu perfil. Prueba con «Top 100 completo».');return}
+ const q=[...list];let n=0;
+ const wk=async()=>{while(q.length){const a=q.shift();let slow=0;
+  try{const r=ty==='stock'?await hStock(a,1):await hCrypto(a);slow=ty==='crypto'&&r.src!=='Binance';a.m=A(r.v,ty,r.vo);if(ty==='stock'){a.price=r.q.price;a.chg=r.q.chg}else if(a.price==null)a.price=r.q.price;res.push(a)}catch(e){fail++}
+  $('ss').textContent=`Analizando ${++n}/${list.length}… (${res.length} leídos${fail?', '+fail+' sin datos':''})`;if(slow)await new Promise(r=>setTimeout(r,1500))}};
+ await Promise.all(Array.from({length:ty==='stock'?5:3},wk));
+ if(!res.length){end('No se pudieron leer datos de ningún activo (CORS/proxy/límite de la fuente). Reintenta en un minuto.');return}
+ const maxdd=res.reduce((p,a)=>a.m.dd<p.m.dd?a:p,res[0]);
+ let c=res.filter(a=>a.m.dd<=-thr).map(a=>({a,o:opp(a.m,ty)+ltq(a.m)}));
+ if(!c.length){end(`Se analizaron ${res.length} activos y ninguno cae ≥ ${thr}% desde su máximo (la mayor caída: ${maxdd.symbol.toUpperCase()} ${sg(maxdd.m.dd)}). Baja la caída mínima para ver candidatas.`);return}
+ const verdict=x=>{const a=x.a,m=a.m,nv=x.n?x.n.s:null,er=a.fx&&a.fx.dte!=null&&a.fx.dte<=7,n=m.v.length,s2=m.s200[n-1],cf=m.last>m.e10||m.hist>m.hist1;let fit=true;try{fit=profFit(a).f>=.4}catch(e){}
+  let v=nv!=null&&nv<-25?['Evitar: noticias negativas','rd']:er?['Cautela: resultados en '+a.fx.dte+' d','au']:(s2!=null&&m.last<s2*.8&&m.dd<=-50)?['Descuento profundo: solo tramos pequeños','au']:x.f>=60&&cf?['Acumular en tramos (largo plazo)','gr']:x.f>=45?['Vigilar: esperar confirmación','au']:['Cuchillo cayendo','rd'];
+  if(!fit){v=[v[0]+' · fuera de tu perfil',v[1]==='gr'?'au':v[1]]}return v};
+ const build=()=>{c.forEach(x=>{let pe={fit:.5};try{pe=philEval(x.a)}catch(e){}x.pe=pe;x.f=clp(x.o+(x.n?x.n.s/5:0)+(x.fx?adj(x.a):0)+(pe.fit-.5)*30,0,100)});
+  c.sort((x,y)=>y.f-x.f);SC=c.slice(0,12).map(x=>{const a=x.a,m=a.m,nv=x.n?x.n.s:null,s2=m.s200[m.v.length-1];return{type:ty,id:a.id,symbol:a.symbol,name:a.name,img:a.img,f:x.f,v:verdict(x),d:`${sg(m.dd)} vs máx. · RSI ${fmt(m.rsi,0)}${s2!=null?' · '+sg(pct(m.last,s2))+' vs SMA200':''} · noticias ${nv==null?'N/D':sg(nv)}${m.div?' · div. alcista':''}${m.hl?' · mín. crecientes':''}`}});rr()};
+ c.forEach(x=>{x.o=x.o});build();
+ $('ss').textContent=`Resultado técnico listo (${c.length} con caída ≥ ${thr}%). Afinando con noticias y contexto…`;
+ const top=c.slice(0,12),F=ty==='crypto'?await fg().catch(()=>null):null;
+ await Promise.all(top.map(async x=>{const a=x.a;try{a.nw=await news(a);a.ns=a.nw.length?sent(a.nw):null}catch(e){a.ns=null}x.n=a.ns;
+  try{if(ty==='stock'){a.fx=await fund(a).catch(()=>null);x.fx=a.fx}else{a.dv=await deriv(a).catch(()=>null);a.fg=F;x.fx=a.dv}}catch(e){}
+  a.so=await social(a).catch(()=>null)}));
+ build();
+ end(`Escaneo completo: ${res.length} analizados${fail?', '+fail+' sin datos':''}, ${c.length} con caída ≥ ${thr}% · ${new Date().toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit'})}. Puntaje = caída + tendencia larga + sobreventa/giro + noticias + contexto.`);sbSave();
+ }catch(e){end('Error en el escaneo: '+e.message)}
+}
 function rr(){$('rc').innerHTML=SC.length?SC.map((x,i)=>`<div class="rec" onclick="load(U['${x.type}'].find(z=>z.id==='${x.id}')||SC[${i}])">${im(x)}<div class="n"><b>${E(x.symbol.toUpperCase())} <span style="color:var(--${x.v[1]})">· ${x.v[0]}</span></b><small>${E(x.name)} · ${x.d}</small><div class="bar"><i style="width:${x.f}%"></i></div></div><b>${Math.round(x.f)}</b></div>`).join(''):'<div class="mu">Ninguna candidata supera la caída mínima elegida.</div>'}
 /* ---- v4: días bursátiles, bandas dinámicas, backtest y registro ---- */
 const TD=(d,ty)=>ty==='crypto'?d:Math.max(1,Math.round(d*252/365));
@@ -1934,7 +2002,7 @@ addEventListener('resize',()=>chart());$('period').addEventListener('change',()=
   if(cur&&cur.m&&(need>(cur.need||0)&&(need>=99999||TD(need,cur.type)>cur.m.v.length+10))){st('Cargando más historial…');load(cur)}
   else chart();
 });
-prefInit();xsSync();$('ak').value=key;$('fk').value=fk;sbLoad();tab('crypto');initCrypto().then(()=>{if(!cur&&U.crypto[0]){QT=1;load(U.crypto[0]);QT=0}});
+prefInit();xsSync();$('ak').value=key;$('fk').value=fk;sbLoad();tab('crypto');initCrypto().then(()=>{setTimeout(()=>{if(!stocksAttempted&&!stocksLoading)initStocks()},800)});
 </script>
 <script>
 /* ---- v8: pantalla completa / acceso directo (PWA) ---- */
@@ -2038,7 +2106,7 @@ function goTab(t,auto){
   document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id==='pn-'+t));
   document.querySelectorAll('#bn button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   if(changed){window.scrollTo(0,0);if(!auto&&navigator.vibrate)try{navigator.vibrate(6)}catch(e){}}
-  if(t==='an')requestAnimationFrame(()=>chart());
+  if(t==='an'){if(!cur&&!window._btcAuto&&U.crypto[0]){window._btcAuto=1;QT=1;load(U.crypto[0]);QT=0}requestAnimationFrame(()=>chart())}
 }
 function mkSub(x){
   $('mk-top').hidden=x!=='top';$('mk-scan').hidden=x!=='scan';
@@ -2133,14 +2201,15 @@ let HOR=+LS('mi_hor')||365;
 const P=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'')+fmt(x*100,0)+'%',avg=a=>a.reduce((p,q)=>p+q,0)/(a.length||1);
 const applyHor=()=>{const f=HOR>=730?1.6:HOR>=365?1.3:1;Object.keys(GAP0).forEach(k=>ROT_GAP[k]=GAP0[k]*f)};applyHor();
 /* --- UI: selector de horizonte, chips 2A/3A y tarjeta --- */
-$('pfcard').insertAdjacentHTML('beforeend','<div style="margin-top:10px"><label class="mu">Horizonte de inversión</label><select id="selh">'+HZ.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('')+'</select><div class="note">Define el plazo con que se evalúan las estadísticas, el veredicto y la exigencia de la rotación. Los gráficos de 24 h a 5 años siguen disponibles.</div></div>');
+$('pfcard').insertAdjacentHTML('beforeend','<div style="margin-top:10px"><label class="mu">Horizonte de inversión</label><select id="selh">'+HZ.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('')+'</select><div class="note">Define el plazo con que se evalúan las estadísticas, el veredicto y la exigencia de la rotación. Los gráficos de 24 h a 3 años siguen disponibles.</div></div>');
 $('selh').value=HOR;$('selh').onchange=e=>{HOR=+e.target.value;LS('mi_hor',HOR);applyHor();cur&&cur.m&&renderLT(cur)};
-$('pchips').querySelector('[data-p="1825"]').insertAdjacentHTML('beforebegin','<button data-p="730">2A</button><button data-p="1095">3A</button>');
-$('period').insertAdjacentHTML('beforeend','<option value="730">2 años</option><option value="1095">3 años</option>');
-document.querySelectorAll('#pchips button[data-p="730"],#pchips button[data-p="1095"]').forEach(b=>b.addEventListener('click',()=>{$('period').value=b.dataset.p;chips();$('period').dispatchEvent(new Event('change'))}));
+$('pchips').querySelector('[data-p="365"]').insertAdjacentHTML('afterend','<button data-p="1095">3A</button>');
+$('period').insertAdjacentHTML('beforeend','<option value="1095">3 años</option>');
+document.querySelectorAll('#pchips button[data-p="1095"]').forEach(b=>b.addEventListener('click',()=>{$('period').value=b.dataset.p;chips();$('period').dispatchEvent(new Event('change'))}));
 const box=document.createElement('section');box.className='card';box.id='ltbox';box.hidden=true;
 box.innerHTML='<div class="ch"><h2>Largo plazo</h2><span class="mu" id="ltsub">—</span></div><div id="ltb"></div>';
 document.querySelector('#pn-an .ah').insertAdjacentElement('afterend',box);
+const sbx=document.createElement('section');sbx.className='card';sbx.id='ltstrat';sbx.hidden=true;sbx.innerHTML='<div class="ch"><h2>Estrategia a largo plazo</h2><span class="mu" id="ltstsub">—</span></div><div id="ltstb"></div>';$('sthdr').insertAdjacentElement('afterend',sbx);
 /* --- estadísticas históricas por ventanas de tiempo --- */
 function ltStats(m){
  const v=m.v,t=m.ts,n=v.length;if(!t||t.length!==n||n<60)return null;
@@ -2187,11 +2256,18 @@ function ltVerdict(a,S){
 }
 /* --- render --- */
 function renderLT(a){
- const b=$('ltb');if(!a||!a.m){box.hidden=true;return}box.hidden=false;
+ const b=$('ltb');if(!a||!a.m){box.hidden=true;sbx.hidden=true;return}box.hidden=false;
  const S=ltStats(a.m);a.lt=S;
  if(!S){$('ltsub').textContent='—';b.innerHTML='<div class="mu">Historial insuficiente para estadísticas de largo plazo.</div>';return}
  const hz=HZ.find(z=>z[0]===HOR)[1],V=ltVerdict(a,S),PJ=ltProj(S),mm=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v" style="color:${c||''}">${v}</div><div class="h">${h}</div></div>`;
  $('ltsub').textContent='Tu horizonte: '+hz+' · historial '+fmt(S.span/365,1)+' años';
+ {const n=a.m.v.length,s2=a.m.s200[n-1],pH=PJ.find(p=>p.d===HOR),P0=a.price||a.m.last,lv=[['Tramo 1 · ahora',P0,'25 %'],['Tramo 2 · −10 %',P0*.9,'25 %'],['Tramo 3 · −20 %',P0*.8,'25 %']];
+  if(s2!=null&&s2<P0*.97)lv.splice(1,0,['Retroceso a SMA200',s2,'25 %']);
+  sbx.hidden=false;$('ltstsub').textContent='Horizonte: '+hz;
+  $('ltstb').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${V.cls}">${V.L}</span><span class="mu">Puntaje a ${hz}: ${V.sc>=0?'+':''}${fmt(V.sc*100,0)}</span></div><div style="margin:8px 0;font-size:13px;line-height:1.5">${V.tx}</div>
+  <div class="sgh">Plan de acumulación por tramos (DCA)</div><div class="rgs" style="margin:6px 0 10px">${lv.slice(0,4).map(z=>`<div class="rgc"><h3>${z[0]}</h3><b>${money(z[1])}</b> · ${z[2]} del capital</div>`).join('')}</div>
+  ${pH?`<div class="rgc" style="margin-bottom:8px"><h3>Escenario a ${hz}</h3>${money(P0*(1+pH.p10))} · <b>${money(P0*(1+pH.p50))}</b> · ${money(P0*(1+pH.p90))}<br><span class="mu">P10 ${P(pH.p10)} · P50 ${P(pH.p50)} · P90 ${P(pH.p90)} · prob. de pérdida ${fmt(pH.loss*100,0)}%</span></div>`:''}
+  <div class="note">Esta es la lectura principal de la app: prioriza tendencia larga, caída desde el máximo, historial a tu horizonte y fundamentales. El «Timing de corto plazo» solo ayuda a elegir el momento de cada tramo. Cambia el horizonte en Ajustes. No es asesoría financiera.</div>`}
  const rows=S.H.map(h=>{const on=h.d===HOR;return h.n?`<div class="rgc" style="${on?'border-color:var(--au)':''}"><h3>${h.l}${on?' · tu horizonte':''}</h3>Terminó en positivo: <b>${fmt(h.pos*100,0)}%</b> de ${h.n} ventanas<br>Mediana <b>${P(h.med)}</b> · P10 <b>${P(h.p10)}</b> · P90 <b>${P(h.p90)}</b><br>Peor caso: <b style="color:var(--rd)">${P(h.min)}</b>${h.cn>=15?`<br><span class="mu">Con una caída parecida a la actual (${fmt(S.dd*100,0)}%): ${fmt(h.cpos*100,0)}% positivo en ${h.cn} casos</span>`:''}</div>`:`<div class="rgc" style="opacity:.6"><h3>${h.l}</h3><span class="mu">Historial insuficiente (se pide ≥ ${fmt(h.d*1.2/365,1)} años)</span></div>`}).join('');
  const pj=PJ.map(p=>{const on=p.d===HOR;return`<div class="rgc" style="${on?'border-color:var(--au)':''}"><h3>${p.l}</h3>${money(a.price*(1+p.p10))} · <b>${money(a.price*(1+p.p50))}</b> · ${money(a.price*(1+p.p90))}<br><span class="mu">P10 ${P(p.p10)} · P50 ${P(p.p50)} · P90 ${P(p.p90)} · prob. de pérdida ${fmt(p.loss*100,0)}%</span></div>`}).join('');
  const mx=Math.max(.1,...S.ys.map(y=>Math.abs(y[1]))),yb=S.ys.slice(-8).map(y=>`<div style="display:grid;grid-template-columns:46px 1fr 52px;gap:6px;align-items:center;font-size:11px"><span class="mu">${y[0]}${y[2]?' (año en curso)':''}</span><div class="bar" style="margin:0"><i style="width:${Math.min(100,Math.abs(y[1])/mx*100)}%;background:${y[1]>=0?'var(--gr)':'var(--rd)'}"></i></div><b style="color:${y[1]>=0?'var(--gr)':'var(--rd)'}">${P(y[1])}</b></div>`).join('');
