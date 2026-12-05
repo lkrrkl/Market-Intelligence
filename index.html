@@ -1,10 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d11"><meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Market Intelligence">
+<meta name="apple-mobile-web-app-title" content="Market Intel">
 <meta name="application-name" content="Market Intelligence">
 <link rel="icon" href="https://www.image2url.com/r2/default/images/1795311089070-8fd3a370-bb2d-44b6-ad73-70ce07b096ea.png">
 <link rel="apple-touch-icon" href="https://www.image2url.com/r2/default/images/1795311089070-8fd3a370-bb2d-44b6-ad73-70ce07b096ea.png">
@@ -274,7 +275,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 <select id="period" hidden><option value="1">24 horas</option><option value="30">1 mes</option><option value="90" selected>3 meses</option><option value="180">6 meses</option><option value="365">1 año</option><option value="1825">5 años</option></select>
 <div class="chrd" id="chrd"><span class="mu">☝ Toca y desliza sobre el gráfico para ver precio y fecha</span></div>
 <div class="cw"><canvas id="cv"></canvas></div>
-<div class="lgd"><span><i style="background:#7db3e8"></i>Precio</span><span><i style="background:#e6b84a"></i>SMA 20</span><span><i style="background:#cd7f32"></i>SMA 50</span><span><i style="background:#d3dae2"></i>SMA 200</span><span><i style="background:#2fd6a0"></i>Proyección + banda 80%</span><span><i style="background:#ff5c6c"></i>Resistencia / venta</span><span><i style="background:#f2c94c"></i>Precaución</span><span><i style="background:#4aa3ff"></i>Soporte</span></div><div class="st" id="zs"></div></section><section class="card" id="divbox" hidden><div class="ch"><h2>Dividendos y reinversión</h2><span class="mu" id="dvs">—</span></div><div class="g4" id="dvg"></div><div class="note" id="dvn"></div></section><section class="card" id="radarbox"><div class="ch"><h2>Este activo vs. tu perfil</h2><span class="mu">Todo en un vistazo</span></div><div id="radarb"></div><div class="mu" style="font-size:11px;margin-top:6px">Cómo leerlo: el área azul es el activo; la línea punteada dorada es lo mínimo cómodo para tu perfil. Si el área llega a la línea en un eje, ese aspecto cumple.</div></section><section class="card"><div class="ch"><h2>Diagnóstico combinado</h2><span class="mu">Técnico + noticias, ajustado por contexto</span></div>
+<div class="lgd"><span><i style="background:#7db3e8"></i>Precio</span><span><i style="background:#e6b84a"></i>SMA 20</span><span><i style="background:#cd7f32"></i>SMA 50</span><span><i style="background:#d3dae2"></i>SMA 200</span><span><i style="background:#2fd6a0"></i>Proyección + banda 80%</span><span><i style="background:#ff5c6c"></i>Resistencia / venta</span><span><i style="background:#f2c94c"></i>Precaución</span><span><i style="background:#4aa3ff"></i>Soporte</span></div><div class="st" id="zs"></div></section><section class="card" id="divbox" hidden><div class="ch"><h2>Dividendos y reinversión</h2><span class="mu" id="dvs">—</span></div><div class="g4" id="dvg"></div><div class="note" id="dvn"></div></section><section class="card" id="radarbox"><div class="ch"><h2>Este activo vs. tu perfil</h2><span class="mu">Todo en un vistazo</span></div><div id="radarb"></div><div class="mu" style="font-size:11px;margin-top:6px">Cómo leerlo: el área azul es el activo; la línea punteada dorada es lo mínimo cómodo para tu perfil. Si el área llega a la línea en un eje, ese aspecto cumple.</div></section><section class="card" id="tvbox" hidden><div class="ch"><h2>Datos de TradingView</h2><span class="mu">Fuente alterna</span></div><div id="tvb"></div></section><section class="card"><div class="ch"><h2>Diagnóstico combinado</h2><span class="mu">Técnico + noticias, ajustado por contexto</span></div>
 <div class="sc"><div class="gz"><div class="gauge" id="g1"><b id="n1">—</b></div><small>TÉCNICO</small></div><div class="gz"><div class="gauge" id="g2"><b id="n2">—</b></div><small id="nl">NOTICIAS</small></div><div class="gz"><div class="gauge" id="g3"><b id="n3">—</b></div><small>COMBINADO</small></div></div>
 <div class="g4" style="grid-template-columns:repeat(3,1fr)" id="pj"></div>
 <details class="nt"><summary>ℹ Cómo se calculan los escenarios</summary><div class="note">Escenarios = simulación con volatilidad dinámica (tipo GARCH, retornos históricos remuestreados, drift mínimo); la banda 10–90 % se ensancha antes de resultados trimestrales. En acciones se cuentan días bursátiles. No es una predicción ni asesoría financiera.</div></details></section><section class="card" id="confbox"><div class="ch"><h2>Calidad de los datos</h2><span class="mu" id="confsub">—</span></div><div id="confb" class="mu">Carga un activo para ver qué tan completos son sus datos.</div></section><section class="card"><div class="ch"><h2 id="fxt">Contexto</h2><span class="mu">Fundamentales / derivados / social</span></div><div class="g4" id="fx"><div class="mu">Selecciona un activo.</div></div></section><section class="card"><div class="ch"><h2>Noticias y sentimiento</h2><span class="mu" id="nm">—</span></div><div class="news" id="nw"><div class="mu">Sin noticias aún.</div></div></section></div>
@@ -681,11 +682,11 @@ async function krakenQuote(a){const pair=XSP[a.symbol]||XSP[luluNorm(a.symbol)];
 async function hXStock(a){
  const pair=XSP[a.symbol]||XSP[luluNorm(a.symbol)];if(!pair)throw new Error('No se encontró el par tokenizado de '+a.symbol+' en Kraken. Reintenta la sincronización del catálogo.');
  const j=await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+((+$('period')?.value||90)>=1825?'10080':'1440')+'&asset_class=tokenized_asset');
- if(j.error&&j.error.length)throw new Error(j.error.join(', '));const k=krakenResult(j);
- if(!Array.isArray(k)||k.length<30)throw new Error('Kraken no devolvió suficiente histórico para '+a.symbol);
+ if(j.error&&j.error.length)throw new Error(j.error.join(', '));let k=krakenResult(j),iv='D';
+ if(!Array.isArray(k)||k.length<30){let k2=null;for(const m of [240,60]){try{const r2=krakenResult(await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+m+'&asset_class=tokenized_asset'));if(Array.isArray(r2)&&r2.length>=30){k2=r2;iv=m===240?'4 h':'1 h';break}}catch(e){}}if(!k2)throw new Error('Kraken no devolvió suficiente histórico para '+a.symbol+' (activo muy nuevo)');k=k2}
  let P=k.map(x=>[+x[0]*1000,+x[4],+x[6]]).filter(x=>x[1]>0);if((+$('period')?.value||90)>=1825)P=P.filter(x=>x[0]>=Date.now()-1825*864e5);const v=P.map(x=>x[1]),ts=P.map(x=>x[0]),vo=P.map(x=>x[2]);
  let q;try{q=await krakenQuote(a)}catch(e){q={price:v.at(-1),chg:pct(v.at(-1),v.at(-2))}}
- a.price=q.price;a.chg=q.chg;return{v,ts,vo,q,src:'Kraken xStocks · mercado tokenizado'+((+$('period')?.value||90)>=1825?' · velas semanales':' · velas diarias')}
+ a.price=q.price;a.chg=q.chg;return{v,ts,vo,q,src:'Kraken xStocks · mercado tokenizado'+(iv!=='D'?' · ⚠ activo nuevo: velas de '+iv+' (poco historial, indicadores de largo plazo no fiables)':((+$('period')?.value||90)>=1825?' · velas semanales':' · velas diarias'))}
 }
 const DIVS=new Set('KO PEP PG JNJ XOM CVX PM MO VZ T SO NEE ABBV MRK MCD HD LOW WMT JPM BLK CSCO IBM TXN ADP LMT CAT BX MS GS BAC WFC C PFE AMGN GILD UNP LIN ETN HON DE ICE AXP SBUX NKE ABT MDT COP SPGI MA V CB QCOM ADI APH CMCSA RTX GE KKR COST'.split(' '));
 const NODIV=new Set('TSLA AMZN PLTR UBER CRWD NFLX PANW NOW ANET AMD ISRG BRK-B'.split(' '));
@@ -2039,7 +2040,7 @@ let dp=null;
     }catch(e){return '#0a0d11'}
   }
   function build(icons,touch){
-    const mf={name:'Market Intelligence',short_name:'Market Intelligence',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'standalone',display_override:['standalone','minimal-ui'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
+    const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'standalone',display_override:['standalone','minimal-ui'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
     $$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
     if(touch){
       document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=touch);
@@ -2363,5 +2364,51 @@ async function cgXId(a){const sy=String(a.symbol).toUpperCase();if(CGX[sy])retur
 async function mapCgFill(){const ids=Object.entries(CGX);try{const j=await jget(CG+'coins/markets?vs_currency=usd&ids='+ids.map(x=>x[1]).join(',')+'&price_change_percentage=24h,30d',D);j.forEach(c=>{const sy=ids.find(x=>x[1]===c.id)[0];let a=U.stock.find(z=>z.symbol===sy);if(!a){const r=ROT_XS.find(z=>z[0]===sy);a={type:'stock',id:sy,symbol:sy,name:r?r[1]:sy,etf:false};a.cat=catOf(a);U.stock.push(a)}
  Object.assign(a,{img:a.img||c.image,price:c.current_price,chg:c.price_change_percentage_24h,ath:c.ath_change_percentage,c30:c.price_change_percentage_30d_in_currency!=null?c.price_change_percentage_30d_in_currency:c.price_change_percentage_24h})})}catch(e){}
  if(MAPT==='stock'&&$('mk-map')&&!$('mk-map').hidden)mapRender()}
+
+/* ===== Precios de respaldo CoinGecko en la lista de xStocks ===== */
+let CGXB=false;
+async function cgFillStocks(){if(CGXB)return;CGXB=true;try{
+ try{await xsSync()}catch(e){}
+ ROT_XS.forEach(([sy,nm])=>{if(!U.stock.some(a=>a.symbol===sy)){const a={type:'stock',id:sy,symbol:sy,name:nm,etf:false};a.cat=catOf(a);U.stock.push(a)}});
+ await tvFill();
+ try{const m=JSON.parse(LS('mi_cgxid')||'{}');Object.keys(m).forEach(k=>{if(CGX[k]===undefined)CGX[k]=m[k]})}catch(e){}
+ const need=U.stock.filter(a=>(a.price==null||a.ath==null)&&ROT_XS.some(r=>r[0]===a.symbol));
+ for(const a of need){if(CGX[a.symbol]===undefined){await cgXId(a);if(CGX[a.symbol]===undefined)CGX[a.symbol]=false;await new Promise(r=>setTimeout(r,400))}}
+ try{LS('mi_cgxid',JSON.stringify(CGX))}catch(e){}
+ const ids=[...new Set(need.map(a=>CGX[a.symbol]).filter(Boolean))];
+ if(ids.length){const j=await jget(CG+'coins/markets?vs_currency=usd&ids='+ids.join(',')+'&price_change_percentage=24h,30d',D);
+  j.forEach(c=>{need.filter(z=>CGX[z.symbol]===c.id).forEach(a=>{if(a.price==null){a.price=c.current_price;a.chg=c.price_change_percentage_24h}if(!a.img)a.img=c.image;if(a.ath==null)a.ath=c.ath_change_percentage;if(a.c30==null)a.c30=c.price_change_percentage_30d_in_currency!=null?c.price_change_percentage_30d_in_currency:c.price_change_percentage_24h})})}
+ }catch(e){}CGXB=false;
+ try{if(tb==='stock')$('ul').innerHTML=rows('stock');if($('mk-map')&&!$('mk-map').hidden&&MAPT==='stock')mapRender()}catch(e){}}
+mapCgFill=()=>cgFillStocks();
+(function(){const o=ensureLulu;ensureLulu=async function(t){await o.apply(this,arguments);if(t==='stock')cgFillStocks()}})();
+
+/* ===== TradingView (scanner público) como fuente de respaldo de precios ===== */
+let TVN=0;
+const TVX={CRCL:['NYSE'],GLD:['AMEX','NYSE'],SPY:['AMEX','NYSE'],QQQ:['NASDAQ'],ANT:['NASDAQ','NYSE'],AAPL:['NASDAQ'],AMZN:['NASDAQ'],GOOGL:['NASDAQ'],NVDA:['NASDAQ'],TSLA:['NASDAQ'],MSTR:['NASDAQ'],HOOD:['NASDAQ']};
+async function tvQuote(a){for(const ex of (TVX[a.symbol]||['NASDAQ','NYSE','AMEX'])){try{const j=await jget('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(ex+':'+a.symbol)+'&fields=close,change,price_52_week_high,Perf.1M&no_404=true');
+ if(j&&j.close!=null){if(a.price==null){a.price=+j.close;a.chg=j.change!=null?+j.change:null}if(a.ath==null&&j.price_52_week_high>0)a.ath=(j.close/j.price_52_week_high-1)*100;if(a.c30==null&&j['Perf.1M']!=null)a.c30=+j['Perf.1M'];a.src='TradingView';return true}}catch(e){}}return false}
+async function tvFill(){const need=U.stock.filter(a=>(a.price==null||a.ath==null)&&ROT_XS.some(r=>r[0]===a.symbol));let n=0;await Promise.all(need.map(async a=>{if(await tvQuote(a))n++}));TVN+=n;
+ try{if(n&&tb==='stock')$('ul').innerHTML=rows('stock');const st=$('lu');if(st&&TVN&&!/TradingView/.test(st.textContent))st.textContent+=' · TradingView: '+TVN+' de respaldo'}catch(e){}}
+
+/* ===== Tarjeta TradingView en Análisis ===== */
+const TVF='close,change,RSI,SMA20,SMA50,SMA200,price_52_week_high,price_52_week_low,Perf.W,Perf.1M,Perf.3M,Perf.6M,Perf.Y,Recommend.All,price_earnings_ttm,dividend_yield_recent,market_cap_basic';
+async function tvRaw(a){const sy=String(luluNorm(a.symbol)||a.symbol).toUpperCase(),xs=a.type==='stock'||ROT_XS.some(r=>String(r[2]).toUpperCase()===String(a.symbol).toUpperCase());
+ const c=xs?(TVX[sy]||['NASDAQ','NYSE','AMEX']).map(e=>e+':'+sy):['BINANCE:'+sy+'USDT','COINBASE:'+sy+'USD'];
+ for(const k of c){try{const j=await jget('https://scanner.tradingview.com/symbol?symbol='+encodeURIComponent(k)+'&fields='+TVF+'&no_404=true');if(j&&j.close!=null)return{j,k}}catch(e){}}return null}
+let TVT=0;
+async function tvCard(a){const b=$('tvbox'),c=$('tvb');if(!b||!a)return;const t=++TVT;b.hidden=false;c.innerHTML='<span class="mu">Consultando TradingView…</span>';
+ const r=await tvRaw(a);if(t!==TVT)return;if(!r){c.innerHTML='<span class="mu">TradingView no devolvió datos para este activo.</span>';return}
+ const j=r.j,f=(v,d=2)=>v==null?'—':(+v).toLocaleString('en-US',{maximumFractionDigits:d}),lo=j.price_52_week_low,hi=j.price_52_week_high,P=+j.close,up='#2fd6a0',dn='#ff5c6c';
+ let h=`<div style="font-size:12px;margin-bottom:6px"><b>${E(r.k)}</b> · $${f(P)} <b style="color:${j.change>=0?up:dn}">${j.change>=0?'+':''}${f(j.change)}%</b></div>`;
+ if(lo>0&&hi>lo){const x=v=>10+Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*280;
+  h+=`<svg viewBox="0 0 300 52" style="width:100%;display:block"><line x1="10" x2="290" y1="26" y2="26" stroke="#3a444e" stroke-width="6" stroke-linecap="round"/>`+[['50',j.SMA50,'#e6b84a'],['200',j.SMA200,'#b87333']].filter(q=>q[1]>0).map(q=>`<line x1="${x(q[1])}" x2="${x(q[1])}" y1="17" y2="35" stroke="${q[2]}" stroke-width="2"/><text x="${x(q[1])}" y="12" fill="${q[2]}" font-size="9" text-anchor="middle">SMA${q[0]}</text>`).join('')+`<circle cx="${x(P)}" cy="26" r="6" fill="#7db3e8" stroke="#0b0f14" stroke-width="2"/><text x="10" y="49" fill="#98a2ad" font-size="9">mín ${f(lo)}</text><text x="290" y="49" fill="#98a2ad" font-size="9" text-anchor="end">máx ${f(hi)}</text></svg><div class="mu" style="font-size:10px">Rango de 52 semanas · punto azul = precio · marcas = medias de 50 y 200 días</div>`}
+ const pf=[['1S','Perf.W'],['1M','Perf.1M'],['3M','Perf.3M'],['6M','Perf.6M'],['1A','Perf.Y']].filter(q=>j[q[1]]!=null),mx=Math.max(5,...pf.map(q=>Math.abs(j[q[1]])));
+ if(pf.length)h+=`<svg viewBox="0 0 300 ${pf.length*16+4}" style="width:100%;display:block;margin-top:8px">`+pf.map((q,i)=>{const v=+j[q[1]],w=Math.abs(v)/mx*120,y=i*16+2;return `<text x="4" y="${y+10}" fill="#98a2ad" font-size="10">${q[0]}</text><rect x="${v>=0?150:150-w}" y="${y}" width="${w}" height="11" rx="3" fill="${v>=0?up:dn}" fill-opacity=".7"/><text x="${v>=0?154+w:146-w}" y="${y+10}" fill="#eef1f4" font-size="10" text-anchor="${v>=0?'start':'end'}">${v>=0?'+':''}${f(v,1)}%</text>`}).join('')+'</svg><div class="mu" style="font-size:10px">Rendimiento por periodo</div>';
+ const rs=j.RSI,rm=j['Recommend.All'],ch=[];
+ if(rs!=null)ch.push(`RSI ${f(rs,0)} · ${rs<30?'bajo, posible rebote':rs>70?'alto, caro a corto plazo':'zona normal'}`);if(j.price_earnings_ttm>0)ch.push('P/E '+f(j.price_earnings_ttm,1));if(j.dividend_yield_recent>0)ch.push('Dividendo '+f(j.dividend_yield_recent,2)+'%');if(j.market_cap_basic>0)ch.push('Cap. $'+(j.market_cap_basic>=1e12?f(j.market_cap_basic/1e12,2)+' B':f(j.market_cap_basic/1e9,1)+' mil M'));
+ if(rm!=null)ch.push('Consenso técnico: '+(rm>.5?'compra fuerte':rm>.1?'compra':rm>=-.1?'neutral':rm>=-.5?'venta':'venta fuerte'));
+ h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`+ch.map(x=>`<span style="font-size:11px;padding:3px 8px;border:1px solid #3a444e;border-radius:99px;background:#0d1217">${x}</span>`).join('')+'</div><div class="mu" style="font-size:10px;margin-top:6px">Consulta pública de TradingView; puede tener retraso. El consenso técnico es de corto plazo: para acumular a largo plazo pesa más el rango, las medias y el rendimiento.</div>';c.innerHTML=h}
+(function(){const o=load;load=async function(a){try{tvCard(a)}catch(e){}return o.apply(this,arguments)}})();
 </script>
 </body></html>
