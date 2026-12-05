@@ -5,7 +5,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Market Intel">
+<meta name="apple-mobile-web-app-title" content="Market Intelligence">
 <meta name="application-name" content="Market Intelligence">
 <link rel="icon" href="https://www.image2url.com/r2/default/images/1795311089070-8fd3a370-bb2d-44b6-ad73-70ce07b096ea.png">
 <link rel="apple-touch-icon" href="https://www.image2url.com/r2/default/images/1795311089070-8fd3a370-bb2d-44b6-ad73-70ce07b096ea.png">
@@ -245,7 +245,7 @@ details.nt summary::-webkit-details-marker{display:none}details.nt[open] summary
 .wlrow .wlmetrics{grid-column:1/-1;grid-row:2}.wlrow .sigref{grid-row:3}
 .pfassets-hint{padding:10px 4px;color:var(--mu);font-size:12px;text-align:center}
 
-#needb .chip .lg{width:16px!important;height:16px!important;min-width:16px;padding:1px;border-radius:50%}#needb .chip{font-size:11px;padding:3px 8px 3px 4px}#mapz{display:flex;gap:6px;align-items:center;margin:0 0 8px}#mapz button{flex:none}#mapz .st{margin:0;flex:1;min-height:0}#mapb{touch-action:none}</style></head><body><div id="ld"></div>
+#needb .chip .lg{width:16px!important;height:16px!important;min-width:16px;padding:1px;border-radius:50%}#needb .chip{font-size:11px;padding:3px 8px 3px 4px}#mapz{display:flex;gap:6px;align-items:center;margin:0 0 8px}#mapz button{flex:none}#mapz .st{margin:0;flex:1;min-height:0}#mapb{touch-action:none}.nlist{display:flex;flex-direction:column;gap:4px;margin-top:6px}.nrow{display:flex;align-items:center;gap:7px;padding:5px 8px;border:1px solid #29343e;border-radius:9px;background:rgba(255,255,255,.018);cursor:pointer;min-height:32px}.nrow img{width:21px!important;height:21px!important;min-width:21px;max-width:21px;max-height:21px;border-radius:50%;object-fit:contain}.nrow b{font-size:12px;font-weight:800}.nrow .nn{flex:1;min-width:0;font-size:10px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nrow x{font-size:10px;color:#e6b84a;font-weight:700}</style></head><body><div id="ld"></div>
 <div id="pfgate" hidden><div class="pgb"><h2 style="font-size:15px">Configura tu perfil de inversor</h2><div class="mu" style="margin-top:4px">De tu perfil de riesgo y tu filosofía dependen las señales de compra y venta, los rangos, el escáner y las listas. Puedes cambiarlos cuando quieras.</div>
 <div class="pgh">1 · Perfil de riesgo</div><div class="pgg" id="pgp"></div>
 <div class="pgh">2 · Filosofía de inversión</div><div class="pgg" id="pgf"></div>
@@ -2040,7 +2040,7 @@ let dp=null;
     }catch(e){return '#0a0d11'}
   }
   function build(icons,touch){
-    const mf={name:'Market Intelligence',short_name:'Market Intel',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'standalone',display_override:['standalone','minimal-ui'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
+    const mf={name:'Market Intelligence',short_name:'Market Intelligence',description:'Señales, rangos y proyecciones de cripto y acciones',start_url:base,id:base,display:'standalone',display_override:['standalone','minimal-ui'],background_color:'#0a0d11',theme_color:'#0a0d11',lang:'es',categories:['finance'],icons};
     $$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
     if(touch){
       document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(l=>l.href=touch);
@@ -2347,10 +2347,10 @@ function needRender(){const b=$('needb');if(!b)return;const pos=(PFCUR||[]).filt
  const gaps=Object.keys(T).map(x=>[x,T[x]-A[x]]).filter(g=>g[1]>7).sort((a,b)=>b[1]-a[1]);
  const sy=new Set(pos.map(c=>luluNorm(c.x.symbol).toUpperCase())),core=['SPY','QQQ','BTC','ETH'].filter(x=>!sy.has(x)&&!(k==='cons'&&x==='QQQ'));
  const pool={Acciones:[['stock','SPY'],['stock','QQQ'],['stock','AAPL'],['stock','GOOGL'],['stock','AMZN']],Oro:[['stock','GLD'],['crypto','PAXG'],['crypto','XAUT']],Cripto:[['crypto','BTC'],['crypto','ETH'],...(k==='cons'?[]:[['crypto','SOL'],['crypto','LINK']])],Liquidez:[['crypto','USDC'],['crypto','USDT']]};
- const chip=(t,s)=>{const a=findAsset({type:t,symbol:s}),n=a?im(a,'sm'):'';return `<span class="chip" onclick="goAsset('${t}','${s}')">${n}${s}<x>›</x></span>`};
+ const chip=(t,s)=>{const a=findAsset({type:t,symbol:s}),n=a?im(a,'sm'):'';return `<div class="nrow" onclick="goAsset('${t}','${s}')">${n}<b>${s}</b><span class="nn">${a&&a.name?E(a.name):''}</span><x>Ver ›</x></div>`};
  let h=`<div style="display:flex;gap:12px;align-items:center"><svg viewBox="0 0 120 120" style="width:120px;flex:none">${ring(T,54,8)}${ring(A,40,12)}<text x="60" y="58" fill="#98a2ad" font-size="8" text-anchor="middle">interno: tienes</text><text x="60" y="69" fill="#e6b84a" font-size="8" text-anchor="middle">externo: meta</text></svg><div style="font-size:11px;line-height:1.7;flex:1">${Object.keys(col).map(x=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col[x]};margin-right:5px"></i>${x}: <b>${Math.round(A[x])}%</b> / meta ${T[x]}%</div>`).join('')}</div></div>`;
- h+=gaps.length?gaps.map(g=>`<div class="note" style="margin-top:8px"><b>Te falta ${g[0].toLowerCase()}</b> (≈${Math.round(g[1])} puntos por debajo de tu meta ${PROF[k].n.toLowerCase()}). Opciones de Lulubit:<div class="chips" style="margin-top:6px">${pool[g[0]].filter(x=>!sy.has(x[1])).slice(0,3).map(x=>chip(x[0],x[1])).join('')}</div></div>`).join(''):'<div class="almsg ok" style="margin-top:8px">Tus clases de activo están cerca de la meta de tu perfil. Sigue con aportes periódicos.</div>';
- if(core.length)h+=`<div class="note" style="margin-top:8px"><b>Núcleo que aún no tienes:</b><div class="chips" style="margin-top:6px">${core.map(x=>chip(/^(BTC|ETH)$/.test(x)?'crypto':'stock',x)).join('')}</div></div>`;
+ h+=gaps.length?gaps.map(g=>`<div class="note" style="margin-top:8px"><b>Te falta ${g[0].toLowerCase()}</b> (≈${Math.round(g[1])} puntos por debajo de tu meta ${PROF[k].n.toLowerCase()}). Opciones de Lulubit:<div class="nlist">${pool[g[0]].filter(x=>!sy.has(x[1])).slice(0,3).map(x=>chip(x[0],x[1])).join('')}</div></div>`).join(''):'<div class="almsg ok" style="margin-top:8px">Tus clases de activo están cerca de la meta de tu perfil. Sigue con aportes periódicos.</div>';
+ if(core.length)h+=`<div class="note" style="margin-top:8px"><b>Núcleo que aún no tienes:</b><div class="nlist">${core.map(x=>chip(/^(BTC|ETH)$/.test(x)?'crypto':'stock',x)).join('')}</div></div>`;
  b.innerHTML=h+'<div class="mu pfnote">Metas por perfil: referencia educativa, no asesoría. Solo se sugieren activos de Lulubit.</div>';$('needsub').textContent='Perfil '+PROF[k].n+' · solo Lulubit'}
 (function(){if(typeof pfRisk==='function'){const _o=pfRisk;pfRisk=async function(){try{await _o.apply(this,arguments)}finally{try{needRender()}catch(e){}}}}})();
 </script>
