@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d11"><meta name="color-scheme" content="dark">
@@ -1209,7 +1208,7 @@ ROT_XS.forEach(([s,,code])=>{LULU_X.add(s);if(code){LULU_X.add(String(code).toUp
 const ROT_ALIAS={MATIC:{symbol:'pol',id:'polygon-ecosystem-token'}};
 function luluNorm(sym){const s=String(sym||'').toUpperCase();if(LULU_X.has(s))return s;if(s.endsWith('X')&&LULU_X.has(s.slice(0,-1)))return s.slice(0,-1);const hit=ROT_XS.find(([, ,c])=>String(c).toUpperCase()===s||String(c).toUpperCase().replace(/X$/,'')===s);return hit?hit[0]:s}
 function xsBase(sym){const s=String(sym||'').toUpperCase();return s.length>2&&s.endsWith('X')&&LULU_X.has(s.slice(0,-1))?s.slice(0,-1):s} function isXsTok(x){const s=String(x.symbol||'').toUpperCase();return x.type==='stock'||(!LULU_C.has(s)&&s.length>2&&s.endsWith('X')&&LULU_X.has(s.slice(0,-1)))} function luluOk(x){const s=String(x.symbol||'').toUpperCase();if(x.type==='crypto'&&!isXsTok(x))return LULU_C.has(s);return LULU_X.has(s)||LULU_X.has(luluNorm(s))||LULU_X.has(xsBase(s))}
-function luluClass(x){const s=luluNorm(x.symbol);if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
+function luluClass(x){const s=luluNorm(x.symbol);if(x.type==='crypto'&&ROT_XS.some(r=>String(r[2]).toUpperCase()===String(x.symbol||'').toUpperCase()))return ROT_GOLD.has(s)?'Oro':'Acciones';if(x.type==='crypto')return ROT_STABLE.has(s)?'Liquidez':ROT_GOLD.has(s)?'Oro':'Cripto';return ROT_GOLD.has(s)?'Oro':'Acciones'}
 const ROT_W={cons:{trend:.20,mom:.11,entry:.25,macd:.07,risk:.37},mod:{trend:.25,mom:.16,entry:.23,macd:.09,risk:.27},agr:{trend:.28,mom:.23,entry:.21,macd:.09,risk:.19}};
 const ROT_RK={cons:.9,mod:.55,agr:.3},ROT_GAP={cons:12,mod:10,agr:8};
 function rotUniverse(){
@@ -2294,7 +2293,7 @@ const MD0={x0:-100,x1:5,y0:-60,y1:60},MFD={x0:-100,x1:5,y0:-60,y1:60};
 function mClamp(z){[['x0','x1','x',6],['y0','y1','y',6]].forEach(([a,b,k,mn])=>{const lo=MFD[a],hi=MFD[b];let sp=Math.max(mn,Math.min(hi-lo,z[b]-z[a])),st=Math.max(lo,Math.min(hi-sp,z[a]));z[a]=st;z[b]=st+sp});return z}
 function mapReset(){MZ={...MD0};mapRender()}
 function mapZoom(k){if(!MZ)MZ={...MD0};const cx=(MZ.x0+MZ.x1)/2,cy=(MZ.y0+MZ.y1)/2,sx=(MZ.x1-MZ.x0)/k,sy=(MZ.y1-MZ.y0)/k;MZ=mClamp({x0:cx-sx/2,x1:cx+sx/2,y0:cy-sy/2,y1:cy+sy/2});mapRender()}
-function mapSet(t,l){if(t)MAPT=t;if(l)MAPL=!MAPL;$('mpc').classList.toggle('on',MAPT==='crypto');$('mps').classList.toggle('on',MAPT==='stock');$('mpl').classList.toggle('on',MAPL);if(MAPT==='stock'&&!MXD)mapLoadStocks();mapReset()}
+function mapSet(t,l){if(t)MAPT=t;if(MAPT==='stock')mapCgFill();if(l)MAPL=!MAPL;$('mpc').classList.toggle('on',MAPT==='crypto');$('mps').classList.toggle('on',MAPT==='stock');$('mpl').classList.toggle('on',MAPL);if(MAPT==='stock'&&!MXD)mapLoadStocks();mapReset()}
 async function mapLoadStocks(){if(MXB)return;MXB=true;const st=$('mapst');try{await xsSync()}catch(e){}
  let cache={};try{const c=JSON.parse(LS('mi_xmap')||'null');if(c&&Date.now()-c.t<216e5)cache=c.d}catch(e){}
  let L=U.stock.filter(a=>!a.etf&&XSP[a.symbol]);L.sort((p,q)=>(luluOk(q)?1:0)-(luluOk(p)?1:0));L=L.slice(0,120);
@@ -2353,5 +2352,16 @@ function needRender(){const b=$('needb');if(!b)return;const pos=(PFCUR||[]).filt
  if(core.length)h+=`<div class="note" style="margin-top:8px"><b>Núcleo que aún no tienes:</b><div class="nlist">${core.map(x=>chip(/^(BTC|ETH)$/.test(x)?'crypto':'stock',x)).join('')}</div></div>`;
  b.innerHTML=h+'<div class="mu pfnote">Metas por perfil: referencia educativa, no asesoría. Solo se sugieren activos de Lulubit.</div>';$('needsub').textContent='Perfil '+PROF[k].n+' · solo Lulubit'}
 (function(){if(typeof pfRisk==='function'){const _o=pfRisk;pfRisk=async function(){try{await _o.apply(this,arguments)}finally{try{needRender()}catch(e){}}}}})();
+
+/* ===== Respaldo CoinGecko para xStocks sin datos (ANTx, etc.) ===== */
+const CGX={ANT:'anthropic-xstock'};
+async function cgXId(a){const sy=String(a.symbol).toUpperCase();if(CGX[sy])return CGX[sy];try{const j=await jget(CG+'search?query='+encodeURIComponent(sy+'x'),D),c=(j.coins||[]).find(z=>String(z.symbol).toUpperCase()===sy+'X'&&/xstock/i.test(z.name||''));if(c){CGX[sy]=c.id;return c.id}}catch(e){}return null}
+(function(){const o=hStock;hStock=async function(a,q){const sy=String(a.symbol).toUpperCase();
+ const cg=async()=>{const id=await cgXId(a);if(!id)throw new Error('Sin datos de CoinGecko para '+sy+'x');const r=await hCryptoCG({...a,type:'crypto',id});r.src=(r.src||'CoinGecko')+' · xStock';return r};
+ if(CGX[sy]||sy==='ANT'){try{return await cg()}catch(e){return await o(a,q)}}
+ try{return await o(a,q)}catch(e){if(ROT_XS.some(r=>r[0]===sy)){try{return await cg()}catch(e2){}}throw e}}})();
+async function mapCgFill(){const ids=Object.entries(CGX);try{const j=await jget(CG+'coins/markets?vs_currency=usd&ids='+ids.map(x=>x[1]).join(',')+'&price_change_percentage=24h,30d',D);j.forEach(c=>{const sy=ids.find(x=>x[1]===c.id)[0];let a=U.stock.find(z=>z.symbol===sy);if(!a){const r=ROT_XS.find(z=>z[0]===sy);a={type:'stock',id:sy,symbol:sy,name:r?r[1]:sy,etf:false};a.cat=catOf(a);U.stock.push(a)}
+ Object.assign(a,{img:a.img||c.image,price:c.current_price,chg:c.price_change_percentage_24h,ath:c.ath_change_percentage,c30:c.price_change_percentage_30d_in_currency!=null?c.price_change_percentage_30d_in_currency:c.price_change_percentage_24h})})}catch(e){}
+ if(MAPT==='stock'&&$('mk-map')&&!$('mk-map').hidden)mapRender()}
 </script>
 </body></html>
