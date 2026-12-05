@@ -2356,8 +2356,8 @@ function needRender(){const b=$('needb');if(!b)return;const pos=(PFCUR||[]).filt
 
 /* ===== Respaldo CoinGecko para xStocks sin datos (ANTx, etc.) ===== */
 const CGX={ANT:'anthropic-xstock'};
-async function cgXId(a){const sy=String(a.symbol).toUpperCase();if(CGX[sy])return CGX[sy];try{const j=await jget(CG+'search?query='+encodeURIComponent(sy+'x'),D),c=(j.coins||[]).find(z=>String(z.symbol).toUpperCase()===sy+'X'&&/xstock/i.test(z.name||''));if(c){CGX[sy]=c.id;return c.id}}catch(e){}return null}
-(function(){const o=hStock;hStock=async function(a,q){const sy=String(a.symbol).toUpperCase();
+async function cgXId(a){const sy=String(luluNorm(a.symbol)||a.symbol).toUpperCase();if(CGX[sy])return CGX[sy];try{const j=await jget(CG+'search?query='+encodeURIComponent(sy+'x'),D),c=(j.coins||[]).find(z=>String(z.symbol).toUpperCase()===sy+'X'&&/xstock/i.test(z.name||''));if(c){CGX[sy]=c.id;return c.id}}catch(e){}return null}
+(function(){const o=hStock;hStock=async function(a,q){const sy=String(luluNorm(a.symbol)||a.symbol).toUpperCase();
  const cg=async()=>{const id=await cgXId(a);if(!id)throw new Error('Sin datos de CoinGecko para '+sy+'x');const r=await hCryptoCG({...a,type:'crypto',id});r.src=(r.src||'CoinGecko')+' · xStock';return r};
  if(CGX[sy]||sy==='ANT'){try{return await cg()}catch(e){return await o(a,q)}}
  try{return await o(a,q)}catch(e){if(ROT_XS.some(r=>r[0]===sy)){try{return await cg()}catch(e2){}}throw e}}})();
@@ -2410,5 +2410,63 @@ async function tvCard(a){const b=$('tvbox'),c=$('tvb');if(!b||!a)return;const t=
  if(rm!=null)ch.push('Consenso técnico: '+(rm>.5?'compra fuerte':rm>.1?'compra':rm>=-.1?'neutral':rm>=-.5?'venta':'venta fuerte'));
  h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`+ch.map(x=>`<span style="font-size:11px;padding:3px 8px;border:1px solid #3a444e;border-radius:99px;background:#0d1217">${x}</span>`).join('')+'</div><div class="mu" style="font-size:10px;margin-top:6px">Consulta pública de TradingView; puede tener retraso. El consenso técnico es de corto plazo: para acumular a largo plazo pesa más el rango, las medias y el rendimiento.</div>';c.innerHTML=h}
 (function(){const o=load;load=async function(a){try{tvCard(a)}catch(e){}return o.apply(this,arguments)}})();
+</script>
+
+<style>
+.dvb{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:9px;background:rgba(230,184,74,.14);color:#e6b84a;margin-left:6px;white-space:nowrap}.dvb.no{background:rgba(152,162,173,.14);color:#98a2ad}
+.dvrow{grid-column:1/-1;font-size:11.5px;color:#c9d1d9;padding:6px 0 0;border-top:1px dashed rgba(255,255,255,.08);margin-top:6px}
+.vzr{display:flex;align-items:center;gap:8px;font-size:11.5px;margin:4px 0}.vzr b{width:54px;flex:none}.vzr .bar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.vzr .bar i{display:block;height:100%}.vzr span.n{width:84px;text-align:right;flex:none}
+</style>
+<script>
+/* ===== v7: dividendos en xStocks, cartera gráfica y señal para activos nuevos ===== */
+let DIVC={};try{DIVC=JSON.parse(LS('mi_dvc2')||'{}')}catch(e){}
+const dvSym=a=>String(luluNorm(a.symbol)||a.symbol).toUpperCase();
+async function divFetch(a){const sy=dvSym(a),c=DIVC[sy];if(c&&Date.now()-c.t<864e5)return c;let r=null;
+ for(const h of ['query1','query2']){try{const j=await jget(`https://${h}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sy)}?range=2y&interval=1d&events=div`),r0=j.chart.result[0],q=r0.indicators.quote[0].close,P=r0.timestamp.map((t,i)=>[t*1e3,q[i]]).filter(x=>x[1]!=null),dvs=Object.values((r0.events&&r0.events.dividends)||{}).map(d=>({t:d.date*1e3,a:d.amount})).sort((x,y)=>x.t-y.t),d=divCalc(dvs,P.map(x=>x[1]),P.map(x=>x[0]));if(d){r={t:Date.now(),yld:d.yld||0,ttm:d.ttm||0,n:d.n,freq:d.freq||null,next:d.next||null,stopped:!!d.stopped,last:d.last,dvs,src:'Yahoo Finance'};break}}catch(e){}}
+ if(!r){try{const t=await tvRaw({type:'stock',symbol:sy});if(t&&t.j.close!=null){const y=+t.j.dividend_yield_recent||0;r={t:Date.now(),yld:y,ttm:y*t.j.close/100,n:y>0?1:0,freq:null,dvs:[],src:'TradingView'}}}catch(e){}}
+ if(r){DIVC[sy]=r;try{const m={};Object.keys(DIVC).forEach(k=>{const z={...DIVC[k]};z.dvs=[];m[k]=z});LS('mi_dvc2',JSON.stringify(m))}catch(e){}}return r||c||null}
+const dvTxt=d=>!d?'':d.yld>0?'💰 '+fmt(d.yld,2)+'%'+(d.freq?' · '+d.freq.toLowerCase():''):'Sin dividendo';
+/* Ficha: xStocks con histórico de Kraken ahora también traen dividendos */
+(function(){const o=hStock;hStock=async function(a,q){const r=await o.apply(this,arguments);try{if(r&&!r.dvs&&a.type==='stock'){const d=await divFetch(a);if(d&&d.dvs)r.dvs=d.dvs}}catch(e){}return r}})();
+/* Listado */
+function dvBadges(){const ul=$('ul');if(!ul||tb!=='stock')return;ul.querySelectorAll('.ur').forEach(r=>{const m=/pickU\('stock',(\d+)\)/.exec(r.getAttribute('onclick')||''),a=m&&U.stock[+m[1]];if(!a||r.querySelector('.dvb'))return;const sy=dvSym(a);if(!ROT_XS.some(x=>x[0]===sy)&&!DIVC[sy])return;const c=DIVC[sy];if(c){const e=document.createElement('span');e.className='dvb'+(c.yld>0?'':' no');e.textContent=dvTxt(c);const t=r.querySelector('strong');if(t)t.appendChild(e)}else if(!dvQ.includes(sy)){dvQ.push(sy);dvRun()}})}
+let dvQ=[],dvB=0;async function dvRun(){if(dvB)return;dvB=1;while(dvQ.length){const sy=dvQ.shift();try{await divFetch({symbol:sy,type:'stock'})}catch(e){}dvBadges()}dvB=0}
+new MutationObserver(()=>{clearTimeout(dvBadges.t);dvBadges.t=setTimeout(dvBadges,150)}).observe($('ul'),{childList:true});
+/* Cartera: dividendo por posición + gráficos */
+const VZC=['#5b9bd5','#e6b84a','#b87333','#2fd6a0','#9b7fe0','#ff7a90','#4fc3c8','#a3b18a'],CLC={Acciones:'#5b9bd5',Oro:'#e6b84a',Cripto:'#b87333',Liquidez:'#2fd6a0'};
+const dn=(items,size)=>{const tot=items.reduce((q,i)=>q+i.v,0)||1,R=40,L=2*Math.PI*R;let off=0,o='';items.forEach(i=>{const l=L*i.v/tot;o+=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${i.c}" stroke-width="18" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});return`<svg viewBox="0 0 120 120" style="width:${size}px;flex:none">${o}</svg>`};
+const lg=(items)=>{const tot=items.reduce((q,i)=>q+i.v,0)||1;return`<div style="font-size:11px;line-height:1.7;flex:1;min-width:0">${items.map(i=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${i.c};margin-right:5px"></i>${E(i.n)}: <b>${fmt(i.v/tot*100,1)}%</b></div>`).join('')}</div>`};
+async function pfVizRender(){const cs=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);let box=$('pfviz');if(!box){const nb=$('needbox');if(!nb)return;box=document.createElement('section');box.className='card';box.id='pfviz';nb.parentNode.insertBefore(box,nb)}
+ if(!cs.length){box.innerHTML='<div class="ch"><h2>Tu portafolio hoy</h2></div><span class="mu">Añade activos para ver su distribución.</span>';return}
+ const D=await Promise.all(cs.map(c=>c.x.type==='stock'?divFetch(findAsset(c.x)).catch(()=>null):null)),tv=cs.reduce((q,c)=>q+c.p*c.q,0);
+ const rowsV=cs.map((c,i)=>{const v=c.p*c.q,d=D[i],inc=d&&d.ttm>0?d.ttm*c.q:0,lots=(c.x.lots||[]).filter(l=>l.price>0),cost=lots.reduce((q,l)=>q+l.qty*l.price,0),qq=lots.reduce((q,l)=>q+l.qty,0);return{n:c.x.symbol.toUpperCase(),v,s:v/tv,inc,pl:cost>0&&qq>0?(c.p*qq/cost-1)*100:null,k:c.sig&&c.sig.kind,cl:luluClass(c.x)}}).sort((a,b)=>b.v-a.v);
+ const it=rowsV.slice(0,7).map((r,i)=>({n:r.n,v:r.v,c:VZC[i]}));if(rowsV.length>7)it.push({n:'Otros',v:rowsV.slice(7).reduce((q,r)=>q+r.v,0),c:'#6b7580'});
+ const byC={};rowsV.forEach(r=>byC[r.cl]=(byC[r.cl]||0)+r.v);const ci=Object.keys(byC).map(k=>({n:k,v:byC[k],c:CLC[k]||'#888'}));
+ const hh=rowsV.reduce((q,r)=>q+r.s*r.s,0),inc=rowsV.reduce((q,r)=>q+r.inc,0),kc={buy:0,hold:0,sell:0,na:0};rowsV.forEach(r=>kc[r.k]=(kc[r.k]||0)+1);
+ const m=(k,v,h)=>`<div class="m"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`,mx=Math.max(...rowsV.map(r=>r.inc),1e-9),pm=Math.max(...rowsV.map(r=>Math.abs(r.pl||0)),1);
+ box.innerHTML=`<div class="ch"><h2>Tu portafolio hoy</h2><span class="mu">Distribución e indicadores</span></div>
+ <div style="display:flex;gap:12px;align-items:center">${dn(it,120)}${lg(it)}</div>
+ <div class="mu" style="margin:10px 0 4px">Por tipo de activo</div><div style="display:flex;gap:12px;align-items:center">${dn(ci,86)}${lg(ci)}</div>
+ <div class="g3" style="margin-top:12px">${m('Mayor posición',fmt(rowsV[0].s*100,0)+'%',E(rowsV[0].n))}${m('Activos efectivos',fmt(1/hh,1),'de '+rowsV.length+' · más alto = más diversificado')}${m('Ingreso por dividendos',inc>0?money(inc)+'/año':'—',inc>0?'≈ '+money(inc/12)+'/mes · rend. '+fmt(inc/tv*100,2)+'%':'Sin dividendos estimados')}</div>
+ <div class="mu" style="margin:12px 0 4px">Señales de la cartera</div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><i style="width:${kc.buy/rowsV.length*100}%;background:#2fd6a0"></i><i style="width:${kc.hold/rowsV.length*100}%;background:#e6b84a"></i><i style="width:${kc.sell/rowsV.length*100}%;background:#ff5c6c"></i><i style="flex:1;background:#6b7580"></i></div><div class="mu" style="font-size:11px;margin-top:4px">Compra ${kc.buy} · Mantener ${kc.hold} · Sobrecompra ${kc.sell} · Sin datos ${kc.na||0}</div>
+ ${inc>0?'<div class="mu" style="margin:12px 0 4px">Dividendos estimados por año</div>'+rowsV.filter(r=>r.inc>0).sort((a,b)=>b.inc-a.inc).map(r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${r.inc/mx*100}%;background:#e6b84a"></i></div><span class="n">${money(r.inc)}</span></div>`).join(''):''}
+ ${rowsV.some(r=>r.pl!=null)?'<div class="mu" style="margin:12px 0 4px">Rendimiento desde tu compra</div>'+rowsV.filter(r=>r.pl!=null).sort((a,b)=>b.pl-a.pl).map(r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${Math.abs(r.pl)/pm*100}%;background:${r.pl>=0?'#2fd6a0':'#ff5c6c'}"></i></div><span class="n" style="color:${r.pl>=0?'#2fd6a0':'#ff5c6c'}">${sg(r.pl)}</span></div>`).join(''):''}
+ <div class="mu pfnote">Dividendos: últimos 12 meses por token, brutos y como referencia; en xStocks el emisor define la reinversión y retenciones.</div>`}
+async function pfDivRows(){const rs=[...document.querySelectorAll('#pfb .pfrow')];await Promise.all(rs.map(async(r,i)=>{const x=PF[i];if(!x||x.type!=='stock')return;const d=await divFetch(findAsset(x)).catch(()=>null);if(!d||!r.isConnected)return;r.querySelectorAll('.dvrow').forEach(e=>e.remove());const q=+x.qty||0,inc=d.ttm>0?d.ttm*q:0;r.insertAdjacentHTML('beforeend',`<div class="dvrow">${d.yld>0?`💰 Dividendo <b>${fmt(d.yld,2)}%</b> anual${d.freq?' · '+d.freq.toLowerCase():''} · ≈ ${money(inc)}/año por tu posición${d.next&&!d.stopped?' · próximo (estimado) '+new Date(d.next).toLocaleDateString('es-CR',{day:'2-digit',month:'short'}):''}`:'Sin dividendo reciente'}</div>`)}))}
+(function(){const o=pfr;pfr=async function(){const r=await o.apply(this,arguments);try{await pfDivRows()}catch(e){}try{await pfVizRender()}catch(e){}return r}})();
+/* Ventana de compra */
+async function pfDivPrev(){const p=$('pfpreview');if(!p)return;let e=$('pfdivline');if(!e){e=document.createElement('div');e.id='pfdivline';e.className='mu';e.style.cssText='font-size:12px;margin:6px 0';p.insertAdjacentElement('afterend',e)}
+ if(!PFSEL||PFSEL.type!=='stock'){e.innerHTML='';return}const sel=PFSEL,d=await divFetch(sel).catch(()=>null);if(sel!==PFSEL)return;if(!d){e.innerHTML='';return}const q=+($('pfqty')&&$('pfqty').value)||0;
+ e.innerHTML=d.yld>0?`💰 Dividendo <b>${fmt(d.yld,2)}%</b> anual${d.freq?' · '+d.freq.toLowerCase():''} · $${fmt(d.ttm,d.ttm<1?4:2)} por unidad${q>0?' · ≈ '+money(d.ttm*q)+'/año con esta cantidad':''}`:'Este activo no pagó dividendos en los últimos 12 meses.'}
+(function(){const o=pfPreview;pfPreview=function(){const r=o.apply(this,arguments);try{pfDivPrev()}catch(e){}return r};const q=pfRenderAssets;pfRenderAssets=function(){const r=q.apply(this,arguments);try{pfDivPrev()}catch(e){}return r}})();
+/* Señal para activos nuevos o con poco histórico (p. ej. ANTx) */
+async function sigShort(x){const a=findAsset(x),sy=dvSym(a);let v=null,vo=null;
+ try{const id=await cgXId({symbol:sy});if(id){const j=await jget(CG+`coins/${id}/market_chart?vs_currency=usd&days=max&interval=daily`,D),P=(j.prices||[]).map((p,i)=>[p[1],j.total_volumes&&j.total_volumes[i]?j.total_volumes[i][1]:null]).filter(p=>p[0]>0);if(P.length>=5){v=P.map(p=>p[0]);vo=P.map(p=>p[1])}}}catch(e){}
+ if(!v){try{await xsSync();const pair=XSP[sy]||XSP[luluNorm(sy)];if(pair)for(const m of [1440,240,60]){const k=krakenResult(await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+m+'&asset_class=tokenized_asset'));if(Array.isArray(k)&&k.length>=5){v=k.map(q=>+q[4]).filter(q=>q>0);vo=k.map(q=>+q[6]);break}}}catch(e){}}
+ if(!v){const p=await pxInfo(x).catch(()=>null);if(!p||!(p.price>0))throw new Error('sin precio');v=[p.price,p.price]}
+ if(v.length>=30){try{const m=A(v,'stock',vo),g=makeSignal(a,m);g.f=sigFeat(m);return g}catch(e){}}
+ const last=v.at(-1),mx=Math.max(...v),f={rsi:rsiF(v),pb:null,trend:false,above50:false,dd:(last/mx-1)*100,vol:0,mom90:v.length>1?pct(last,v[0]):0,macdUp:false,zone:'none'};
+ return{kind:'hold',label:'HISTORIAL CORTO',desc:'Activo nuevo: solo hay '+v.length+' datos de precio. La señal es provisional y menos fiable hasta acumular más historia.',f}}
+(function(){const o=signalFor;signalFor=async function(x){let r=await o.apply(this,arguments);if(r&&r.kind==='na'&&(x.type==='stock'||ROT_XS.some(z=>z[0]===dvSym(x)))){try{r=await sigShort(x)}catch(e){}}return r}})();
 </script>
 </body></html>
