@@ -991,11 +991,15 @@ function retryStocks(){
   initStocks(true);
 }
 /* ---- autocompletar ---- */
-$('q').addEventListener('input',()=>{clearTimeout(dt);const q=$('q').value.trim().toLowerCase();if(!q){$('dd').hidden=true;return}
-const loc=[...U.crypto,...U.stock].filter(a=>a.symbol.toLowerCase().startsWith(q)||a.name.toLowerCase().startsWith(q)||a.name.toLowerCase().includes(' '+q)).slice(0,6);ddr(loc);
-dt=setTimeout(async()=>{let on=[];try{const j=await jget(CG+'search?query='+encodeURIComponent(q),D);on.push(...(j.coins||[]).slice(0,5).map(c=>({type:'crypto',id:c.id,symbol:c.symbol,name:c.name,img:c.large||c.thumb,rank:c.market_cap_rank})))}catch(e){}
-try{const j=await jget('https://query1.finance.yahoo.com/v1/finance/search?newsCount=0&quotesCount=8&q='+encodeURIComponent(q));on.push(...(j.quotes||[]).filter(z=>['EQUITY','ETF'].includes(z.quoteType)&&z.symbol.indexOf('.')<0&&XS.has(z.symbol.replace('-','.'))).slice(0,5).map(z=>({type:'stock',id:z.symbol,symbol:z.symbol,name:z.shortname||z.longname||z.symbol})))}catch(e){}
-if($('q').value.trim().toLowerCase()!==q)return;const seen=new Set(loc.map(a=>a.type+a.id));ddr([...loc,...on.filter(a=>!seen.has(a.type+a.id))].slice(0,10))},350)});
+const snrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let SIX=null,SIXn=-1;function sIndex(){const n=U.crypto.length+U.stock.length;if(SIX&&SIXn===n)return SIX;SIXn=n;SIX=[...U.crypto,...U.stock].map(a=>({a,s:snrm(a.symbol),n:snrm(a.name)}));return SIX}
+function sLocal(q){const o=[];for(const z of sIndex()){const r=z.s===q?0:z.s.startsWith(q)?1:z.n.startsWith(q)?2:z.n.includes(' '+q)?3:z.s.includes(q)?4:-1;if(r>=0)o.push([r,z.a.rank||9999,z.a])}return o.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).slice(0,6).map(x=>x[2])}
+const RQC=new Map(),sMerge=(l,o)=>{const seen=new Set(l.map(a=>a.type+a.id));return[...l,...o.filter(a=>!seen.has(a.type+a.id))].slice(0,10)};let lt=0,qseq=0;
+$('q').addEventListener('input',()=>{clearTimeout(lt);clearTimeout(dt);const raw=$('q').value.trim().toLowerCase();if(!raw){qseq++;$('dd').hidden=true;return}
+lt=setTimeout(()=>{const q=snrm(raw),my=++qseq,loc=sLocal(q);ddr(loc);if(q.length<2)return;const hit=RQC.get(q);if(hit&&Date.now()-hit.t<3e5){ddr(sMerge(loc,hit.v));return}
+dt=setTimeout(async()=>{let on=[];try{const j=await jget(CG+'search?query='+encodeURIComponent(raw),D);on.push(...(j.coins||[]).slice(0,5).map(c=>({type:'crypto',id:c.id,symbol:c.symbol,name:c.name,img:c.large||c.thumb,rank:c.market_cap_rank})))}catch(e){}
+try{const j=await jget('https://query1.finance.yahoo.com/v1/finance/search?newsCount=0&quotesCount=8&q='+encodeURIComponent(raw));on.push(...(j.quotes||[]).filter(z=>['EQUITY','ETF'].includes(z.quoteType)&&z.symbol.indexOf('.')<0&&XS.has(z.symbol.replace('-','.'))).slice(0,5).map(z=>({type:'stock',id:z.symbol,symbol:z.symbol,name:z.shortname||z.longname||z.symbol})))}catch(e){}
+if(on.length)RQC.set(q,{t:Date.now(),v:on});if(my!==qseq)return;ddr(sMerge(loc,on))},300)},120)});
 let ddl=[];function ddr(l){ddl=l;ddi=-1;$('dd').hidden=!l.length;$('dd').innerHTML=l.map((a,i)=>`<div class="it" onclick="ddp(${i})">${im(a)}<b>${E(a.symbol.toUpperCase())}</b><span class="mu">${E(a.name)}</span><small>${a.type==='crypto'?'CRIPTO':'xStock'}</small></div>`).join('')}
 function ddp(i){const a=ddl[i];if(!a)return;const f=U[a.type].find(z=>z.id===a.id);clearTimeout(dt);ddl=[];$('dd').hidden=true;$('dd').innerHTML='';$('q').value='';try{$('q').blur()}catch(e){}load(f||a)}
 let ddi=-1;$('q').addEventListener('keydown',e=>{const n=ddl.length;if(!n||$('dd').hidden)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();ddi=(ddi+(e.key==='ArrowDown'?1:-1)+n)%n;[...$('dd').children].forEach((c,k)=>c.classList.toggle('on',k===ddi));$('dd').children[ddi].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){ddp(ddi>=0?ddi:0)}else if(e.key==='Escape'){$('dd').hidden=true}});
@@ -2436,24 +2440,32 @@ new MutationObserver(()=>{clearTimeout(dvBadges.t);dvBadges.t=setTimeout(dvBadge
 const VZC=['#5b9bd5','#e6b84a','#b87333','#2fd6a0','#9b7fe0','#ff7a90','#4fc3c8','#a3b18a'],CLC={Acciones:'#5b9bd5',Oro:'#e6b84a',Cripto:'#b87333',Liquidez:'#2fd6a0'};
 const dn=(items,size)=>{const tot=items.reduce((q,i)=>q+i.v,0)||1,R=40,L=2*Math.PI*R;let off=0,o='';items.forEach(i=>{const l=L*i.v/tot;o+=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${i.c}" stroke-width="18" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});return`<svg viewBox="0 0 120 120" style="width:${size}px;flex:none">${o}</svg>`};
 const lg=(items)=>{const tot=items.reduce((q,i)=>q+i.v,0)||1;return`<div style="font-size:11px;line-height:1.7;flex:1;min-width:0">${items.map(i=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${i.c};margin-right:5px"></i>${E(i.n)}: <b>${fmt(i.v/tot*100,1)}%</b></div>`).join('')}</div>`};
-async function pfVizRender(){const cs=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);let box=$('pfviz');if(!box){const nb=$('needbox');if(!nb)return;box=document.createElement('section');box.className='card';box.id='pfviz';nb.parentNode.insertBefore(box,nb)}
- if(!cs.length){box.innerHTML='<div class="ch"><h2>Tu portafolio hoy</h2></div><span class="mu">Añade activos para ver su distribución.</span>';return}
- const D=await Promise.all(cs.map(c=>c.x.type==='stock'?divFetch(findAsset(c.x)).catch(()=>null):null)),tv=cs.reduce((q,c)=>q+c.p*c.q,0);
- const rowsV=cs.map((c,i)=>{const v=c.p*c.q,d=D[i],inc=d&&d.ttm>0?d.ttm*c.q:0,lots=(c.x.lots||[]).filter(l=>l.price>0),cost=lots.reduce((q,l)=>q+l.qty*l.price,0),qq=lots.reduce((q,l)=>q+l.qty,0);return{n:c.x.symbol.toUpperCase(),v,s:v/tv,inc,pl:cost>0&&qq>0?(c.p*qq/cost-1)*100:null,k:c.sig&&c.sig.kind,cl:luluClass(c.x)}}).sort((a,b)=>b.v-a.v);
- const it=rowsV.slice(0,7).map((r,i)=>({n:r.n,v:r.v,c:VZC[i]}));if(rowsV.length>7)it.push({n:'Otros',v:rowsV.slice(7).reduce((q,r)=>q+r.v,0),c:'#6b7580'});
- const byC={};rowsV.forEach(r=>byC[r.cl]=(byC[r.cl]||0)+r.v);const ci=Object.keys(byC).map(k=>({n:k,v:byC[k],c:CLC[k]||'#888'}));
- const hh=rowsV.reduce((q,r)=>q+r.s*r.s,0),inc=rowsV.reduce((q,r)=>q+r.inc,0),kc={buy:0,hold:0,sell:0,na:0};rowsV.forEach(r=>kc[r.k]=(kc[r.k]||0)+1);
- const m=(k,v,h)=>`<div class="m"><div class="k">${k}</div><div class="v">${v}</div><div class="h">${h}</div></div>`,mx=Math.max(...rowsV.map(r=>r.inc),1e-9),pm=Math.max(...rowsV.map(r=>Math.abs(r.pl||0)),1);
- box.innerHTML=`<div class="ch"><h2>Tu portafolio hoy</h2><span class="mu">Distribución e indicadores</span></div>
- <div style="display:flex;gap:12px;align-items:center">${dn(it,120)}${lg(it)}</div>
- <div class="mu" style="margin:10px 0 4px">Por tipo de activo</div><div style="display:flex;gap:12px;align-items:center">${dn(ci,86)}${lg(ci)}</div>
- <div class="g3" style="margin-top:12px">${m('Mayor posición',fmt(rowsV[0].s*100,0)+'%',E(rowsV[0].n))}${m('Activos efectivos',fmt(1/hh,1),'de '+rowsV.length+' · más alto = más diversificado')}${m('Ingreso por dividendos',inc>0?money(inc)+'/año':'—',inc>0?'≈ '+money(inc/12)+'/mes · rend. '+fmt(inc/tv*100,2)+'%':'Sin dividendos estimados')}</div>
- <div class="mu" style="margin:12px 0 4px">Señales de la cartera</div><div style="display:flex;height:10px;border-radius:5px;overflow:hidden"><i style="width:${kc.buy/rowsV.length*100}%;background:#2fd6a0"></i><i style="width:${kc.hold/rowsV.length*100}%;background:#e6b84a"></i><i style="width:${kc.sell/rowsV.length*100}%;background:#ff5c6c"></i><i style="flex:1;background:#6b7580"></i></div><div class="mu" style="font-size:11px;margin-top:4px">Compra ${kc.buy} · Mantener ${kc.hold} · Sobrecompra ${kc.sell} · Sin datos ${kc.na||0}</div>
- ${inc>0?'<div class="mu" style="margin:12px 0 4px">Dividendos estimados por año</div>'+rowsV.filter(r=>r.inc>0).sort((a,b)=>b.inc-a.inc).map(r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${r.inc/mx*100}%;background:#e6b84a"></i></div><span class="n">${money(r.inc)}</span></div>`).join(''):''}
- ${rowsV.some(r=>r.pl!=null)?'<div class="mu" style="margin:12px 0 4px">Rendimiento desde tu compra</div>'+rowsV.filter(r=>r.pl!=null).sort((a,b)=>b.pl-a.pl).map(r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${Math.abs(r.pl)/pm*100}%;background:${r.pl>=0?'#2fd6a0':'#ff5c6c'}"></i></div><span class="n" style="color:${r.pl>=0?'#2fd6a0':'#ff5c6c'}">${sg(r.pl)}</span></div>`).join(''):''}
- <div class="mu pfnote">Dividendos: últimos 12 meses por token, brutos y como referencia; en xStocks el emisor define la reinversión y retenciones.</div>`}
+const vzTried=new Set();
+function pfVizRender(){const cs=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);let box=$('pfviz');if(!box){const pb=$('pfb');if(!pb)return;box=document.createElement('div');box.id='pfviz';pb.parentNode.insertBefore(box,pb)}
+ if(!PF.length||!cs.length){box.innerHTML='';return}
+ const miss=cs.filter(c=>c.x.type==='stock'&&!DIVC[dvSym(findAsset(c.x))]&&!vzTried.has(dvSym(findAsset(c.x))));
+ const tv=cs.reduce((q,c)=>q+c.p*c.q,0),rv=cs.map(c=>{const v=c.p*c.q,d=c.x.type==='stock'?DIVC[dvSym(findAsset(c.x))]:null,inc=d&&d.ttm>0?d.ttm*c.q:0,pc=pfCalc(pfLots(c.x)),cost=pc.cost,qq=pc.qty,f=c.sig&&c.sig.f;return{n:c.x.symbol.toUpperCase(),v,s:v/tv,inc,cost,cur:c.p*qq,pl:cost>0?(c.p*qq/cost-1)*100:null,k:(c.sig&&c.sig.kind)||'na',cl:luluClass(c.x),rsi:f&&f.rsi!=null?f.rsi:null,dd:f&&f.dd!=null?f.dd:null}}).sort((a,b)=>b.v-a.v);
+ const it=rv.slice(0,7).map((r,i)=>({n:r.n,v:r.v,c:VZC[i]}));if(rv.length>7)it.push({n:'Otros',v:rv.slice(7).reduce((q,r)=>q+r.v,0),c:'#6b7580'});
+ const byC={};rv.forEach(r=>byC[r.cl]=(byC[r.cl]||0)+r.v);const ci=Object.keys(byC).map(k=>({n:k,v:byC[k],c:CLC[k]||'#888'}));
+ const hh=rv.reduce((q,r)=>q+r.s*r.s,0),inc=rv.reduce((q,r)=>q+r.inc,0),kc={buy:0,hold:0,sell:0,na:0};rv.forEach(r=>kc[r.k in kc?r.k:'na']++);
+ const cst=rv.reduce((q,r)=>q+r.cost,0),cur=rv.reduce((q,r)=>q+r.cur,0),plA=cst>0?cur-cst:null,plP=cst>0?(cur/cst-1)*100:null;
+ const kp=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v"${c?` style="color:${c}"`:''}>${v}</div><div class="h">${h}</div></div>`;
+ const bars=(t,arr,fn)=>arr.length?`<div class="mu" style="margin:12px 0 4px">${t}</div>`+arr.map(fn).join(''):'';
+ const mx=Math.max(...rv.map(r=>r.inc),1e-9),pm=Math.max(...rv.map(r=>Math.abs(r.pl||0)),1),dm=Math.max(...rv.map(r=>Math.abs(r.dd||0)),1);
+ const donut=(items,size,ctr)=>{const t=items.reduce((q,i)=>q+i.v,0)||1,R=40,L=2*Math.PI*R;let off=0,o='';items.forEach(i=>{const l=L*i.v/t;o+=`<circle r="${R}" cx="60" cy="60" fill="none" stroke="${i.c}" stroke-width="18" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});return`<svg viewBox="0 0 120 120" style="width:${size}px;flex:none">${o}${ctr?`<text x="60" y="57" fill="#98a2ad" font-size="8" text-anchor="middle">${ctr[0]}</text><text x="60" y="70" fill="#e6edf3" font-size="11" font-weight="700" text-anchor="middle">${ctr[1]}</text>`:''}</svg>`};
+ box.innerHTML=`<div class="g3" style="margin:4px 0 12px">${kp('Valor actual',money(tv),rv.length+' posiciones')}${kp('Ganancia / pérdida',plA==null?'—':(plA>=0?'+':'−')+money(Math.abs(plA)),plP==null?'Registra tu precio de compra':sg(plP)+' desde la compra',plA==null?'':plA>=0?'#2fd6a0':'#ff5c6c')}${kp('Dividendos',inc>0?money(inc)+'/año':'—',inc>0?'≈ '+money(inc/12)+'/mes · '+fmt(inc/tv*100,2)+'%':'sin estimado')}</div>
+ <div style="display:flex;gap:12px;align-items:center">${donut(it,140,['Portafolio',rv.length+' activos'])}${lg(it)}</div>
+ <div class="mu" style="margin:12px 0 4px">Por tipo de activo</div><div style="display:flex;gap:12px;align-items:center">${donut(ci,90)}${lg(ci)}</div>
+ <div class="g3" style="margin-top:12px">${kp('Mayor posición',fmt(rv[0].s*100,0)+'%',E(rv[0].n))}${kp('Activos efectivos',fmt(1/hh,1),'más alto = más diversificado')}${kp('Señales',kc.buy+' · '+kc.hold+' · '+kc.sell,'compra · mantener · sobrecompra')}</div>
+ <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px"><i style="width:${kc.buy/rv.length*100}%;background:#2fd6a0"></i><i style="width:${kc.hold/rv.length*100}%;background:#e6b84a"></i><i style="width:${kc.sell/rv.length*100}%;background:#ff5c6c"></i><i style="flex:1;background:#6b7580"></i></div>
+ ${bars('Rendimiento desde tu compra',rv.filter(r=>r.pl!=null).sort((a,b)=>b.pl-a.pl),r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${Math.abs(r.pl)/pm*100}%;background:${r.pl>=0?'#2fd6a0':'#ff5c6c'}"></i></div><span class="n" style="color:${r.pl>=0?'#2fd6a0':'#ff5c6c'}">${sg(r.pl)}</span></div>`)}
+ ${bars('RSI por activo (verde &lt;30 sobrevendido · rojo &gt;70 sobrecomprado)',rv.filter(r=>r.rsi!=null),r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar" style="position:relative;background:linear-gradient(90deg,rgba(47,214,160,.35) 30%,rgba(255,255,255,.07) 30% 70%,rgba(255,92,108,.35) 70%)"><i style="position:absolute;left:calc(${Math.min(99,r.rsi)}% - 1px);width:3px;background:#fff"></i></div><span class="n">RSI ${fmt(r.rsi,0)}</span></div>`)}
+ ${bars('Distancia al máximo del período',rv.filter(r=>r.dd!=null).sort((a,b)=>a.dd-b.dd),r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${Math.abs(r.dd)/dm*100}%;background:#9b7fe0"></i></div><span class="n">${fmt(r.dd,1)}%</span></div>`)}
+ ${bars('Dividendos estimados por año',rv.filter(r=>r.inc>0).sort((a,b)=>b.inc-a.inc),r=>`<div class="vzr"><b>${E(r.n)}</b><div class="bar"><i style="width:${r.inc/mx*100}%;background:#e6b84a"></i></div><span class="n">${money(r.inc)}</span></div>`)}
+ <div class="mu pfnote">Dividendos: últimos 12 meses por token, brutos y de referencia; en xStocks el emisor define reinversión y retenciones.</div>`;
+ if(miss.length){miss.forEach(c=>vzTried.add(dvSym(findAsset(c.x))));Promise.all(miss.map(c=>divFetch(findAsset(c.x)).catch(()=>null))).then(()=>pfVizRender())}}
 async function pfDivRows(){const rs=[...document.querySelectorAll('#pfb .pfrow')];await Promise.all(rs.map(async(r,i)=>{const x=PF[i];if(!x||x.type!=='stock')return;const d=await divFetch(findAsset(x)).catch(()=>null);if(!d||!r.isConnected)return;r.querySelectorAll('.dvrow').forEach(e=>e.remove());const q=+x.qty||0,inc=d.ttm>0?d.ttm*q:0;r.insertAdjacentHTML('beforeend',`<div class="dvrow">${d.yld>0?`💰 Dividendo <b>${fmt(d.yld,2)}%</b> anual${d.freq?' · '+d.freq.toLowerCase():''} · ≈ ${money(inc)}/año por tu posición${d.next&&!d.stopped?' · próximo (estimado) '+new Date(d.next).toLocaleDateString('es-CR',{day:'2-digit',month:'short'}):''}`:'Sin dividendo reciente'}</div>`)}))}
-(function(){const o=pfr;pfr=async function(){const r=await o.apply(this,arguments);try{await pfDivRows()}catch(e){}try{await pfVizRender()}catch(e){}return r}})();
+(function(){const o=pfr;pfr=async function(){const r=await o.apply(this,arguments);try{pfVizRender()}catch(e){console.error(e)}try{pfDivRows()}catch(e){}return r}})();
 /* Ventana de compra */
 async function pfDivPrev(){const p=$('pfpreview');if(!p)return;let e=$('pfdivline');if(!e){e=document.createElement('div');e.id='pfdivline';e.className='mu';e.style.cssText='font-size:12px;margin:6px 0';p.insertAdjacentElement('afterend',e)}
  if(!PFSEL||PFSEL.type!=='stock'){e.innerHTML='';return}const sel=PFSEL,d=await divFetch(sel).catch(()=>null);if(sel!==PFSEL)return;if(!d){e.innerHTML='';return}const q=+($('pfqty')&&$('pfqty').value)||0;
@@ -2468,5 +2480,20 @@ async function sigShort(x){const a=findAsset(x),sy=dvSym(a);let v=null,vo=null;
  const last=v.at(-1),mx=Math.max(...v),f={rsi:rsiF(v),pb:null,trend:false,above50:false,dd:(last/mx-1)*100,vol:0,mom90:v.length>1?pct(last,v[0]):0,macdUp:false,zone:'none'};
  return{kind:'hold',label:'HISTORIAL CORTO',desc:'Activo nuevo: solo hay '+v.length+' datos de precio. La señal es provisional y menos fiable hasta acumular más historia.',f}}
 (function(){const o=signalFor;signalFor=async function(x){let r=await o.apply(this,arguments);if(r&&r.kind==='na'&&(x.type==='stock'||ROT_XS.some(z=>z[0]===dvSym(x)))){try{r=await sigShort(x)}catch(e){}}return r}})();
+</script>
+
+<script>
+/* ===== v8: render del listado por lotes, repintado agrupado e imágenes diferidas ===== */
+(function(){const ul=$('ul');if(!ul)return;const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');let pend=null,raf=0,io=null;const CH=40;
+ const lazy=n=>n.querySelectorAll('img').forEach(i=>{i.loading='lazy';i.decoding='async'});
+ function apply(h){if(io){io.disconnect();io=null}const t=document.createElement('template');t.innerHTML=h;const k=[...t.content.children];
+  if(k.length<=CH+20){d.set.call(ul,h);lazy(ul);return}
+  d.set.call(ul,'');let pos=0;const sen=document.createElement('div');sen.style.cssText='height:1px';
+  const more=()=>{const f=document.createDocumentFragment();k.slice(pos,pos+CH).forEach(e=>f.appendChild(e));pos+=CH;lazy(f);ul.insertBefore(f,sen);if(pos>=k.length){sen.remove();if(io){io.disconnect();io=null}}};
+  ul.appendChild(sen);more();if('IntersectionObserver' in window){io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&pos<k.length)more()},{rootMargin:'400px'});io.observe(sen)}else while(pos<k.length)more()}
+ function flush(){if(pend==null)return;const h=pend;pend=null;raf=0;apply(h)}
+ Object.defineProperty(ul,'innerHTML',{configurable:true,get(){return pend!=null?pend:d.get.call(ul)},set(v){pend=String(v);if(!raf){raf=requestAnimationFrame(flush);setTimeout(flush,60)}}});
+ try{ul.innerHTML=d.get.call(ul)}catch(e){}
+ const dd=$('dd');if(dd)new MutationObserver(()=>lazy(dd)).observe(dd,{childList:true})})();
 </script>
 </body></html>
