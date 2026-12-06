@@ -1299,7 +1299,22 @@ function watchRows(){const el=$('wl');if(!el)return;el.innerHTML=W.length?'<div 
 function rw(){watchRows();if(W.length)refreshWatchSignals()}
 async function refreshWatchSignals(){const list=[...W];await Promise.all(list.map(async(a)=>{const [sig,h]=await Promise.all([signalFor(a),watchHistory(a)]);const x=W.find(w=>w.type===a.type&&(w.id===a.id||w.symbol===a.symbol));if(x){x.signal=sig;x.watchRet=h.ret;x.spark=h.v;x.price=h.price??x.price;if(!x.id)x.id=a.id||a.symbol}}));watchRows();sbSave()}
 function rwNoRefresh(){watchRows()}
-async function pfr(){if(!PF.length){$('pfb').innerHTML='<span class="mu">Sin activos. Pulsa «＋ Añadir activo» para registrar las cantidades que tienes.</span>';PFCUR=[];if(typeof pfRisk==='function')pfRisk();rotRenderTargets();return}const [P,S]=await Promise.all([Promise.all(PF.map(x=>pxInfo(x).catch(()=>null))),Promise.all(PF.map(signalFor))]);let tv=0,miss=0;const rows=PF.map((x,i)=>{const r=P[i],p=r&&r.price,sig=S[i],q=+x.qty||0;x.signal=sig;pfLots(x);if(p&&!r.stale){x.lastPrice=p;pfSnap(x,p)}if(p)tv+=p*q;else miss++;const src=r?`<span class="pxsrc${r.stale?' stale':''}">${E(r.src)}</span>`:'';return `<div class="pfrow"><div class="pfa"><span class="sigbadge ${sig.kind}" title="${E(sig.desc||'')}">${E(sig.label)}</span>${im(findAsset(x),'sm')}<div><b>${E(x.symbol.toUpperCase())}</b><small>${fmt(q,q<1?6:4)} unidades · ${p?money(p)+' c/u':'precio no disponible'} ${src}</small></div></div><div class="pfv">${money(p?q*p:null)}<small>Valor actual</small></div>${opLine(x,p,q,i)}${sigRefHtml(sig)}</div>`}).join('');$('pfb').innerHTML=`<div class="g3"><div class="m" style="grid-column:1/-1"><div class="k">Valor total del portafolio</div><div class="v">${money(tv)}</div><div class="h">${crcN(tv)?'≈ '+crcN(tv):''}</div>${miss?`<small class="mu">⚠ ${miss} activo(s) sin precio. Pulsa ↻ para reintentar.</small>`:''}</div></div><div class="pfl">${rows}</div>`;PFCUR=PF.map((x,i)=>({x,r:P[i],sig:S[i],p:P[i]&&P[i].price,q:+x.qty||0})).filter(c=>c.q>1e-9);sbSave();pfAfter();rotRenderTargets();if($('pfremove-panel')?.classList.contains('open'))pfRenderRemoveList()}
+let PFRUN=0;
+const pfTO=(pr,ms,fb)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(fb),ms))]);
+async function pfr(){const run=++PFRUN;
+ if(!PF.length){$('pfb').innerHTML='<span class="mu">Sin activos. Pulsa «＋ Añadir activo» para registrar las cantidades que tienes.</span>';PFCUR=[];if(typeof pfRisk==='function')pfRisk();rotRenderTargets();return}
+ const P=PF.map(x=>+x.lastPrice>0?{price:+x.lastPrice,src:'último precio guardado',stale:true}:null),S=PF.map(x=>x.signal&&x.signal.kind?x.signal:{kind:'na',label:'ANALIZANDO',desc:'Calculando señal…'});
+ const draw=fin=>{let tv=0,miss=0;const rows=PF.map((x,i)=>{const r=P[i],p=r&&r.price,sig=S[i],q=+x.qty||0;if(p)tv+=p*q;else miss++;const src=r?`<span class="pxsrc${r.stale?' stale':''}">${E(r.src)}</span>`:'';return `<div class="pfrow"><div class="pfa"><span class="sigbadge ${sig.kind}" title="${E(sig.desc||'')}">${E(sig.label)}</span>${im(findAsset(x),'sm')}<div><b>${E(x.symbol.toUpperCase())}</b><small>${fmt(q,q<1?6:4)} unidades · ${p?money(p)+' c/u':'precio no disponible'} ${src}</small></div></div><div class="pfv">${money(p?q*p:null)}<small>Valor actual</small></div>${opLine(x,p,q,i)}${sigRefHtml(sig)}</div>`}).join('');
+  $('pfb').innerHTML=`<div class="g3"><div class="m" style="grid-column:1/-1"><div class="k">Valor total del portafolio</div><div class="v">${money(tv)}</div><div class="h">${crcN(tv)?'≈ '+crcN(tv):''}</div>${miss&&fin?`<small class="mu">⚠ ${miss} activo(s) sin precio. Pulsa ↻ para reintentar.</small>`:''}${fin?'':'<small class="mu">Actualizando precios y señales…</small>'}</div></div><div class="pfl">${rows}</div>`;
+  PFCUR=PF.map((x,i)=>({x,r:P[i],sig:S[i],p:P[i]&&P[i].price,q:+x.qty||0})).filter(c=>c.q>1e-9);
+  if(fin){sbSave();pfAfter();rotRenderTargets();if($('pfremove-panel')?.classList.contains('open'))pfRenderRemoveList()}else{try{pfVizRender()}catch(e){}}};
+ let tm=0;const soon=()=>{if(tm)return;tm=setTimeout(()=>{tm=0;if(run===PFRUN)draw(false)},150)};
+ draw(false);
+ await Promise.all(PF.flatMap((x,i)=>[
+  pfTO(pxInfo(x).catch(()=>null),15000,null).then(r=>{if(!r)return;P[i]=r;if(!r.stale){x.lastPrice=r.price;try{pfSnap(x,r.price)}catch(e){}}pfLots(x);soon()}),
+  pfTO(signalFor(x),25000,null).then(v=>{if(v){S[i]=v;x.signal=v}else if(S[i].label==='ANALIZANDO')S[i]={kind:'na',label:'SEÑAL N/D',desc:'No se pudo calcular a tiempo. Pulsa ↻ para reintentar.'};soon()})
+ ]));
+ if(run===PFRUN){clearTimeout(tm);tm=0;PF.forEach(pfLots);draw(true)}}
 function csv(){const t='tipo,simbolo,cantidad\n'+PF.map(x=>[x.type,x.symbol,x.qty].join(',')).join('\n'),l=document.createElement('a');l.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));l.download='portafolio.csv';l.click()}
 function alAdd(){const a=cur,v=+$('alpx').value;if(!a||!(v>0)){st('Carga un activo e indica el precio');return}if(AL.length>=free().al){st('Límite de alertas de tu plan: '+free().al);return}AL.push({id:'a'+Date.now(),type:a.type,symbol:a.symbol,op:$('alop').value,px:v,f:0});$('alpx').value='';sbSave();alr()}
 async function alr(){$('aln').textContent='Las alertas se revisan cada 2 min mientras esta página esté abierta (acepta las notificaciones del navegador). Sin servidor no hay avisos con la página cerrada.';
@@ -2473,13 +2488,15 @@ async function pfDivPrev(){const p=$('pfpreview');if(!p)return;let e=$('pfdivlin
 (function(){const o=pfPreview;pfPreview=function(){const r=o.apply(this,arguments);try{pfDivPrev()}catch(e){}return r};const q=pfRenderAssets;pfRenderAssets=function(){const r=q.apply(this,arguments);try{pfDivPrev()}catch(e){}return r}})();
 /* Señal para activos nuevos o con poco histórico (p. ej. ANTx) */
 async function sigShort(x){const a=findAsset(x),sy=dvSym(a);let v=null,vo=null;
- try{const id=await cgXId({symbol:sy});if(id){const j=await jget(CG+`coins/${id}/market_chart?vs_currency=usd&days=max&interval=daily`,D),P=(j.prices||[]).map((p,i)=>[p[1],j.total_volumes&&j.total_volumes[i]?j.total_volumes[i][1]:null]).filter(p=>p[0]>0);if(P.length>=5){v=P.map(p=>p[0]);vo=P.map(p=>p[1])}}}catch(e){}
- if(!v){try{await xsSync();const pair=XSP[sy]||XSP[luluNorm(sy)];if(pair)for(const m of [1440,240,60]){const k=krakenResult(await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+m+'&asset_class=tokenized_asset'));if(Array.isArray(k)&&k.length>=5){v=k.map(q=>+q[4]).filter(q=>q>0);vo=k.map(q=>+q[6]);break}}}catch(e){}}
- if(!v){const p=await pxInfo(x).catch(()=>null);if(!p||!(p.price>0))throw new Error('sin precio');v=[p.price,p.price]}
- if(v.length>=30){try{const m=A(v,'stock',vo),g=makeSignal(a,m);g.f=sigFeat(m);return g}catch(e){}}
+ const take=P=>{P=P.filter(p=>p[0]>0);if(P.length>=3){v=P.map(p=>p[0]);vo=P.map(p=>p[1]);return true}return false};
+ const cg=async id=>{try{const j=await jget(CG+`coins/${id}/market_chart?vs_currency=usd&days=max`,D);const tvl=j.total_volumes||[];return take((j.prices||[]).map((p,i)=>[p[1],tvl[i]?tvl[i][1]:null]))}catch(e){return false}};
+ if(a.type==='crypto'&&a.id&&await cg(a.id)){}
+ else{let id=null;try{id=await cgXId({symbol:sy})}catch(e){}if(!(id&&await cg(id))){try{await xsSync();const pair=XSP[sy]||XSP[luluNorm(sy)];if(pair)for(const m of [1440,240,60]){const k=krakenResult(await jget('https://api.kraken.com/0/public/OHLC?pair='+encodeURIComponent(pair)+'&interval='+m+'&asset_class=tokenized_asset'));if(Array.isArray(k)&&k.length>=3&&take(k.map(q=>[+q[4],+q[6]])))break}}catch(e){}}}
+ if(!v){let pr=+a.price||+x.lastPrice||0;if(!(pr>0)){const p=await pxInfo(x).catch(()=>null);pr=p&&p.price||0}if(!(pr>0))throw new Error('sin precio');v=[pr,pr]}
+ if(v.length>=30){try{const m=A(v,a.type==='crypto'?'crypto':'stock',vo),g=makeSignal(a,m);g.f=sigFeat(m);return g}catch(e){}}
  const last=v.at(-1),mx=Math.max(...v),f={rsi:rsiF(v),pb:null,trend:false,above50:false,dd:(last/mx-1)*100,vol:0,mom90:v.length>1?pct(last,v[0]):0,macdUp:false,zone:'none'};
  return{kind:'hold',label:'HISTORIAL CORTO',desc:'Activo nuevo: solo hay '+v.length+' datos de precio. La señal es provisional y menos fiable hasta acumular más historia.',f}}
-(function(){const o=signalFor;signalFor=async function(x){let r=await o.apply(this,arguments);if(r&&r.kind==='na'&&(x.type==='stock'||ROT_XS.some(z=>z[0]===dvSym(x)))){try{r=await sigShort(x)}catch(e){}}return r}})();
+(function(){const o=signalFor;signalFor=async function(x){let r=await o.apply(this,arguments);if(r&&r.kind==='na'&&(x.type==='stock'||ROT_XS.some(z=>z[0]===dvSym(x)||String(z[2]).toUpperCase()===String(x.symbol).toUpperCase()))){try{r=await sigShort(x)}catch(e){}}return r}})();
 </script>
 
 <script>
