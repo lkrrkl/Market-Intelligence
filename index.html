@@ -1176,13 +1176,14 @@ function buyWhy(f,share,n){const w=[];if(f.rsi<=35)w.push('RSI '+fmt(f.rsi,0)+' 
 function pfAllocate(rows,amount){let el=rows.filter(r=>r.sc!=null&&r.sc>=45&&r.sig.kind!=='sell');if(!el.length||!(amount>0))return[];let w=el.map(r=>Math.pow(r.sc-40,1.6)),tot=w.reduce((a,b)=>a+b,0),k=el.map((r,i)=>({r,s:w[i]/tot})).filter(o=>o.s>=.08);if(!k.length)k=[{r:el.slice().sort((a,b)=>b.sc-a.sc)[0],s:1}];const t2=k.reduce((a,o)=>a+o.s,0);k.forEach(o=>o.s/=t2);const unit=amount>=30?1:.01,U=Math.round(amount/unit),base=k.map(o=>Math.floor(o.s*U));let rest=U-base.reduce((a,b)=>a+b,0);k.map((o,i)=>[i,o.s*U-base[i]]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(rest>0){base[i]++;rest--}});return k.map((o,i)=>({r:o.r,s:o.s,amt:base[i]*unit})).filter(o=>o.amt>0).sort((a,b)=>b.amt-a.amt)}
 let pfAT=0;function pfAllocSoon(){LS('mi_pfinv',$('pfinv').value);clearTimeout(pfAT);pfAT=setTimeout(pfAlloc,200)}
 function pfAfter(){pfPerf();pfAlloc()}
-function pfAlloc(){try{const box=$('pfalloc');if(!box)return;if(!PF.length||!PFCUR||!PFCUR.length){box.innerHTML='<span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span>';return}const amount=+($('pfinv')&&$('pfinv').value)||0,n=PFCUR.length;let tv=0;PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});const rows=PFCUR.map(c=>{const share=tv>0&&c.p?c.p*c.q/tv:1/n;return{...c,share,sc:gapScore(c,buyScore(c.sig,share,n))}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
+function pfAlloc(){try{const box=$('pfalloc');if(!box)return;if(!PF.length){box.innerHTML='<span class="mu">Añade activos al portafolio (botón ＋) para recibir una prioridad de compra.</span>';return}
+ if(!PFCUR||!PFCUR.length){box.innerHTML='<span class="mu">Tienes activos registrados, pero aún no hay cantidades/precios listos. Pulsa ↻ en Portafolio.</span>';return}const amount=+($('pfinv')&&$('pfinv').value)||0,n=PFCUR.length;let tv=0;PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});const rows=PFCUR.map(c=>{const share=tv>0&&c.p?c.p*c.q/tv:1/n;return{...c,share,sc:gapScore(c,buyScore(c.sig,share,n))}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
  const tier=sc=>sc==null?['na','Sin datos']:sc>=65?['t1','Alta prioridad']:sc>=55?['t2','Prioridad media']:sc>=45?['t3','Prioridad baja']:['t4','No comprar ahora'];
- PFROWS=rows;const GP=gapPlan(rows,amount),al=GP.al,map=new Map(al.map(o=>[o.r.x,o]));
+ PFROWS=rows;const GP=(function(){try{return gapPlan(rows,amount)}catch(e){console.error("gapPlan",e);return{al:typeof pfAllocate==="function"?pfAllocate(rows,amount):[],res:[],head:"",html:""}}})(),al=GP.al||[],map=new Map(al.map(o=>[o.r.x,o]));
  const head=`<div class="mu" style="margin-bottom:8px">Perfil <b>${PROF[prof()].n}</b> · filosofía <b>${PHIL[phil()].n}</b>. Puntaje 0–100 según RSI, Bollinger, soporte/techo, tendencia, MACD, volatilidad, descuento o momentum (según tu filosofía) y el peso actual de cada activo en tu portafolio.</div>`;
  const list=rows.map(r=>{const t=FITB.has(r.x)?['t4','No encaja con tu perfil']:tier(r.sc),o=map.get(r.x),why=r.sig&&r.sig.f?buyWhy(r.sig.f,r.share,n).join(' · '):'No se pudo calcular la señal.';return`<div class="alrow ${o?'on':''}"><div class="alsym">${im(findAsset(r.x),'sm')}<b>${E(r.x.symbol.toUpperCase())}</b><span class="altag ${t[0]}">${t[1]}</span></div><div class="alamt">${o?money(o.amt)+`<small>${fmt(o.s*100,0)}% · ≈${fmt(r.p?o.amt/r.p:0,(o.amt/(r.p||1))<1?6:4)} u.</small>`:(amount>0?'<small>—</small>':'')}</div><div class="albar"><i style="width:${r.sc==null?0:r.sc.toFixed(0)}%"></i><span>${r.sc==null?'—':r.sc.toFixed(0)}</span></div><div class="alwhy">${E(why+(GAPN.get(r.x)?' · '+GAPN.get(r.x):'')+(FITN.get(r.x)?' · '+FITN.get(r.x):''))}</div></div>`}).join('');
  let msg='';if(!(amount>0))msg='<div class="almsg">Escribe un monto arriba para ver cómo repartirlo entre tus activos.</div>';else if(!al.length&&GP.res.length)msg='';else if(!al.length)msg='<div class="almsg warn">Ningún activo cumple hoy las condiciones de compra para tu perfil y filosofía (sobrecompra, sin confirmación o sin datos). Conviene mantener el monto en efectivo y esperar.</div>';else{const tot=al.reduce((a,o)=>a+o.amt,0);msg=`<div class="almsg ok"><b>Distribución sugerida de ${money(amount)}:</b> ${al.map(o=>`${money(o.amt)} → ${E(o.r.x.symbol.toUpperCase())}`).join(' · ')}${Math.abs(tot-amount)>.01?` (suma ${money(tot)})`:''}${al[0].r.sc<55?'. Señales moderadas: considera entrar de forma gradual.':''}</div>`}
- box.innerHTML=head+horNote()+GP.head+msg+GP.html+uniHtml(rows,al)+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`}catch(e){console.error("pfAlloc",e);const box=$("pfalloc");if(box)box.innerHTML='<span class="mu">No se pudo calcular la prioridad de compra. Pulsa ↻ en Portafolio.</span>'}}
+ box.innerHTML=head+(function(){try{return horNote()}catch(e){return""}})()+(GP.head||"")+msg+(GP.html||"")+(function(){try{return uniHtml(rows,al)}catch(e){return""}})()+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`}catch(e){console.error("pfAlloc",e);const box=$("pfalloc");if(box)box.innerHTML='<span class="mu">No se pudo calcular la prioridad de compra. Pulsa ↻ en Portafolio.</span>'}}
 let PFSEL=null,PFMT='crypto',PFMODE='pf',PFLIST=[],PFON=[],PFONQ='',PFOT=0,PFPX=null;
 function pfToggleRemove(){const el=$('pfremove-panel');if(!el)return;const open=!el.classList.contains('open');el.classList.toggle('open',open);if(open)pfRenderRemoveList()}
 function pfRenderRemoveList(){const el=$('pfremove-panel');if(!el)return;if(!PF.length){el.innerHTML='<span class="mu">No hay activos en el portafolio.</span>';return}el.innerHTML=PF.map((x,i)=>`<div class="pfremove-item">${im(findAsset(x),'sm')}<b>${E(x.symbol.toUpperCase())} · ${E(x.name||x.symbol)}</b><button class="btn s sm" onclick="pfRemoveAsset(${i})">Eliminar</button></div>`).join('')}
@@ -2246,7 +2247,7 @@ document.querySelector('#pn-an .ah').insertAdjacentElement('afterend',box);
 const sbx=document.createElement('section');sbx.className='card';sbx.id='ltstrat';sbx.hidden=true;sbx.innerHTML='<div class="ch"><h2>Estrategia a largo plazo</h2><span class="mu" id="ltstsub">—</span></div><div id="ltstb"></div>';$('sthdr').insertAdjacentElement('afterend',sbx);
 /* --- estadísticas históricas por ventanas de tiempo --- */
 function ltStats(m){
- const v=m.v,t=m.ts,n=v.length;if(!t||t.length!==n||n<60)return null;
+ const v=m.v,t=m.ts,n=v.length;if(!t||t.length!==n||n<40)return null;
  const span=(t[n-1]-t[0])/D,spd=(n-1)/span,run=[];let pk=0;
  v.forEach((x,i)=>{pk=Math.max(pk,x);run[i]=x/pk-1});
  const H=HZ.map(([d,l])=>{
@@ -2281,7 +2282,7 @@ function ltVerdict(a,S){
  const W=[[trend,lg?.25:.3],[mom,lg?.15:.25],[ddS,lg?.2:.1],[hs,lg?.25:.2],[tm,lg?.05:.1]];if(pf!=null)W.push([pf,lg?.1:.05]);
  const sc=W.reduce((s,z)=>s+z[0]*z[1],0)/W.reduce((s,z)=>s+z[1],0),wait=m.rsi>=70,rev=HOR<=365?'cada 3 meses':'cada 6 meses';
  let L,cls,tx;
- if(sc>=.35){L=wait?'ACUMULAR EN TRAMOS (esperar retroceso)':'ACUMULAR';cls='bull';tx='Tendencia, momentum de 12 meses y estadística histórica a tu plazo se alinean. Divide la compra en '+horF().nTr+' tramos ('+horF().cad+') en lugar de entrar de una vez.'}
+ if(sc>=.35){L=wait?'ACUMULAR EN TRAMOS (esperar retroceso)':'ACUMULAR';cls='bull';tx='Tendencia, momentum de 12 meses y estadística histórica a tu plazo se alinean. Divide la compra en '+horFSafe().nTr+' tramos ('+horFSafe().cad+') en lugar de entrar de una vez.'}
  else if(sc>=.1){L='ACUMULAR GRADUAL';cls='reb';tx='Sesgo positivo sin confirmación completa: compras pequeñas y periódicas (DCA), sin apurarte.'}
  else if(sc>-.2){L='MANTENER';cls='neu';tx='Sin ventaja clara a este horizonte. Conserva lo que tienes y no añadas por impulso.'}
  else if(sc>-.45){L='REDUCIR PARCIAL';cls='bear';tx='La tendencia larga se debilita o la historia a tu plazo no respalda el activo. Valora recortar por tramos.'}
@@ -2289,13 +2290,16 @@ function ltVerdict(a,S){
  return{L,cls,tx:tx+' Revisa '+rev+'. Invalida la tesis un cierre semanal bajo la media larga con la media de 50 bajo la de 200.',sc};
 }
 /* --- render --- */
+
+function horFSafe(){try{if(typeof horF==='function')return horF()}catch(e){}const t=Math.max(0,Math.min(1,((+HOR||365)-180)/(1825-180)));return{t,hz:(HZ.find(z=>z[0]===(+HOR||365))||[365,'1 año'])[1],tm:1,gapW:1,rcap:.5,nTr:4,cad:'mensuales',note:''}}
+function horTranchesSafe(P0,s2){try{if(typeof horTranches==='function')return horTranches(P0,s2)}catch(e){}const h=horFSafe(),n=h.nTr,step=.10-.04*h.t,b=Math.floor(100/n),lv=[];for(let i=0;i<n;i++)lv.push([i?`Tramo ${i+1} · −${Math.round(step*i*100)} %`:'Tramo 1 · ahora',P0*(1-step*i),(i?b:100-b*(n-1))+' %']);if(s2!=null&&s2<P0*.97){lv.splice(1,0,['Retroceso a SMA200',s2,b+' %']);lv.pop()}return lv}
 function renderLT(a){
  const b=$('ltb');if(!a||!a.m){box.hidden=true;sbx.hidden=true;return}box.hidden=false;
  const S=ltStats(a.m);a.lt=S;
  if(!S){$('ltsub').textContent='—';b.innerHTML='<div class="mu">Historial insuficiente para estadísticas de largo plazo.</div>';return}
  const hz=HZ.find(z=>z[0]===HOR)[1],V=ltVerdict(a,S),PJ=ltProj(S),mm=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v" style="color:${c||''}">${v}</div><div class="h">${h}</div></div>`;
  $('ltsub').textContent='Tu horizonte: '+hz+' · historial '+fmt(S.span/365,1)+' años';
- {const n=a.m.v.length,s2=a.m.s200[n-1],pH=PJ.find(p=>p.d===HOR),P0=a.price||a.m.last,lv=horTranches(P0,s2);
+ {const n=a.m.v.length,s2=a.m.s200[n-1],pH=PJ.find(p=>p.d===HOR),P0=a.price||a.m.last,lv=horTranchesSafe(P0,s2);
   sbx.hidden=false;$('ltstsub').textContent='Horizonte: '+hz;
   $('ltstb').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${V.cls}">${V.L}</span><span class="mu">Puntaje a ${hz}: ${V.sc>=0?'+':''}${fmt(V.sc*100,0)}</span></div><div style="margin:8px 0;font-size:13px;line-height:1.5">${V.tx}</div>
   <div class="sgh">Plan de acumulación por tramos (DCA)</div><div class="rgs" style="margin:6px 0 10px">${lv.slice(0,6).map(z=>`<div class="rgc"><h3>${z[0]}</h3><b>${money(z[1])}</b> · ${z[2]} del capital</div>`).join('')}</div>
