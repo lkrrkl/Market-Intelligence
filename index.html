@@ -615,6 +615,8 @@ $('cr').textContent=`${Wd} sesiones · proyección ${H}`;renderTrendLabel();}
 
 /* ===== v9: PERFIL DE RIESGO + FILOSOFÍA DE INVERSIÓN ===== */
 let PRF=LS('mi_prof')||'',PHL=LS('mi_phil')||'',GP='',GF='';
+const NEED_T={cons:{Acciones:55,Oro:15,Cripto:10,Liquidez:20},mod:{Acciones:50,Oro:10,Cripto:25,Liquidez:15},agr:{Acciones:45,Oro:5,Cripto:40,Liquidez:10}};
+function needPool(k){return{Acciones:[['stock','SPY'],['stock','QQQ'],['stock','AAPL'],['stock','GOOGL'],['stock','AMZN']],Oro:[['stock','GLD'],['crypto','PAXG'],['crypto','XAUT']],Cripto:[['crypto','BTC'],['crypto','ETH'],...(k==='cons'?[]:[['crypto','SOL'],['crypto','LINK']])],Liquidez:[['crypto','USDC'],['crypto','USDT']]}}
 const PROF={
  cons:{n:'Conservador',ic:'🛡',hz:'Largo plazo (3+ años)',thr:15,
   d:'Protege el capital: pocas operaciones, activos grandes y estables, confirmación fuerte antes de comprar, tamaños pequeños y sin perseguir rebotes.',
@@ -1167,13 +1169,13 @@ function buyWhy(f,share,n){const w=[];if(f.rsi<=35)w.push('RSI '+fmt(f.rsi,0)+' 
 function pfAllocate(rows,amount){let el=rows.filter(r=>r.sc!=null&&r.sc>=45&&r.sig.kind!=='sell');if(!el.length||!(amount>0))return[];let w=el.map(r=>Math.pow(r.sc-40,1.6)),tot=w.reduce((a,b)=>a+b,0),k=el.map((r,i)=>({r,s:w[i]/tot})).filter(o=>o.s>=.08);if(!k.length)k=[{r:el.slice().sort((a,b)=>b.sc-a.sc)[0],s:1}];const t2=k.reduce((a,o)=>a+o.s,0);k.forEach(o=>o.s/=t2);const unit=amount>=30?1:.01,U=Math.round(amount/unit),base=k.map(o=>Math.floor(o.s*U));let rest=U-base.reduce((a,b)=>a+b,0);k.map((o,i)=>[i,o.s*U-base[i]]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(rest>0){base[i]++;rest--}});return k.map((o,i)=>({r:o.r,s:o.s,amt:base[i]*unit})).filter(o=>o.amt>0).sort((a,b)=>b.amt-a.amt)}
 let pfAT=0;function pfAllocSoon(){LS('mi_pfinv',$('pfinv').value);clearTimeout(pfAT);pfAT=setTimeout(pfAlloc,200)}
 function pfAfter(){pfPerf();pfAlloc()}
-function pfAlloc(){const box=$('pfalloc');if(!box)return;if(!PF.length||!PFCUR||!PFCUR.length){box.innerHTML='<span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span>';return}const amount=+($('pfinv')&&$('pfinv').value)||0,n=PFCUR.length;let tv=0;PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});const rows=PFCUR.map(c=>{const share=tv>0&&c.p?c.p*c.q/tv:1/n;return{...c,share,sc:buyScore(c.sig,share,n)}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
+function pfAlloc(){const box=$('pfalloc');if(!box)return;if(!PF.length||!PFCUR||!PFCUR.length){box.innerHTML='<span class="mu">Añade activos al portafolio para recibir una prioridad de compra.</span>';return}const amount=+($('pfinv')&&$('pfinv').value)||0,n=PFCUR.length;let tv=0;PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});const rows=PFCUR.map(c=>{const share=tv>0&&c.p?c.p*c.q/tv:1/n;return{...c,share,sc:gapScore(c,buyScore(c.sig,share,n))}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
  const tier=sc=>sc==null?['na','Sin datos']:sc>=65?['t1','Alta prioridad']:sc>=55?['t2','Prioridad media']:sc>=45?['t3','Prioridad baja']:['t4','No comprar ahora'];
- const al=pfAllocate(rows,amount),map=new Map(al.map(o=>[o.r.x,o]));
+ PFROWS=rows;const GP=gapPlan(rows,amount),al=GP.al,map=new Map(al.map(o=>[o.r.x,o]));
  const head=`<div class="mu" style="margin-bottom:8px">Perfil <b>${PROF[prof()].n}</b> · filosofía <b>${PHIL[phil()].n}</b>. Puntaje 0–100 según RSI, Bollinger, soporte/techo, tendencia, MACD, volatilidad, descuento o momentum (según tu filosofía) y el peso actual de cada activo en tu portafolio.</div>`;
- const list=rows.map(r=>{const t=tier(r.sc),o=map.get(r.x),why=r.sig&&r.sig.f?buyWhy(r.sig.f,r.share,n).join(' · '):'No se pudo calcular la señal.';return`<div class="alrow ${o?'on':''}"><div class="alsym">${im(findAsset(r.x),'sm')}<b>${E(r.x.symbol.toUpperCase())}</b><span class="altag ${t[0]}">${t[1]}</span></div><div class="alamt">${o?money(o.amt)+`<small>${fmt(o.s*100,0)}% · ≈${fmt(r.p?o.amt/r.p:0,(o.amt/(r.p||1))<1?6:4)} u.</small>`:(amount>0?'<small>—</small>':'')}</div><div class="albar"><i style="width:${r.sc==null?0:r.sc.toFixed(0)}%"></i><span>${r.sc==null?'—':r.sc.toFixed(0)}</span></div><div class="alwhy">${E(why)}</div></div>`}).join('');
- let msg='';if(!(amount>0))msg='<div class="almsg">Escribe un monto arriba para ver cómo repartirlo entre tus activos.</div>';else if(!al.length)msg='<div class="almsg warn">Ningún activo cumple hoy las condiciones de compra para tu perfil y filosofía (sobrecompra, sin confirmación o sin datos). Conviene mantener el monto en efectivo y esperar.</div>';else{const tot=al.reduce((a,o)=>a+o.amt,0);msg=`<div class="almsg ok"><b>Distribución sugerida de ${money(amount)}:</b> ${al.map(o=>`${money(o.amt)} → ${E(o.r.x.symbol.toUpperCase())}`).join(' · ')}${Math.abs(tot-amount)>.01?` (suma ${money(tot)})`:''}${al[0].r.sc<55?'. Señales moderadas: considera entrar de forma gradual.':''}</div>`}
- box.innerHTML=head+msg+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`}
+ const list=rows.map(r=>{const t=FITB.has(r.x)?['t4','No encaja con tu perfil']:tier(r.sc),o=map.get(r.x),why=r.sig&&r.sig.f?buyWhy(r.sig.f,r.share,n).join(' · '):'No se pudo calcular la señal.';return`<div class="alrow ${o?'on':''}"><div class="alsym">${im(findAsset(r.x),'sm')}<b>${E(r.x.symbol.toUpperCase())}</b><span class="altag ${t[0]}">${t[1]}</span></div><div class="alamt">${o?money(o.amt)+`<small>${fmt(o.s*100,0)}% · ≈${fmt(r.p?o.amt/r.p:0,(o.amt/(r.p||1))<1?6:4)} u.</small>`:(amount>0?'<small>—</small>':'')}</div><div class="albar"><i style="width:${r.sc==null?0:r.sc.toFixed(0)}%"></i><span>${r.sc==null?'—':r.sc.toFixed(0)}</span></div><div class="alwhy">${E(why+(GAPN.get(r.x)?' · '+GAPN.get(r.x):'')+(FITN.get(r.x)?' · '+FITN.get(r.x):''))}</div></div>`}).join('');
+ let msg='';if(!(amount>0))msg='<div class="almsg">Escribe un monto arriba para ver cómo repartirlo entre tus activos.</div>';else if(!al.length&&GP.res.length)msg='';else if(!al.length)msg='<div class="almsg warn">Ningún activo cumple hoy las condiciones de compra para tu perfil y filosofía (sobrecompra, sin confirmación o sin datos). Conviene mantener el monto en efectivo y esperar.</div>';else{const tot=al.reduce((a,o)=>a+o.amt,0);msg=`<div class="almsg ok"><b>Distribución sugerida de ${money(amount)}:</b> ${al.map(o=>`${money(o.amt)} → ${E(o.r.x.symbol.toUpperCase())}`).join(' · ')}${Math.abs(tot-amount)>.01?` (suma ${money(tot)})`:''}${al[0].r.sc<55?'. Señales moderadas: considera entrar de forma gradual.':''}</div>`}
+ box.innerHTML=head+horNote()+GP.head+msg+GP.html+uniHtml(rows,al)+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`}
 let PFSEL=null,PFMT='crypto',PFMODE='pf',PFLIST=[],PFON=[],PFONQ='',PFOT=0,PFPX=null;
 function pfToggleRemove(){const el=$('pfremove-panel');if(!el)return;const open=!el.classList.contains('open');el.classList.toggle('open',open);if(open)pfRenderRemoveList()}
 function pfRenderRemoveList(){const el=$('pfremove-panel');if(!el)return;if(!PF.length){el.innerHTML='<span class="mu">No hay activos en el portafolio.</span>';return}el.innerHTML=PF.map((x,i)=>`<div class="pfremove-item">${im(findAsset(x),'sm')}<b>${E(x.symbol.toUpperCase())} · ${E(x.name||x.symbol)}</b><button class="btn s sm" onclick="pfRemoveAsset(${i})">Eliminar</button></div>`).join('')}
@@ -2223,7 +2225,7 @@ const P=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'')+fmt(x*100,0)+'%',avg=a=>a.r
 const applyHor=()=>{const f=HOR>=730?1.6:HOR>=365?1.3:1;Object.keys(GAP0).forEach(k=>ROT_GAP[k]=GAP0[k]*f)};applyHor();
 /* --- UI: selector de horizonte, chips 2A/3A y tarjeta --- */
 $('pfcard').insertAdjacentHTML('beforeend','<div style="margin-top:10px"><label class="mu">Horizonte de inversión</label><select id="selh">'+HZ.map(h=>`<option value="${h[0]}">${h[1]}</option>`).join('')+'</select><div class="note">Define el plazo con que se evalúan las estadísticas, el veredicto y la exigencia de la rotación. Los gráficos de 24 h a 3 años siguen disponibles.</div></div>');
-$('selh').value=HOR;$('selh').onchange=e=>{HOR=+e.target.value;LS('mi_hor',HOR);applyHor();cur&&cur.m&&renderLT(cur)};
+$('selh').value=HOR;$('selh').onchange=e=>{HOR=+e.target.value;LS('mi_hor',HOR);applyHor();cur&&cur.m&&renderLT(cur);try{cur&&cur.m&&recommend(cur)}catch(e){console.error(e)}try{pfAlloc()}catch(e){}};
 $('pchips').querySelector('[data-p="365"]').insertAdjacentHTML('afterend','<button data-p="1095">3A</button>');
 $('period').insertAdjacentHTML('beforeend','<option value="1095">3 años</option>');
 document.querySelectorAll('#pchips button[data-p="1095"]').forEach(b=>b.addEventListener('click',()=>{$('period').value=b.dataset.p;chips();$('period').dispatchEvent(new Event('change'))}));
@@ -2268,7 +2270,7 @@ function ltVerdict(a,S){
  const W=[[trend,lg?.25:.3],[mom,lg?.15:.25],[ddS,lg?.2:.1],[hs,lg?.25:.2],[tm,lg?.05:.1]];if(pf!=null)W.push([pf,lg?.1:.05]);
  const sc=W.reduce((s,z)=>s+z[0]*z[1],0)/W.reduce((s,z)=>s+z[1],0),wait=m.rsi>=70,rev=HOR<=365?'cada 3 meses':'cada 6 meses';
  let L,cls,tx;
- if(sc>=.35){L=wait?'ACUMULAR EN TRAMOS (esperar retroceso)':'ACUMULAR';cls='bull';tx='Tendencia, momentum de 12 meses y estadística histórica a tu plazo se alinean. Divide la compra en 3–4 tramos (mensuales) en lugar de entrar de una vez.'}
+ if(sc>=.35){L=wait?'ACUMULAR EN TRAMOS (esperar retroceso)':'ACUMULAR';cls='bull';tx='Tendencia, momentum de 12 meses y estadística histórica a tu plazo se alinean. Divide la compra en '+horF().nTr+' tramos ('+horF().cad+') en lugar de entrar de una vez.'}
  else if(sc>=.1){L='ACUMULAR GRADUAL';cls='reb';tx='Sesgo positivo sin confirmación completa: compras pequeñas y periódicas (DCA), sin apurarte.'}
  else if(sc>-.2){L='MANTENER';cls='neu';tx='Sin ventaja clara a este horizonte. Conserva lo que tienes y no añadas por impulso.'}
  else if(sc>-.45){L='REDUCIR PARCIAL';cls='bear';tx='La tendencia larga se debilita o la historia a tu plazo no respalda el activo. Valora recortar por tramos.'}
@@ -2282,11 +2284,10 @@ function renderLT(a){
  if(!S){$('ltsub').textContent='—';b.innerHTML='<div class="mu">Historial insuficiente para estadísticas de largo plazo.</div>';return}
  const hz=HZ.find(z=>z[0]===HOR)[1],V=ltVerdict(a,S),PJ=ltProj(S),mm=(k,v,h,c)=>`<div class="m"><div class="k">${k}</div><div class="v" style="color:${c||''}">${v}</div><div class="h">${h}</div></div>`;
  $('ltsub').textContent='Tu horizonte: '+hz+' · historial '+fmt(S.span/365,1)+' años';
- {const n=a.m.v.length,s2=a.m.s200[n-1],pH=PJ.find(p=>p.d===HOR),P0=a.price||a.m.last,lv=[['Tramo 1 · ahora',P0,'25 %'],['Tramo 2 · −10 %',P0*.9,'25 %'],['Tramo 3 · −20 %',P0*.8,'25 %']];
-  if(s2!=null&&s2<P0*.97)lv.splice(1,0,['Retroceso a SMA200',s2,'25 %']);
+ {const n=a.m.v.length,s2=a.m.s200[n-1],pH=PJ.find(p=>p.d===HOR),P0=a.price||a.m.last,lv=horTranches(P0,s2);
   sbx.hidden=false;$('ltstsub').textContent='Horizonte: '+hz;
   $('ltstb').innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="tag ${V.cls}">${V.L}</span><span class="mu">Puntaje a ${hz}: ${V.sc>=0?'+':''}${fmt(V.sc*100,0)}</span></div><div style="margin:8px 0;font-size:13px;line-height:1.5">${V.tx}</div>
-  <div class="sgh">Plan de acumulación por tramos (DCA)</div><div class="rgs" style="margin:6px 0 10px">${lv.slice(0,4).map(z=>`<div class="rgc"><h3>${z[0]}</h3><b>${money(z[1])}</b> · ${z[2]} del capital</div>`).join('')}</div>
+  <div class="sgh">Plan de acumulación por tramos (DCA)</div><div class="rgs" style="margin:6px 0 10px">${lv.slice(0,6).map(z=>`<div class="rgc"><h3>${z[0]}</h3><b>${money(z[1])}</b> · ${z[2]} del capital</div>`).join('')}</div>
   ${pH?`<div class="rgc" style="margin-bottom:8px"><h3>Escenario a ${hz}</h3>${money(P0*(1+pH.p10))} · <b>${money(P0*(1+pH.p50))}</b> · ${money(P0*(1+pH.p90))}<br><span class="mu">P10 ${P(pH.p10)} · P50 ${P(pH.p50)} · P90 ${P(pH.p90)} · prob. de pérdida ${fmt(pH.loss*100,0)}%</span></div>`:''}
   <div class="note">Esta es la lectura principal de la app: prioriza tendencia larga, caída desde el máximo, historial a tu horizonte y fundamentales. El «Timing de corto plazo» solo ayuda a elegir el momento de cada tramo. Cambia el horizonte en Ajustes. No es asesoría financiera.</div>`}
  const rows=S.H.map(h=>{const on=h.d===HOR;return h.n?`<div class="rgc" style="${on?'border-color:var(--au)':''}"><h3>${h.l}${on?' · tu horizonte':''}</h3>Terminó en positivo: <b>${fmt(h.pos*100,0)}%</b> de ${h.n} ventanas<br>Mediana <b>${P(h.med)}</b> · P10 <b>${P(h.p10)}</b> · P90 <b>${P(h.p90)}</b><br>Peor caso: <b style="color:var(--rd)">${P(h.min)}</b>${h.cn>=15?`<br><span class="mu">Con una caída parecida a la actual (${fmt(S.dd*100,0)}%): ${fmt(h.cpos*100,0)}% positivo en ${h.cn} casos</span>`:''}</div>`:`<div class="rgc" style="opacity:.6"><h3>${h.l}</h3><span class="mu">Historial insuficiente (se pide ≥ ${fmt(h.d*1.2/365,1)} años)</span></div>`}).join('');
@@ -2360,15 +2361,15 @@ function radarRender(m,nsc){const b=$('radarb');if(!b||!cur)return;const P=PROF[
  b.innerHTML=o+'</svg>'}
 function goAsset(t,sy){let i=(U[t]||[]).findIndex(a=>String(a.symbol).toUpperCase()===sy);if(i>=0){goTab('an');load(U[t][i]);return}const a=findAsset({type:t,symbol:sy});if(a){goTab('an');load(a)}}
 function needRender(){const b=$('needb');if(!b)return;const pos=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);if(!pos.length){b.innerHTML='<span class="mu">Añade activos para ver qué le falta a tu cartera.</span>';$('needsub').textContent='—';return}
- const k=prof(),T={cons:{Acciones:55,Oro:15,Cripto:10,Liquidez:20},mod:{Acciones:50,Oro:10,Cripto:25,Liquidez:15},agr:{Acciones:45,Oro:5,Cripto:40,Liquidez:10}}[k],A={Acciones:0,Oro:0,Cripto:0,Liquidez:0};let tot=0;
+ const k=prof(),T=NEED_T[k],A={Acciones:0,Oro:0,Cripto:0,Liquidez:0};let tot=0;
  pos.forEach(c=>{const v=c.p*c.q;A[luluClass(c.x)]+=v;tot+=v});Object.keys(A).forEach(x=>A[x]=tot?A[x]/tot*100:0);
  const col={Acciones:'#5b9bd5',Oro:'#e6b84a',Cripto:'#b87333',Liquidez:'#2fd6a0'},ring=(d,r,w)=>{let off=0,o='';Object.keys(col).forEach(x=>{const L=2*Math.PI*r,l=L*d[x]/100;o+=`<circle r="${r}" cx="60" cy="60" fill="none" stroke="${col[x]}" stroke-width="${w}" stroke-dasharray="${l} ${L-l}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=l});return o};
  const gaps=Object.keys(T).map(x=>[x,T[x]-A[x]]).filter(g=>g[1]>7).sort((a,b)=>b[1]-a[1]);
  const sy=new Set(pos.map(c=>luluNorm(c.x.symbol).toUpperCase())),core=['SPY','QQQ','BTC','ETH'].filter(x=>!sy.has(x)&&!(k==='cons'&&x==='QQQ'));
- const pool={Acciones:[['stock','SPY'],['stock','QQQ'],['stock','AAPL'],['stock','GOOGL'],['stock','AMZN']],Oro:[['stock','GLD'],['crypto','PAXG'],['crypto','XAUT']],Cripto:[['crypto','BTC'],['crypto','ETH'],...(k==='cons'?[]:[['crypto','SOL'],['crypto','LINK']])],Liquidez:[['crypto','USDC'],['crypto','USDT']]};
+ const pool=needPool(k);
  const chip=(t,s)=>{const a=findAsset({type:t,symbol:s}),n=a?im(a,'sm'):'';return `<div class="nrow" onclick="goAsset('${t}','${s}')">${n}<b>${s}</b><span class="nn">${a&&a.name?E(a.name):''}</span><x>Ver ›</x></div>`};
  let h=`<div style="display:flex;gap:12px;align-items:center"><svg viewBox="0 0 120 120" style="width:120px;flex:none">${ring(T,54,8)}${ring(A,40,12)}<text x="60" y="58" fill="#98a2ad" font-size="8" text-anchor="middle">interno: tienes</text><text x="60" y="69" fill="#e6b84a" font-size="8" text-anchor="middle">externo: meta</text></svg><div style="font-size:11px;line-height:1.7;flex:1">${Object.keys(col).map(x=>`<div><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${col[x]};margin-right:5px"></i>${x}: <b>${Math.round(A[x])}%</b> / meta ${T[x]}%</div>`).join('')}</div></div>`;
- h+=gaps.length?gaps.map(g=>`<div class="note" style="margin-top:8px"><b>Te falta ${g[0].toLowerCase()}</b> (≈${Math.round(g[1])} puntos por debajo de tu meta ${PROF[k].n.toLowerCase()}). Opciones de Lulubit:<div class="nlist">${pool[g[0]].filter(x=>!sy.has(x[1])).slice(0,3).map(x=>chip(x[0],x[1])).join('')}</div></div>`).join(''):'<div class="almsg ok" style="margin-top:8px">Tus clases de activo están cerca de la meta de tu perfil. Sigue con aportes periódicos.</div>';
+ h+=gaps.length?gaps.map(g=>`<div class="note" style="margin-top:8px"><b>Te falta ${g[0].toLowerCase()}</b> (≈${Math.round(g[1])} puntos por debajo de tu meta ${PROF[k].n.toLowerCase()}). Opciones de Lulubit:<div class="nlist">${fitPool(k,g[0],sy).map(x=>chip(x[0],x[1])).join('')}</div></div>`).join(''):'<div class="almsg ok" style="margin-top:8px">Tus clases de activo están cerca de la meta de tu perfil. Sigue con aportes periódicos.</div>';
  if(core.length)h+=`<div class="note" style="margin-top:8px"><b>Núcleo que aún no tienes:</b><div class="nlist">${core.map(x=>chip(/^(BTC|ETH)$/.test(x)?'crypto':'stock',x)).join('')}</div></div>`;
  b.innerHTML=h+'<div class="mu pfnote">Metas por perfil: referencia educativa, no asesoría. Solo se sugieren activos de Lulubit.</div>';$('needsub').textContent='Perfil '+PROF[k].n+' · solo Lulubit'}
 (function(){if(typeof pfRisk==='function'){const _o=pfRisk;pfRisk=async function(){try{await _o.apply(this,arguments)}finally{try{needRender()}catch(e){}}}}})();
@@ -2512,5 +2513,97 @@ async function sigShort(x){const a=findAsset(x),sy=dvSym(a);let v=null,vo=null;
  Object.defineProperty(ul,'innerHTML',{configurable:true,get(){return pend!=null?pend:d.get.call(ul)},set(v){pend=String(v);if(!raf){raf=requestAnimationFrame(flush);setTimeout(flush,60)}}});
  try{ul.innerHTML=d.get.call(ul)}catch(e){}
  const dd=$('dd');if(dd)new MutationObserver(()=>lazy(dd)).observe(dd,{childList:true})})();
+</script>
+
+<script>
+/* ===== v9 · Fase 1: Prioridad de compra ↔ huecos de clase (Tu cartera necesita) ===== */
+var GAPN=new Map();
+function classGaps(){const k=prof(),T=NEED_T[k],A={Acciones:0,Oro:0,Cripto:0,Liquidez:0};let tot=0;(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9).forEach(c=>{const v=c.p*c.q;A[luluClass(c.x)]+=v;tot+=v});Object.keys(A).forEach(x=>A[x]=tot?A[x]/tot*100:0);const G={};Object.keys(T).forEach(x=>G[x]=T[x]-A[x]);return{k,T,A,G}}
+function gapScore(c,sc){if(sc==null)return sc;const g=classGaps(),cls=luluClass(c.x),gap=g.G[cls];let d=0,note='';
+ if(c.sig&&c.sig.kind!=='sell'&&gap>7){d=Math.min(18*horF().gapW,(6+(gap-7)*.5)*horF().gapW);note=cls+' por debajo de tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): +'+Math.round(d)+' pts'}
+ else if(gap<-10){d=-Math.min(25,(-gap-10)*.6*horF().gapW);note=cls+' ya supera tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): '+Math.round(d)+' pts'}
+ if(note)GAPN.set(c.x,note);else GAPN.delete(c.x);return Math.max(0,Math.min(100,sc+d))}
+function gapPlan(rows,amount){const g=classGaps(),gc=Object.keys(g.T).filter(c=>g.G[c]>8).sort((a,b)=>g.G[b]-g.G[a]),none={al:pfAllocate(rows,amount),res:[],head:'',html:''};
+ if(!gc.length)return none;const owned=new Set((PFCUR||[]).map(c=>luluNorm(c.x.symbol).toUpperCase()));
+ const head=`<div class="mu" style="margin-bottom:8px">Estructura vs meta ${PROF[g.k].n.toLowerCase()}: ${Object.keys(g.T).map(c=>`${c} ${Math.round(g.A[c])}%/${g.T[c]}%`).join(' · ')}. Las clases con hueco reciben una parte reservada del monto.</div>`;
+ if(!(amount>0))return{...none,head};
+ const base=pfAllocate(rows,amount),sumG=gc.reduce((q,c)=>q+g.G[c],0);let R=Math.min(horF().rcap,sumG/100*1.2);if(!base.length)R=1;
+ const resAmt=Math.round(amount*R),acc=new Map(),res=[];let left=resAmt;
+ gc.forEach((c,i)=>{const amt=i===gc.length-1?left:Math.min(left,Math.round(resAmt*g.G[c]/sumG));left-=amt;if(amt<=0)return;
+  const own=rows.filter(r=>luluClass(r.x)===c&&r.sc!=null&&r.sc>=45&&r.sig.kind!=='sell'),a=own.length?pfAllocate(own,amt):[];
+  if(a.length){a.forEach(o=>acc.set(o.r,(acc.get(o.r)||0)+o.amt));const rest=amt-a.reduce((q,o)=>q+o.amt,0);if(rest>0.01)res.push({c,amt:rest,cands:[]})}
+  else{const cd=fitPool(g.k,c,owned);res.push({c,amt,cands:cd,nofit:!cd.length})}});
+ const b2=R<1?pfAllocate(rows,amount-resAmt):[];b2.forEach(o=>acc.set(o.r,(acc.get(o.r)||0)+o.amt));
+ const al=[...acc.entries()].map(([r,amt])=>({r,amt,s:amt/amount})).filter(o=>o.amt>0).sort((a,b)=>b.amt-a.amt);
+ const chip=(t,s2)=>{const a=findAsset({type:t,symbol:s2}),n=a?im(a,'sm'):'';return`<div class="nrow" onclick="goAsset('${t}','${s2}')">${n}<b>${s2}</b><span class="nn">${a&&a.name?E(a.name):''}</span><span class="gsig mu" data-t="${t}" data-s="${s2}" style="font-size:10px">…</span><x>Ver ›</x></div>`};
+ const html=res.length?`<div class="almsg ok"><b>Para cerrar huecos de tu cartera:</b>${res.map(o=>`<div style="margin-top:6px">${money(o.amt)} → <b>${E(o.c)}</b> (${Math.round(g.A[o.c])}% vs meta ${g.T[o.c]}%)${o.cands.length?`<div class="nlist">${o.cands.map(x=>chip(x[0],x[1])).join('')}</div>`:(o.nofit?' · ningún candidato de Lulubit encaja hoy con tu perfil y filosofía: revisa el perfil o la meta de esa clase.':' · reparte según tus activos de esa clase.')}</div>`).join('')}<div class="mu" style="margin-top:6px;font-size:11px">Compra gradual: revisa la señal de cada candidato antes de entrar.</div></div>`:'';
+ setTimeout(gapSigs,0);return{al,res,head,html}}
+async function gapSigs(){const els=[...document.querySelectorAll('#pfalloc .gsig')];await Promise.all(els.map(async e=>{const t=e.dataset.t,sy=e.dataset.s;try{const sg2=await pfTO(signalFor({type:t,symbol:sy}),20000,null);if(!e.isConnected)return;if(!sg2||sg2.kind==='na'){e.textContent='sin señal';return}e.textContent=sg2.kind==='sell'?'⚠ sobrecompra: espera':sg2.label;e.style.color=sg2.kind==='sell'?'#ff5c6c':sg2.kind==='buy'?'#2fd6a0':'#98a2ad'}catch(x){if(e.isConnected)e.textContent=''}}))}
+</script>
+
+<script>
+/* ===== v10 · Fase 2: el timing (recommend) queda subordinado a la tesis de largo plazo (ltVerdict) ===== */
+const LTC=new WeakMap();
+function ltSubordinate(a,V){if(!V||V.na||V.pas||!a||!a.m)return V;let S=LTC.get(a.m);if(S===undefined){S=ltStats(a.m)||null;LTC.set(a.m,S)}if(!S)return V;
+ const LV=ltVerdict(a,S),h=HZ.find(z=>z[0]===HOR),hz=h?h[1]:'tu horizonte';a.ltv=LV;
+ const tag=`🧭 <b>Tesis a ${E(hz)}:</b> <span class="tag ${LV.cls}" style="font-size:11px">${E(LV.L)}</span>${horF().note}`,unfav=LV.sc<=-.2,neu=LV.sc>-.2&&LV.sc<.1,strong=LV.sc>=.35,base=V.title;
+ const out=(o)=>({...V,...o,lt:{L:LV.L,cls:LV.cls,sc:LV.sc}});
+ if(unfav&&V.dir>0)return out({sh:'ESPERAR',cls:'neu',dir:0,rg:-1,dca:false,title:'ESPERAR: la tesis a largo plazo es desfavorable',text:tag+'<br>El timing de corto plazo ('+E(base.toLowerCase())+') <b>no basta</b>: a tu horizonte la tesis es desfavorable. Como máximo mantén lo que tienes y espera a que mejore; evita compras agresivas.',miss:'Que el veredicto de largo plazo mejore (tendencia larga y momentum de 12 meses). '+(V.miss||'')});
+ if(unfav)return out({text:tag+' <span class="mu">coincide con el corto plazo.</span><br>'+V.text});
+ if(neu&&V.dir>0)return out({rg:Math.min(V.rg<0?0:V.rg,0),text:tag+'<br>'+V.text+'<br><span class="mu">La tesis a largo plazo es neutra: entra solo en tramos pequeños y en el rango más seguro.</span>'});
+ if(neu)return out({text:tag+'<br>'+V.text});
+ if(LV.sc>=(.35-.25*horF().t)&&V.dir<0&&V.sh==='VENDER / EVITAR')return out({sh:'PRECAUCIÓN',cls:'neu',dir:0,rg:-1,title:'PRECAUCIÓN: tesis favorable, timing débil',text:tag+'<br>El corto plazo es débil (sobrecompra o momentum deteriorado), pero la tesis a largo plazo es favorable: <b>no conviene vender por ruido</b>. Espera un retroceso para añadir en tramos.',miss:'Un retroceso con RSI enfriándose o un cierre sobre EMA10 con MACD mejorando.'});
+ if(V.dir>0)return out({text:tag+'<br>La tesis respalda acumular; el timing solo decide <b>cuándo y en qué tramos</b> entrar.<br>'+V.text});
+ return out({text:tag+'<br>'+V.text+(V.dir===0?'<br><span class="mu">La tesis es favorable: esperar es solo cuestión de timing. Valora entrar en tramos pequeños (DCA) si no quieres depender de un punto exacto.</span>':'')})}
+(function(){const o=overlay;overlay=function(a,V,x){let R=o.apply(this,arguments);try{R=ltSubordinate(a,R)}catch(e){console.error(e)}return R}})();
+(function(){const o=renderLT;renderLT=function(a){const r=o.apply(this,arguments);try{const b=$('ltstb');if(b&&!b.hidden&&a&&a.m){b.querySelectorAll('.lthier').forEach(e=>e.remove());b.insertAdjacentHTML('beforeend','<div class="mu lthier" style="margin-top:8px;font-size:11.5px">🧭 Esta es la capa de <b>tesis</b>: la recomendación de la pestaña Estrategia (timing) opera dentro de ella y solo decide cuándo y en qué tramos entrar.</div>')}}catch(e){}return r}})();
+</script>
+
+<script>
+/* ===== v11 · Fase 3: el horizonte (HOR) modula timing, estructura, tramos y tolerancia a caídas ===== */
+function horF(){const t=Math.max(0,Math.min(1,(HOR-180)/(1825-180))),h=HZ.find(z=>z[0]===HOR);
+ return{t,hz:h?h[1]:'',tm:+(1.2-.4*t).toFixed(2),gapW:+(.8+.6*t).toFixed(2),rcap:+(.45+.25*t).toFixed(2),nTr:t<.2?3:t<.5?4:t<.8?5:6,cad:t<.2?'cada 2–3 semanas':t<.5?'mensuales':'mensuales o bimestrales',
+  note:t>=.6?' <span class="mu">· horizonte largo: más paciencia con el ruido de corto plazo</span>':t<=.2?' <span class="mu">· horizonte corto: el timing pesa más</span>':''}}
+function horNote(){const h=horF();return`<div class="mu" style="margin-bottom:8px">Horizonte <b>${E(h.hz)}</b>: el timing pesa ×${h.tm}, la estructura de clases ×${h.gapW}, reserva máx. ${Math.round(h.rcap*100)}% del monto y ${h.nTr} tramos ${h.cad}. Más plazo = más paciencia y tolerancia a caídas.</div>`}
+function horTranches(P0,s2){const h=horF(),n=h.nTr,step=.10-.04*h.t,b=Math.floor(100/n),lv=[];
+ for(let i=0;i<n;i++)lv.push([i?`Tramo ${i+1} · −${Math.round(step*i*100)} %`:'Tramo 1 · ahora',P0*(1-step*i),(i?b:100-b*(n-1))+' %']);
+ if(s2!=null&&s2<P0*.97){lv.splice(1,0,['Retroceso a SMA200',s2,b+' %']);lv.pop()}return lv}
+(function(){const o=buyScore;buyScore=function(sig,share,n){let s=o.apply(this,arguments);if(s==null)return s;const h=horF(),f=sig&&sig.f||{};s=50+(s-50)*h.tm;if(sig.kind!=='sell')s+=h.t*Math.min(8,Math.max(0,-(f.dd||0)*.1))+h.t*(f.vol||0)*.03;return Math.max(0,Math.min(100,s))}})();
+</script>
+
+<script>
+/* ===== v12 · Fase 4: encaje de perfil y filosofía como filtro de la Prioridad de compra y de los candidatos ===== */
+var FITN=new Map(),FITB=new Set();
+function fitOf(c){try{const a=findAsset(c.x)||c.x;if(isStable(a))return{F:1,why:''};let pf=profFit(a),f=pf.f,why=pf.why;const pe=philEval(a),PR=PROF[prof()],vol=c.sig&&c.sig.f&&c.sig.f.vol;
+ if(vol!=null&&PR.vmax&&PR.vmax[a.type]&&vol>PR.vmax[a.type]&&f>0){f=Math.min(f,.35);why='volatilidad anual '+fmt(vol,0)+'% supera el máximo cómodo de tu perfil ('+PR.vmax[a.type]+'%)'}
+ const fp=pe.fit<.35?pe.fit:1;if(fp<f){f=fp;why=pe.why||why}return{F:f,why:why||''}}catch(e){return{F:1,why:''}}}
+function fitAdjust(c,sc){FITN.delete(c.x);FITB.delete(c.x);if(sc==null)return sc;const r=fitOf(c),F=r.F;if(F>.5)return sc;
+ if(F<=.25){FITB.add(c.x);FITN.set(c.x,'encaje bajo con tu perfil/filosofía'+(r.why?': '+r.why:''));return Math.min(sc,44)}
+ FITN.set(c.x,'encaje limitado'+(r.why?': '+r.why:'')+' (máx. prioridad media)');return Math.max(0,Math.min(64,sc-(.5-F)*30))}
+(function(){const o=gapScore;gapScore=function(c,sc){return fitAdjust(c,o.apply(this,arguments))}})();
+function fitPool(k,cls,owned){return needPool(k)[cls].filter(x=>!owned.has(x[1])).map(x=>{let F=1;if(cls!=='Liquidez'){try{const a=findAsset({type:x[0],symbol:x[1]});if(a){const pe=philEval(a);F=Math.min(profFit(a).f,pe.fit<.35?pe.fit:1)}}catch(e){}}return{x,F}}).filter(o=>o.F>.25).sort((a,b)=>b.F-a.F).map(o=>o.x).slice(0,3)}
+</script>
+
+<script>
+/* ===== v13 · Fase 5: peso vs objetivo de rebalanceo + plan unificado (estructura · peso · entrada · encaje · rotación) ===== */
+var PFROWS=[];
+function rebRowOf(c){try{return typeof REB_ROWS!=='undefined'&&REB_ROWS?REB_ROWS.find(r=>r.c&&r.c.x===c.x&&!r.fixed)||null:null}catch(e){return null}}
+function rebDev(c){const r=rebRowOf(c);if(!r)return null;const tv=typeof REB_TV!=='undefined'?REB_TV:0,big=Math.abs(r.d)>=Math.min(.05,.25*r.t)&&Math.abs(r.amt)>=Math.max(5,tv*.01);return{r,big,dir:big?Math.sign(r.d):0}}
+(function(){const o=gapScore;gapScore=function(c,sc){let out=o.apply(this,arguments);if(out==null)return out;const d=rebDev(c);
+ if(d&&d.big){const W=horF().gapW,k=Math.min(8,Math.abs(d.r.d)*50)*W;if(d.dir>0&&!FITB.has(c.x)&&c.sig&&c.sig.kind!=='sell')out+=k;else if(d.dir<0)out-=k;if(FITB.has(c.x))out=Math.min(out,44);else if(FITN.has(c.x))out=Math.min(out,64)}
+ return Math.max(0,Math.min(100,out))}})();
+function uniRot(key){const sel=$('rotTarget');if(sel){sel.value=key;sel.dispatchEvent(new Event('change'))}const b=$('rotbox');if(b)b.scrollIntoView({behavior:'smooth',block:'start'});if(typeof rotScan==='function')rotScan()}
+function uniHtml(rows,al){const rs=(rows||[]).filter(r=>r&&r.x);if(!rs.length)return'';const g=classGaps(),pas=phil()==='index',am=new Map((al||[]).map(o=>[o.r.x,o.amt])),rsel=$('rotTarget'),ropts=rsel?[...rsel.options].map(o=>o.value):[];
+ const ORD={'REDUCIR / ROTAR':0,'AÑADIR':1,'AÑADIR GRADUAL':2,'ESPERAR RETROCESO':3,'NO AÑADIR · APLAZAR RECORTE':4,'NO AÑADIR':5,'MANTENER · NO AÑADIR':6,'MANTENER':7};
+ const it=rs.map(r=>{const x=r.x,cls=luluClass(x),gap=g.G[cls],d=rebDev(r),fit=fitOf(r),kind=pas?'hold':(r.sig&&r.sig.kind)||'na',over=(d&&d.big&&d.dir<0)||gap<-10,under=(d&&d.big&&d.dir>0)||gap>7,blk=FITB.has(x),amt=am.get(x);let act,cl,why;
+  if(over){if(kind==='sell'){act='REDUCIR / ROTAR';cl='t4';why='Sobra peso y está en sobrecompra: buen momento para recortar o rotar.'}else if(kind==='buy'){act='NO AÑADIR · APLAZAR RECORTE';cl='t3';why='Sobra peso, pero está en zona de compra: reduce con aportes nuevos a otros activos en vez de vender ahora.'}else{act='NO AÑADIR';cl='t3';why='Ya pesa más que su objetivo: reparte los aportes entre otros activos.'}}
+  else if(blk){act='NO AÑADIR';cl='t4';why='Encaje bajo con tu perfil o filosofía.'}
+  else if(under){if(kind==='sell'){act='ESPERAR RETROCESO';cl='t3';why='Le falta peso, pero está en sobrecompra: entra gradual o espera un retroceso.'}else if(amt>0||(r.sc!=null&&r.sc>=45)){act='AÑADIR';cl='t1';why='Le falta peso o su clase está bajo la meta, y la entrada es razonable.'}else{act='AÑADIR GRADUAL';cl='t2';why='Le falta peso, pero la señal de entrada es débil: compra en tramos pequeños.'}}
+  else{act=kind==='sell'?'MANTENER · NO AÑADIR':'MANTENER';cl='t3';why=kind==='sell'?'En su peso objetivo y en sobrecompra: no añadas por ahora.':'Está cerca de su peso objetivo.'}
+  const ch=(l,v)=>`<span class="pxsrc">${l} ${v}</span>`,key=x.type+'|'+x.symbol;
+  const chips=[ch('Clase',gap>7?'▲ falta':gap<-10?'▼ sobra':'● ok'),d?ch('Peso',`${fmt(d.r.s*100,0)}%→${fmt(d.r.t*100,0)}% ${d.big?(d.dir>0?'▲':'▼'):'●'}`):'',ch('Entrada',pas?'ignorada (pasiva)':kind==='buy'?'▲ compra':kind==='sell'?'▼ sobrecompra':kind==='na'?'○ sin datos':'● neutral'),ch('Encaje',fit.F<=.5?'▼ '+(fit.F<=.25?'bajo':'limitado'):'● ok')].filter(Boolean).join(' ');
+  const extra=act==='REDUCIR / ROTAR'?` · vender ≈ ${money(Math.abs(d?d.r.amt:0))}${ropts.includes(key)?`<br><button class="btn s sm" style="margin-top:5px" onclick="uniRot('${E(key)}')">Buscar rotación</button>`:''}`:(act==='AÑADIR'&&amt>0?` · de tu monto: ${money(amt)}`:'');
+  return{act,html:`<div class="pfrk"><div class="pfrk1">${im(findAsset(x),'sm')}<b>${E(x.symbol.toUpperCase())}</b> <span class="altag ${cl}">${act}</span></div><div class="pfrk3">${E(why)}${extra}<br>${chips}</div></div>`}}).sort((a,b)=>(ORD[a.act]??9)-(ORD[b.act]??9));
+ return`<div class="mu" style="margin:12px 0 6px"><b>Plan unificado</b>: una sola acción por posición que combina estructura de clases, peso contra objetivo de rebalanceo, calidad de entrada, encaje con tu perfil y rotación.</div><div class="pfrank">${it.map(o=>o.html).join('')}</div>`}
 </script>
 </body></html>
