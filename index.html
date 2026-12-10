@@ -1164,7 +1164,7 @@ function pfSvg(S){const W=640,H=250,l=46,r=14,t=12,b=26;let x0=Infinity,x1=-Infi
 function pfTip(e){const c=PFCH,sv=$('pfsvg'),tp=$('pftip');if(!c||!sv||!tp)return;const rc=sv.getBoundingClientRect(),px=(e.clientX-rc.left)/rc.width*c.W;if(px<c.l||px>c.W-c.r){pfTipOff();return}const tm=c.x0+(px-c.l)/(c.W-c.l-c.r)*(c.x1-c.x0),cr=$('pfcross');cr.setAttribute('x1',px);cr.setAttribute('x2',px);cr.setAttribute('visibility','visible');let h=`<b>${fdate(tm)}</b>`;c.S.forEach(s=>{let v=null;for(const p of s.pts){if(p[0]<=tm)v=p[1];else break}if(v!=null)h+=`<div style="color:${s.color}">${E(s.sym)}: ${v>=0?'+':''}${v.toFixed(2)}%</div>`});tp.innerHTML=h;tp.hidden=false;tp.style.left=Math.min(Math.max(0,(e.clientX-rc.left)+10),Math.max(0,rc.width-130))+'px'}
 function pfTipOff(){const tp=$('pftip'),cr=$('pfcross');if(tp)tp.hidden=true;if(cr)cr.setAttribute('visibility','hidden')}
 function sigFeat(m){const n=m.v.length-1,z=zoneState(m,120);return{rsi:m.rsi,pb:m.bb?m.bb.pb:null,trend:!!(m.s200&&m.s200[n]!=null&&m.last>m.s200[n]),above50:!!(m.s50&&m.s50[n]!=null&&m.last>m.s50[n]),dd:m.dd,vol:m.vol,mom90:m.mom90,macdUp:m.hist>m.hist1,zone:z.k}}
-function buyScore(sig,share,n){const f=sig&&sig.f;if(!f||sig.kind==='na')return null;const p=prof(),ph=phil(),cons=p==='cons',agg=p==='agr';let s=50;const dip=cons?.7:agg?1.2:1;s+=(50-f.rsi)*.5*dip;if(f.pb!=null)s+=(.5-f.pb)*16*dip;s+=f.zone==='buy'?14:f.zone==='sell'?-30:f.zone==='caut'?-8:0;const tw=cons?1.5:agg?.8:1;s+=((f.trend?6:-6)+(f.macdUp?4:-3))*tw;const vp=f.vol||0;s-=vp*(cons?.12:p==='mod'?.06:.02)+(ph==='income'||ph==='index'?vp*.05:0);if(ph==='value')s+=Math.max(0,Math.min(15,-(f.dd||0)*.25));if(ph==='growth')s+=Math.max(-12,Math.min(12,(f.mom90||0)*.2))+(f.trend?4:0);s+=(1/n-share)*((ph==='index'||cons)?50:30);if(sig.kind==='sell')s-=12;return Math.max(0,Math.min(100,s))}
+function buyScore(sig,share,n){const f=sig&&sig.f;if(!f||sig.kind==='na')return null;const p=prof(),ph=phil(),cons=p==='cons',agg=p==='agr';let s=50;const dip=cons?.7:agg?1.2:1;const rsi=f.rsi!=null?+f.rsi:50;s+=(50-rsi)*.5*dip;if(f.pb!=null)s+=(.5-f.pb)*16*dip;s+=f.zone==='buy'?14:f.zone==='sell'?-30:f.zone==='caut'?-8:0;const tw=cons?1.5:agg?.8:1;s+=((f.trend?6:-6)+(f.macdUp?4:-3))*tw;const vp=f.vol||0;s-=vp*(cons?.12:p==='mod'?.06:.02)+(ph==='income'||ph==='index'?vp*.05:0);if(ph==='value')s+=Math.max(0,Math.min(15,-(f.dd||0)*.25));if(ph==='growth')s+=Math.max(-12,Math.min(12,(f.mom90||0)*.2))+(f.trend?4:0);s+=(1/n-share)*((ph==='index'||cons)?50:30);if(sig.kind==='sell')s-=12;return Math.max(0,Math.min(100,s))}
 /* stubs tempranos: las fases v9–v13 redefinen estas funciones; evita ReferenceError si pfr termina muy pronto */
 var GAPN=typeof GAPN!=='undefined'?GAPN:new Map(),FITN=typeof FITN!=='undefined'?FITN:new Map(),FITB=typeof FITB!=='undefined'?FITB:new Set(),PFROWS=typeof PFROWS!=='undefined'?PFROWS:[];
 if(typeof gapScore!=='function')gapScore=function(c,sc){return sc};
@@ -1176,14 +1176,102 @@ function buyWhy(f,share,n){const w=[];if(f.rsi<=35)w.push('RSI '+fmt(f.rsi,0)+' 
 function pfAllocate(rows,amount){let el=rows.filter(r=>r.sc!=null&&r.sc>=45&&r.sig.kind!=='sell');if(!el.length||!(amount>0))return[];let w=el.map(r=>Math.pow(r.sc-40,1.6)),tot=w.reduce((a,b)=>a+b,0),k=el.map((r,i)=>({r,s:w[i]/tot})).filter(o=>o.s>=.08);if(!k.length)k=[{r:el.slice().sort((a,b)=>b.sc-a.sc)[0],s:1}];const t2=k.reduce((a,o)=>a+o.s,0);k.forEach(o=>o.s/=t2);const unit=amount>=30?1:.01,U=Math.round(amount/unit),base=k.map(o=>Math.floor(o.s*U));let rest=U-base.reduce((a,b)=>a+b,0);k.map((o,i)=>[i,o.s*U-base[i]]).sort((a,b)=>b[1]-a[1]).forEach(([i])=>{if(rest>0){base[i]++;rest--}});return k.map((o,i)=>({r:o.r,s:o.s,amt:base[i]*unit})).filter(o=>o.amt>0).sort((a,b)=>b.amt-a.amt)}
 let pfAT=0;function pfAllocSoon(){LS('mi_pfinv',$('pfinv').value);clearTimeout(pfAT);pfAT=setTimeout(pfAlloc,200)}
 function pfAfter(){pfPerf();pfAlloc()}
-function pfAlloc(){try{const box=$('pfalloc');if(!box)return;if(!PF.length){box.innerHTML='<span class="mu">Añade activos al portafolio (botón ＋) para recibir una prioridad de compra.</span>';return}
- if(!PFCUR||!PFCUR.length){box.innerHTML='<span class="mu">Tienes activos registrados, pero aún no hay cantidades/precios listos. Pulsa ↻ en Portafolio.</span>';return}const amount=+($('pfinv')&&$('pfinv').value)||0,n=PFCUR.length;let tv=0;PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});const rows=PFCUR.map(c=>{const share=tv>0&&c.p?c.p*c.q/tv:1/n;return{...c,share,sc:gapScore(c,buyScore(c.sig,share,n))}}).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
- const tier=sc=>sc==null?['na','Sin datos']:sc>=65?['t1','Alta prioridad']:sc>=55?['t2','Prioridad media']:sc>=45?['t3','Prioridad baja']:['t4','No comprar ahora'];
- PFROWS=rows;const GP=(function(){try{return gapPlan(rows,amount)}catch(e){console.error("gapPlan",e);return{al:typeof pfAllocate==="function"?pfAllocate(rows,amount):[],res:[],head:"",html:""}}})(),al=GP.al||[],map=new Map(al.map(o=>[o.r.x,o]));
- const head=`<div class="mu" style="margin-bottom:8px">Perfil <b>${PROF[prof()].n}</b> · filosofía <b>${PHIL[phil()].n}</b>. Puntaje 0–100 según RSI, Bollinger, soporte/techo, tendencia, MACD, volatilidad, descuento o momentum (según tu filosofía) y el peso actual de cada activo en tu portafolio.</div>`;
- const list=rows.map(r=>{const t=FITB.has(r.x)?['t4','No encaja con tu perfil']:tier(r.sc),o=map.get(r.x),why=r.sig&&r.sig.f?buyWhy(r.sig.f,r.share,n).join(' · '):'No se pudo calcular la señal.';return`<div class="alrow ${o?'on':''}"><div class="alsym">${im(findAsset(r.x),'sm')}<b>${E(r.x.symbol.toUpperCase())}</b><span class="altag ${t[0]}">${t[1]}</span></div><div class="alamt">${o?money(o.amt)+`<small>${fmt(o.s*100,0)}% · ≈${fmt(r.p?o.amt/r.p:0,(o.amt/(r.p||1))<1?6:4)} u.</small>`:(amount>0?'<small>—</small>':'')}</div><div class="albar"><i style="width:${r.sc==null?0:r.sc.toFixed(0)}%"></i><span>${r.sc==null?'—':r.sc.toFixed(0)}</span></div><div class="alwhy">${E(why+(GAPN.get(r.x)?' · '+GAPN.get(r.x):'')+(FITN.get(r.x)?' · '+FITN.get(r.x):''))}</div></div>`}).join('');
- let msg='';if(!(amount>0))msg='<div class="almsg">Escribe un monto arriba para ver cómo repartirlo entre tus activos.</div>';else if(!al.length&&GP.res.length)msg='';else if(!al.length)msg='<div class="almsg warn">Ningún activo cumple hoy las condiciones de compra para tu perfil y filosofía (sobrecompra, sin confirmación o sin datos). Conviene mantener el monto en efectivo y esperar.</div>';else{const tot=al.reduce((a,o)=>a+o.amt,0);msg=`<div class="almsg ok"><b>Distribución sugerida de ${money(amount)}:</b> ${al.map(o=>`${money(o.amt)} → ${E(o.r.x.symbol.toUpperCase())}`).join(' · ')}${Math.abs(tot-amount)>.01?` (suma ${money(tot)})`:''}${al[0].r.sc<55?'. Señales moderadas: considera entrar de forma gradual.':''}</div>`}
- box.innerHTML=head+(function(){try{return horNote()}catch(e){return""}})()+(GP.head||"")+msg+(GP.html||"")+(function(){try{return uniHtml(rows,al)}catch(e){return""}})()+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`}catch(e){console.error("pfAlloc",e);const box=$("pfalloc");if(box)box.innerHTML='<span class="mu">No se pudo calcular la prioridad de compra. Pulsa ↻ en Portafolio.</span>'}}
+function pfAlloc(){
+ const box=$('pfalloc');
+ if(!box)return;
+ try{
+  if(!PF.length){
+    box.innerHTML='<span class="mu">Añade activos al portafolio (botón ＋) para recibir una prioridad de compra.</span>';
+    return;
+  }
+  if(!PFCUR||!PFCUR.length){
+    box.innerHTML='<span class="mu">Tienes activos registrados, pero aún no hay cantidades/precios listos. Pulsa ↻ en Portafolio.</span>';
+    return;
+  }
+  const amount=+($('pfinv')&&$('pfinv').value)||0;
+  const n=PFCUR.length;
+  let tv=0;
+  PFCUR.forEach(c=>{if(c.p)tv+=c.p*c.q});
+
+  // Puntaje seguro por activo (no tumba el bloque entero si uno falla)
+  const rows=PFCUR.map(c=>{
+    const share=tv>0&&c.p?c.p*c.q/tv:1/n;
+    let sc=null;
+    try{
+      const base=typeof buyScore==='function'?buyScore(c.sig,share,n):null;
+      sc=typeof gapScore==='function'?gapScore(c,base):base;
+      if(sc!=null&&!Number.isFinite(+sc))sc=null;
+    }catch(err){console.error('score',c.x&&c.x.symbol,err)}
+    return{...c,share,sc};
+  }).sort((a,b)=>(b.sc??-1)-(a.sc??-1));
+
+  const tier=sc=>sc==null?['na','Sin datos']:sc>=65?['t1','Alta prioridad']:sc>=55?['t2','Prioridad media']:sc>=45?['t3','Prioridad baja']:['t4','No comprar ahora'];
+
+  PFROWS=rows;
+  let GP={al:[],res:[],head:'',html:''};
+  try{
+    if(typeof gapPlan==='function')GP=gapPlan(rows,amount)||GP;
+  }catch(err){
+    console.error('gapPlan',err);
+    try{if(typeof pfAllocate==='function')GP.al=pfAllocate(rows,amount)||[]}catch(e2){}
+  }
+  const al=Array.isArray(GP.al)?GP.al:[];
+  const map=new Map(al.map(o=>[o.r&&o.r.x,o]).filter(x=>x[0]));
+
+  let pName='—',fName='—';
+  try{pName=(PROF[prof()]||{}).n||prof()}catch(e){}
+  try{fName=(PHIL[phil()]||{}).n||phil()}catch(e){}
+  const head=`<div class="mu" style="margin-bottom:8px">Perfil <b>${E(pName)}</b> · filosofía <b>${E(fName)}</b>. Puntaje 0–100 según RSI, Bollinger, soporte/techo, tendencia, MACD, volatilidad, descuento o momentum (según tu filosofía) y el peso actual de cada activo en tu portafolio.</div>`;
+
+  const list=rows.map(r=>{
+    let blocked=false;
+    try{blocked=typeof FITB!=='undefined'&&FITB&&FITB.has&&FITB.has(r.x)}catch(e){}
+    const t=blocked?['t4','No encaja con tu perfil']:tier(r.sc);
+    const o=map.get(r.x);
+    let why='No se pudo calcular la señal.';
+    try{
+      if(r.sig&&r.sig.f&&typeof buyWhy==='function')why=buyWhy(r.sig.f,r.share,n).join(' · ')||why;
+    }catch(e){}
+    try{
+      if(typeof GAPN!=='undefined'&&GAPN&&GAPN.get){const g=GAPN.get(r.x);if(g)why+=' · '+g}
+      if(typeof FITN!=='undefined'&&FITN&&FITN.get){const g=FITN.get(r.x);if(g)why+=' · '+g}
+    }catch(e){}
+    const sy=E((r.x&&r.x.symbol||'?').toUpperCase());
+    let icon='';
+    try{icon=im(findAsset(r.x),'sm')}catch(e){}
+    const amtHtml=o?`${money(o.amt)}<small>${fmt((o.s||0)*100,0)}% · ≈${fmt(r.p?o.amt/r.p:0,(o.amt/(r.p||1))<1?6:4)} u.</small>`:(amount>0?'<small>—</small>':'');
+    const bar=r.sc==null?0:Math.max(0,Math.min(100,+r.sc||0));
+    return `<div class="alrow ${o?'on':''}"><div class="alsym">${icon}<b>${sy}</b><span class="altag ${t[0]}">${t[1]}</span></div><div class="alamt">${amtHtml}</div><div class="albar"><i style="width:${bar.toFixed(0)}%"></i><span>${r.sc==null?'—':(+r.sc).toFixed(0)}</span></div><div class="alwhy">${E(why)}</div></div>`;
+  }).join('');
+
+  let msg='';
+  if(!(amount>0))msg='<div class="almsg">Escribe un monto arriba para ver cómo repartirlo entre tus activos.</div>';
+  else if(!al.length&&GP.res&&GP.res.length)msg='';
+  else if(!al.length)msg='<div class="almsg warn">Ningún activo cumple hoy las condiciones de compra para tu perfil y filosofía (sobrecompra, sin confirmación o sin datos). Conviene mantener el monto en efectivo y esperar.</div>';
+  else{
+    const tot=al.reduce((a,o)=>a+(+o.amt||0),0);
+    const parts=al.map(o=>{
+      const sy=(o.r&&o.r.x&&o.r.x.symbol||'?').toUpperCase();
+      return `${money(o.amt)} → ${E(sy)}`;
+    }).join(' · ');
+    const soft=al[0]&&al[0].r&&al[0].r.sc!=null&&al[0].r.sc<55?'. Señales moderadas: considera entrar de forma gradual.':'';
+    msg=`<div class="almsg ok"><b>Distribución sugerida de ${money(amount)}:</b> ${parts}${Math.abs(tot-amount)>.01?` (suma ${money(tot)})`:''}${soft}</div>`;
+  }
+
+  let extra='';
+  try{if(typeof horNote==='function')extra+=horNote()||''}catch(e){}
+  extra+=GP.head||'';
+  extra+=msg;
+  extra+=GP.html||'';
+  try{if(typeof uniHtml==='function')extra+=uniHtml(rows,al)||''}catch(e){}
+
+  box.innerHTML=head+extra+`<div class="allist">${list}</div><div class="mu pfnote">Herramienta educativa para acumular a largo plazo; no es asesoría financiera.</div>`;
+ }catch(e){
+  console.error('pfAlloc',e);
+  box.innerHTML=`<span class="mu">No se pudo calcular la prioridad de compra (${E(e&&e.message||e)}). Pulsa ↻ en Portafolio.</span>`;
+ }
+}
+
 let PFSEL=null,PFMT='crypto',PFMODE='pf',PFLIST=[],PFON=[],PFONQ='',PFOT=0,PFPX=null;
 function pfToggleRemove(){const el=$('pfremove-panel');if(!el)return;const open=!el.classList.contains('open');el.classList.toggle('open',open);if(open)pfRenderRemoveList()}
 function pfRenderRemoveList(){const el=$('pfremove-panel');if(!el)return;if(!PF.length){el.innerHTML='<span class="mu">No hay activos en el portafolio.</span>';return}el.innerHTML=PF.map((x,i)=>`<div class="pfremove-item">${im(findAsset(x),'sm')}<b>${E(x.symbol.toUpperCase())} · ${E(x.name||x.symbol)}</b><button class="btn s sm" onclick="pfRemoveAsset(${i})">Eliminar</button></div>`).join('')}
@@ -2533,11 +2621,12 @@ async function sigShort(x){const a=findAsset(x),sy=dvSym(a);let v=null,vo=null;
 <script>
 /* ===== v9 · Fase 1: Prioridad de compra ↔ huecos de clase (Tu cartera necesita) ===== */
 var GAPN=new Map();
-function classGaps(){const k=prof(),T=NEED_T[k],A={Acciones:0,Oro:0,Cripto:0,Liquidez:0};let tot=0;(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9).forEach(c=>{const v=c.p*c.q;A[luluClass(c.x)]+=v;tot+=v});Object.keys(A).forEach(x=>A[x]=tot?A[x]/tot*100:0);const G={};Object.keys(T).forEach(x=>G[x]=T[x]-A[x]);return{k,T,A,G}}
-function gapScore(c,sc){if(sc==null)return sc;const g=classGaps(),cls=luluClass(c.x),gap=g.G[cls];let d=0,note='';
- if(c.sig&&c.sig.kind!=='sell'&&gap>7){d=Math.min(18*horF().gapW,(6+(gap-7)*.5)*horF().gapW);note=cls+' por debajo de tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): +'+Math.round(d)+' pts'}
- else if(gap<-10){d=-Math.min(25,(-gap-10)*.6*horF().gapW);note=cls+' ya supera tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): '+Math.round(d)+' pts'}
- if(note)GAPN.set(c.x,note);else GAPN.delete(c.x);return Math.max(0,Math.min(100,sc+d))}
+function classGaps(){const k=prof(),T=NEED_T[k]||NEED_T.mod||{Acciones:50,Oro:10,Cripto:25,Liquidez:15},A={Acciones:0,Oro:0,Cripto:0,Liquidez:0};let tot=0;(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9).forEach(c=>{const v=c.p*c.q;A[luluClass(c.x)]+=v;tot+=v});Object.keys(A).forEach(x=>A[x]=tot?A[x]/tot*100:0);const G={};Object.keys(T).forEach(x=>G[x]=T[x]-A[x]);return{k,T,A,G}}
+function gapScore(c,sc){if(sc==null)return sc;try{const g=classGaps();if(!g||!g.G)return sc;const cls=luluClass(c.x),gap=+g.G[cls]||0;let d=0,note='';
+ const gw=(typeof horF==='function'?horF():{gapW:1}).gapW||1;
+ if(c.sig&&c.sig.kind!=='sell'&&gap>7){d=Math.min(18*gw,(6+(gap-7)*.5)*gw);note=cls+' por debajo de tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): +'+Math.round(d)+' pts'}
+ else if(gap<-10){d=-Math.min(25,(-gap-10)*.6*gw);note=cls+' ya supera tu meta ('+Math.round(g.A[cls])+'% vs '+g.T[cls]+'%): '+Math.round(d)+' pts'}
+ if(note)GAPN.set(c.x,note);else GAPN.delete(c.x);return Math.max(0,Math.min(100,sc+d))}catch(e){console.error('gapScore',e);return sc}}
 function gapPlan(rows,amount){const g=classGaps(),gc=Object.keys(g.T).filter(c=>g.G[c]>8).sort((a,b)=>g.G[b]-g.G[a]),none={al:pfAllocate(rows,amount),res:[],head:'',html:''};
  if(!gc.length)return none;const owned=new Set((PFCUR||[]).map(c=>luluNorm(c.x.symbol).toUpperCase()));
  const head=`<div class="mu" style="margin-bottom:8px">Estructura vs meta ${PROF[g.k].n.toLowerCase()}: ${Object.keys(g.T).map(c=>`${c} ${Math.round(g.A[c])}%/${g.T[c]}%`).join(' · ')}. Las clases con hueco reciben una parte reservada del monto.</div>`;
@@ -2583,7 +2672,7 @@ function horNote(){const h=horF();return`<div class="mu" style="margin-bottom:8p
 function horTranches(P0,s2){const h=horF(),n=h.nTr,step=.10-.04*h.t,b=Math.floor(100/n),lv=[];
  for(let i=0;i<n;i++)lv.push([i?`Tramo ${i+1} · −${Math.round(step*i*100)} %`:'Tramo 1 · ahora',P0*(1-step*i),(i?b:100-b*(n-1))+' %']);
  if(s2!=null&&s2<P0*.97){lv.splice(1,0,['Retroceso a SMA200',s2,b+' %']);lv.pop()}return lv}
-(function(){const o=buyScore;buyScore=function(sig,share,n){let s=o.apply(this,arguments);if(s==null)return s;const h=horF(),f=sig&&sig.f||{};s=50+(s-50)*h.tm;if(sig.kind!=='sell')s+=h.t*Math.min(8,Math.max(0,-(f.dd||0)*.1))+h.t*(f.vol||0)*.03;return Math.max(0,Math.min(100,s))}})();
+(function(){const o=buyScore;buyScore=function(sig,share,n){try{let s=o.apply(this,arguments);if(s==null||!Number.isFinite(+s))return s==null?null:(+s||0);const h=(typeof horF==='function'?horF():null)||{tm:1,t:.5};const f=sig&&sig.f||{};s=50+(s-50)*(h.tm||1);if(sig&&sig.kind!=='sell')s+=(h.t||0)*Math.min(8,Math.max(0,-(f.dd||0)*.1))+(h.t||0)*(f.vol||0)*.03;return Math.max(0,Math.min(100,s))}catch(e){console.error('buyScore wrap',e);try{return o.apply(this,arguments)}catch(e2){return null}}}})();
 </script>
 
 <script>
