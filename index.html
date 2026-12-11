@@ -1199,7 +1199,7 @@ function pfAlloc(){
     let sc=null;
     try{
       const base=typeof buyScore==='function'?buyScore(c.sig,share,n):null;
-      sc=typeof gapScore==='function'?gapScore(c,base):base;
+      try{sc=typeof gapScore==='function'?gapScore(c,base):base}catch(e2){console.error('gapScore',e2);sc=base}
       if(sc!=null&&!Number.isFinite(+sc))sc=null;
     }catch(err){console.error('score',c.x&&c.x.symbol,err)}
     return{...c,share,sc};
@@ -2321,6 +2321,7 @@ Pegar COMPLETO justo antes de </body> en tu index.html actual. No modifica nada 
 (function(){
 const HZ=[[180,'6 meses'],[365,'1 año'],[730,'2 años'],[1095,'3 años'],[1460,'4 años'],[1825,'5 años']],D=864e5,GAP0={...ROT_GAP};
 let HOR=+LS('mi_hor')||365;
+try{Object.defineProperty(window,'HOR',{get:()=>HOR,set:v=>{HOR=+v||365},configurable:true});window.HZ=HZ}catch(e){}
 const P=x=>x==null||!isFinite(x)?'—':(x>=0?'+':'')+fmt(x*100,0)+'%',avg=a=>a.reduce((p,q)=>p+q,0)/(a.length||1);
 const applyHor=()=>{const f=HOR>=730?1.6:HOR>=365?1.3:1;Object.keys(GAP0).forEach(k=>ROT_GAP[k]=GAP0[k]*f)};applyHor();
 /* --- UI: selector de horizonte, chips 2A/3A y tarjeta --- */
@@ -2665,7 +2666,7 @@ function ltSubordinate(a,V){if(!V||V.na||V.pas||!a||!a.m)return V;let S=LTC.get(
 
 <script>
 /* ===== v11 · Fase 3: el horizonte (HOR) modula timing, estructura, tramos y tolerancia a caídas ===== */
-function horF(){const t=Math.max(0,Math.min(1,(HOR-180)/(1825-180))),h=HZ.find(z=>z[0]===HOR);
+function horF(){const _H=(typeof HOR!=='undefined'&&+HOR)||365,_Z=(typeof HZ!=='undefined'&&HZ)||[[180,'6 meses'],[365,'1 año'],[730,'2 años'],[1095,'3 años'],[1460,'4 años'],[1825,'5 años']];const t=Math.max(0,Math.min(1,(_H-180)/(1825-180))),h=_Z.find(z=>z[0]===_H);
  return{t,hz:h?h[1]:'',tm:+(1.2-.4*t).toFixed(2),gapW:+(.8+.6*t).toFixed(2),rcap:+(.45+.25*t).toFixed(2),nTr:t<.2?3:t<.5?4:t<.8?5:6,cad:t<.2?'cada 2–3 semanas':t<.5?'mensuales':'mensuales o bimestrales',
   note:t>=.6?' <span class="mu">· horizonte largo: más paciencia con el ruido de corto plazo</span>':t<=.2?' <span class="mu">· horizonte corto: el timing pesa más</span>':''}}
 function horNote(){const h=horF();return`<div class="mu" style="margin-bottom:8px">Horizonte <b>${E(h.hz)}</b>: el timing pesa ×${h.tm}, la estructura de clases ×${h.gapW}, reserva máx. ${Math.round(h.rcap*100)}% del monto y ${h.nTr} tramos ${h.cad}. Más plazo = más paciencia y tolerancia a caídas.</div>`}
