@@ -2394,6 +2394,11 @@ function ltVerdict(a,S){
  else{L='EVITAR / REDUCIR';cls='bear';tx='Tendencia larga rota y estadística desfavorable a tu plazo.'}
  return{L,cls,tx:tx+' Revisa '+rev+'. Invalida la tesis un cierre semanal bajo la media larga con la media de 50 bajo la de 200.',sc};
 }
+/* Compartir estas funciones con los scripts posteriores que las reutilizan.
+   Antes solo existían dentro del cierre de lt-addon, por eso otros módulos
+   producían ReferenceError: ltStats is not defined. */
+window.ltStats=ltStats;
+window.ltVerdict=ltVerdict;
 /* --- render --- */
 
 function horFSafe(){try{if(typeof horF==='function')return horF()}catch(e){}const t=Math.max(0,Math.min(1,((+HOR||365)-180)/(1825-180)));return{t,hz:(HZ.find(z=>z[0]===(+HOR||365))||[365,'1 año'])[1],tm:1,gapW:1,rcap:.5,nTr:4,cad:'mensuales',note:''}}
