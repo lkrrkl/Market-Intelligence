@@ -3033,25 +3033,57 @@ function health(){const pb=$('pfb');if(!pb)return;let box=$('pfgauge');if(!box){
  box.innerHTML=`<div style="text-align:center;font-weight:700">Salud del portafolio · perfil ${PROF[prof()].n}</div>${gauge(sc/100,[[.5,R],[.75,Y],[1,Gr]],sc+' / 100')}<div style="text-align:center;font-size:18px;font-weight:800;color:${col}">${lab}</div>`
  +Object.keys(g.T).map(k=>`<div class="cr"><span>${k}</span><u><i style="width:${g.A[k]}%;background:${C[k]}"></i><s style="left:${g.T[k]}%"></s></u><b>${Math.round(g.A[k])}% / ${g.T[k]}%</b></div>`).join('')+'<div class="mu" style="margin:4px 0 12px">Barra: lo que tienes. Línea blanca: tu meta.</div>';
  box.firstElementChild.appendChild(ib(()=>`<b>Cómo se calcula</b><p>Parte de 100. Resta 1,5 puntos por cada punto de cartera fuera de la meta de tu perfil (${Math.round(off)} ahora) y 0,5 por cada punto en que tu mayor posición supera el tope de ${Math.round(max*100)}%.</p><p>75 o más: bueno. De 50 a 74: regular. Menos de 50: desbalanceado. Es una referencia educativa, no asesoría.</p>`))}
-/* PNG 1:1 */
-async function png(){const a=cur;if(!a||!a.m){st('Carga un activo primero');return}
- const m=a.m,S=ltStats(m),V=S?ltVerdict(a,S):null,P=a.price||m.last,c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
- const T=(s,X,Yy,sz,col='#eef1f4',al='left',w=700)=>{x.font=`${w} ${sz}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Yy,1000)};
- x.fillStyle='#0a0d11';x.fillRect(0,0,1080,1080);x.strokeStyle=Y;x.lineWidth=4;x.strokeRect(20,20,1040,1040);
- T(a.symbol.toUpperCase(),60,110,70,Y);T(a.name||'',60,155,30,'#98a2ad');T(money(P),1020,105,56,'#eef1f4','right');
- if(a.chg!=null)T(sg(a.chg),1020,155,32,a.chg>=0?Gr:R,'right');
- const v=m.v.slice(-730),s=m.s200.slice(-v.length),all=v.concat(s.filter(z=>z!=null)),lo=Math.min(...all),hi=Math.max(...all);
- const line=(d,col,w)=>{x.beginPath();let on=0;d.forEach((z,i)=>{if(z==null)return;const X=60+960*i/(d.length-1),Yy=590-370*(z-lo)/(hi-lo||1);on++?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=col;x.lineWidth=w;x.stroke()};
- line(v,'#7db3e8',4);line(s,'#c58cff',3);T('Precio (azul) y media de 200 (morado)',60,625,22,'#98a2ad');
- const g=(X,f,zs,l,val)=>{let p=0;zs.forEach(([e,col])=>{x.beginPath();x.arc(X,770,100,Math.PI*(1+p),Math.PI*(1+e));x.strokeStyle=col;x.lineWidth=24;x.stroke();p=e});
-  const an=Math.PI*(1+cl(f));x.beginPath();x.moveTo(X,770);x.lineTo(X+80*Math.cos(an),770+80*Math.sin(an));x.strokeStyle='#fff';x.lineWidth=7;x.stroke();T(val,X,815,34,'#eef1f4','center');T(l,X,850,22,'#98a2ad','center')};
- const dd=S?Math.abs(S.dd*100):0;
- g(200,m.rsi/100,[[.3,Gr],[.7,Y],[1,R]],'RSI',fmt(m.rsi,0));g(540,dd/60,[[.33,Gr],[.67,Y],[1,R]],'Caída desde máximo','−'+fmt(dd,0)+'%');g(880,S?S.vol/120:0,[[.21,Gr],[.5,Y],[1,R]],'Volatilidad anual',S?fmt(S.vol,0)+'%':'—');
- const col=!V?'#98a2ad':V.cls==='bull'?Gr:V.cls==='bear'?R:Y;x.fillStyle='#161b22';x.fillRect(60,880,960,130);x.fillStyle=col;x.fillRect(60,880,14,130);
- T('Recomendación a largo plazo',100,920,26,'#98a2ad');T(V?V.L:'HISTORIAL INSUFICIENTE',100,978,44,col);
- T(new Date().toLocaleDateString('es-CR')+' · Referencia educativa, no es asesoría financiera',540,1045,20,'#98a2ad','center',400);
- const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=a.symbol.toUpperCase()+'_resumen.png',l=document.createElement('a');
- l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
+/* PNG 1:1 · ficha visual de mercado */
+async function png(){
+ const a=cur;if(!a||!a.m){st('Carga un activo primero');return}
+ const m=a.m,S=ltStats(m),V=S?ltVerdict(a,S):null,P=a.price||m.last;
+ const accent=await mdColor(a).catch(()=>Y),c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
+ const hexRgb=h=>{const z=String(h||'').match(/^#([0-9a-f]{6})$/i);return z?[parseInt(z[1].slice(0,2),16),parseInt(z[1].slice(2,4),16),parseInt(z[1].slice(4,6),16)]:null};
+ const rgb=hexRgb(accent),accentRgb=rgb?`rgba(${rgb.join(',')},`:'rgba(111,115,144,';
+ const T=(s,X,Yy,sz,col='#eef1f4',al='left',w=700,max=960)=>{x.font=`${w} ${sz}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(String(s??'—'),X,Yy,max)};
+ const tile=(X,Yy,W,H,label,value,color='#eef1f4',small='')=>{x.fillStyle='rgba(255,255,255,.035)';x.fillRect(X,Yy,W,H);x.strokeStyle='rgba(255,255,255,.055)';x.lineWidth=1;x.strokeRect(X,Yy,W,H);T(label,X+16,Yy+27,17,'#929eaa','left',600,W-28);T(value,X+16,Yy+61,27,color,'left',700,W-28);if(small)T(small,X+16,Yy+83,14,'#77828e','left',400,W-28)};
+ // Fondo: negro dominante con halo/degradado del color del activo.
+ const bg=x.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#0b0e12');bg.addColorStop(.42,'#090c10');bg.addColorStop(1,'#05070a');x.fillStyle=bg;x.fillRect(0,0,1080,1080);
+ const halo=x.createRadialGradient(170,90,10,250,160,850);halo.addColorStop(0,rgb?`rgba(${rgb.join(',')},.25)`:'rgba(111,115,144,.25)');halo.addColorStop(.48,rgb?`rgba(${rgb.join(',')},.075)`:'rgba(111,115,144,.075)');halo.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=halo;x.fillRect(0,0,1080,1080);
+ // Rejilla técnica muy tenue.
+ x.save();x.strokeStyle='rgba(180,195,210,.055)';x.lineWidth=1;for(let gx=60;gx<=1020;gx+=80){x.beginPath();x.moveTo(gx,190);x.lineTo(gx,650);x.stroke()}for(let gy=210;gy<=650;gy+=55){x.beginPath();x.moveTo(60,gy);x.lineTo(1020,gy);x.stroke()}x.restore();
+ x.strokeStyle=rgb?`rgba(${rgb.join(',')},.9)`:'#6f7390';x.lineWidth=4;x.strokeRect(20,20,1040,1040);
+ // Trazos de fondo que evocan el histórico, detrás del gráfico principal.
+ const hist=m.v.slice(-180),hlo=Math.min(...hist),hhi=Math.max(...hist),span=hhi-hlo||1;
+ x.save();x.beginPath();hist.forEach((z,i)=>{const X=60+960*i/Math.max(1,hist.length-1),Yy=625-330*(z-hlo)/span;i?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=rgb?`rgba(${rgb.join(',')},.12)`:'rgba(111,115,144,.12)';x.lineWidth=18;x.shadowColor=rgb?`rgba(${rgb.join(',')},.15)`:'rgba(111,115,144,.15)';x.shadowBlur=22;x.stroke();x.restore();
+ // Encabezado.
+ T(a.symbol.toUpperCase(),60,105,64,accent,'left',800,550);T(a.name||'',60,145,27,'#a0aab5','left',500,560);
+ T(money(P),1020,100,54,'#f2f4f6','right',700);if(a.chg!=null)T(sg(a.chg)+' · 24H',1020,145,29,a.chg>=0?Gr:R,'right',700);
+ // Rendimiento en varios horizontes, calculado con el histórico disponible.
+ const ret=d=>{const n=m.v.length,idx=Math.max(0,n-1-d),base=m.v[idx];return base?100*(m.last/base-1):null},r7=ret(7),r30=ret(30),r90=ret(90),dist=m.s200&&m.s200.at(-1)?100*(m.last/m.s200.at(-1)-1):null;
+ const pctTxt=z=>z==null?'N/D':sg(z)+'%';
+ tile(60,175,300,91,'RENDIMIENTO · 7 DÍAS',pctTxt(r7),r7==null?'#eef1f4':r7>=0?Gr:R);
+ tile(390,175,300,91,'RENDIMIENTO · 30 DÍAS',pctTxt(r30),r30==null?'#eef1f4':r30>=0?Gr:R);
+ tile(720,175,300,91,'RENDIMIENTO · 90 DÍAS',pctTxt(r90),r90==null?'#eef1f4':r90>=0?Gr:R);
+ // Gráfico de precio y SMA200.
+ const v=m.v.slice(-730),s=m.s200.slice(-v.length),all=v.concat(s.filter(z=>z!=null)),lo=Math.min(...all),hi=Math.max(...all),yTop=315,yBot=625;
+ const line=(d,col,w,alpha=1)=>{x.beginPath();let on=0;d.forEach((z,i)=>{if(z==null)return;const X=60+960*i/Math.max(1,d.length-1),Yy=yBot-(yBot-yTop)*(z-lo)/(hi-lo||1);on++?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=col;x.globalAlpha=alpha;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke();x.globalAlpha=1};
+ line(v,'#79b7ed',3.5);line(s,'#c58cff',2.8,.95);
+ T('PRECIO Y TENDENCIA · HISTÓRICO DISPONIBLE',60,298,17,'#9ba6b1','left',600);T('Azul: precio  ·  Morado: SMA 200',60,650,17,'#8e99a5','left',400);
+ // Indicadores rápidos en tarjetas compactas.
+ const dd=S?Math.abs(S.dd*100):null,vol=S?S.vol:null;
+ tile(60,675,225,88,'RSI (14)',fmt(m.rsi,0),'#f0f2f4');
+ tile(300,675,225,88,'CAÍDA DESDE MÁXIMO',dd==null?'N/D':'−'+fmt(dd,0)+'%',dd>50?R:Y);
+ tile(540,675,225,88,'VOLATILIDAD ANUAL',vol==null?'N/D':fmt(vol,0)+'%',vol>75?R:Y);
+ tile(780,675,240,88,'DISTANCIA SMA 200',pctTxt(dist),dist==null?'#eef1f4':dist>=0?Gr:R);
+ // Recomendación y lectura simple.
+ const col=!V?'#98a2ad':V.cls==='bull'?Gr:V.cls==='bear'?R:Y;
+ x.fillStyle='rgba(255,255,255,.055)';x.fillRect(60,790,960,174);x.fillStyle=col;x.fillRect(60,790,13,174);
+ T('RECOMENDACIÓN A LARGO PLAZO',98,831,22,'#aab3bd','left',600);
+ T(V?V.L:'HISTORIAL INSUFICIENTE',98,885,39,col,'left',800,890);
+ const trend=m.s200&&m.s200.at(-1)!=null?(m.last>m.s200.at(-1)?'Precio sobre SMA 200':'Precio bajo SMA 200'):'SMA 200 no disponible';
+ const mom=m.rsi<30?'RSI en zona de sobreventa':m.rsi>70?'RSI en zona de sobrecompra':'RSI en zona intermedia';
+ T(trend+'  ·  '+mom,98,925,18,'#a3adb8','left',400,890);
+ const now=new Date(),stamp=now.toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'});
+ T(stamp+' · Fuente: '+(m.src||'histórico cargado')+' · Referencia educativa, no es asesoría financiera',540,1028,15,'#87929e','center',400,980);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw new Error('No fue posible convertir el gráfico a PNG');
+ const name=a.symbol.toUpperCase()+'_resumen.png',l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)
+}
 document.querySelectorAll('#pn-an .bk,#pn-st .bk').forEach(d=>{const b=document.createElement('button');b.className='btn sm';b.textContent='⬇ PNG 1:1';b.onclick=()=>png().catch(e=>st('No se pudo crear la imagen: '+e.message));d.appendChild(b)});
 let q=0,last='';
 function run(){q=0;document.querySelectorAll('.m').forEach(metric);document.querySelectorAll('details.nt,.pfnote,.note,#recexp').forEach(note);
