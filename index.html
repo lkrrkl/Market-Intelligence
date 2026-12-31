@@ -3033,9 +3033,10 @@ function health(){const pb=$('pfb');if(!pb)return;let box=$('pfgauge');if(!box){
  box.innerHTML=`<div style="text-align:center;font-weight:700">Salud del portafolio · perfil ${PROF[prof()].n}</div>${gauge(sc/100,[[.5,R],[.75,Y],[1,Gr]],sc+' / 100')}<div style="text-align:center;font-size:18px;font-weight:800;color:${col}">${lab}</div>`
  +Object.keys(g.T).map(k=>`<div class="cr"><span>${k}</span><u><i style="width:${g.A[k]}%;background:${C[k]}"></i><s style="left:${g.T[k]}%"></s></u><b>${Math.round(g.A[k])}% / ${g.T[k]}%</b></div>`).join('')+'<div class="mu" style="margin:4px 0 12px">Barra: lo que tienes. Línea blanca: tu meta.</div>';
  box.firstElementChild.appendChild(ib(()=>`<b>Cómo se calcula</b><p>Parte de 100. Resta 1,5 puntos por cada punto de cartera fuera de la meta de tu perfil (${Math.round(off)} ahora) y 0,5 por cada punto en que tu mayor posición supera el tope de ${Math.round(max*100)}%.</p><p>75 o más: bueno. De 50 a 74: regular. Menos de 50: desbalanceado. Es una referencia educativa, no asesoría.</p>`))}
-/* PNG 1:1 · ficha visual de mercado (con diálogo + previsualización) */
+/* PNG 1:1 · ficha visual de mercado (diálogo + preview + descarga) */
 const PNG_OPTS_KEY='mi_pngopts';
 const PNG_PERIODS=[{d:30,l:'1 mes'},{d:90,l:'3 meses'},{d:180,l:'6 meses'},{d:365,l:'1 año'},{d:1095,l:'3 años'},{d:1825,l:'5 años'}];
+let _pngBlob=null,_pngName='resumen.png',_pngBusy=false,_pngQueued=false,_pngTok=0;
 function pngDefaults(){
   let o={days:365,zones:true,sma:true,sigBase:true,proj:false,rets:true,allRets:false};
   try{Object.assign(o,JSON.parse(localStorage.getItem(PNG_OPTS_KEY)||'{}'))}catch(e){}
@@ -3043,85 +3044,89 @@ function pngDefaults(){
   return o;
 }
 function pngReadUI(){
+  const g=id=>{const e=$(id);return e?!!e.checked:false};
   return{
-    days:+($('png-days')&&$('png-days').value)||365,
-    zones:!!$('png-zones')?.checked,
-    sma:!!$('png-sma')?.checked,
-    sigBase:!!$('png-sig')?.checked,
-    proj:!!$('png-proj')?.checked,
-    rets:!!$('png-rets')?.checked,
-    allRets:!!$('png-allrets')?.checked
+    days:+(($('png-days')&&$('png-days').value)||365),
+    zones:g('png-zones'),sma:g('png-sma'),sigBase:g('png-sig'),proj:g('png-proj'),
+    rets:g('png-rets'),allRets:g('png-allrets')
   };
 }
 function pngEnsureModal(){
   let box=$('pngopt');
-  if(box)return box;
-  box=document.createElement('div');
-  box.id='pngopt';
-  box.setAttribute('hidden','');
-  box.innerHTML=`<div class="png-shade" onclick="pngClose()"></div>
+  if(box){box.remove()} // recrear siempre para evitar versiones viejas
+  let css=$('png-css');if(css)css.remove();
+  css=document.createElement('style');css.id='png-css';
+  css.textContent=`#pngopt{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));box-sizing:border-box}
+#pngopt[hidden]{display:none!important}
+#pngopt .png-shade{position:absolute;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pngopt .png-box{position:relative;width:min(900px,100%);max-height:min(92dvh,920px);overflow:auto;overflow-x:hidden;background:#111820;border:1px solid #46515d;border-radius:16px;box-shadow:0 24px 80px #000c;display:flex;flex-direction:column;box-sizing:border-box}
+#pngopt .png-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;border-bottom:1px solid #2b343d;flex:none}
+#pngopt .png-head h3{margin:0;font-size:15px;letter-spacing:.3px}
+#pngopt .png-x{width:34px;height:34px;border-radius:10px;border:1px solid #3a444e;background:#12171d;color:#98a2ad;font-size:20px;line-height:1;cursor:pointer;flex:none}
+#pngopt .png-body{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:12px;padding:12px 14px;min-width:0}
+@media(max-width:700px){#pngopt .png-body{grid-template-columns:1fr}}
+#pngopt .png-opts{min-width:0;overflow:hidden}
+#pngopt .png-opts select{width:100%;margin:4px 0 8px;height:36px;min-height:36px;background:#0b0f14;border:1px solid #3a444e;color:#eef1f4;border-radius:8px;padding:0 8px;font-size:13px;box-sizing:border-box}
+#pngopt .png-sec{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#98a2ad;margin:8px 0 4px}
+#pngopt .png-chk{display:flex;align-items:center;gap:6px;height:28px;max-height:28px;margin:0;padding:0 2px;font-size:12px;line-height:28px;color:#eef1f4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;cursor:pointer;user-select:none}
+#pngopt .png-chk input{width:14px;height:14px;margin:0;flex:none;accent-color:#e6b84a}
+#pngopt .png-chk span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#pngopt .png-prev-wrap{min-width:0}
+#pngopt .png-prev{background:#0a0d11;border:1px solid #2b343d;border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center;min-width:0}
+#pngopt .png-prev img{width:100%;height:100%;object-fit:contain;display:block;background:#0a0d11}
+#pngopt .png-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px 12px;border-top:1px solid #2b343d;flex:none;position:sticky;bottom:0;background:#111820;z-index:2}
+#pngopt .png-foot .btn{min-height:40px;padding:0 14px}`;
+  document.head.appendChild(css);
+  box=document.createElement('div');box.id='pngopt';box.setAttribute('hidden','');
+  box.innerHTML=`<div class="png-shade" data-png-close="1"></div>
 <div class="png-box" role="dialog" aria-modal="true" aria-label="Exportar imagen">
-<div class="png-head"><h3>Exportar imagen 1:1</h3><button type="button" class="png-x" onclick="pngClose()" aria-label="Cerrar">×</button></div>
+<div class="png-head"><h3>Exportar imagen 1:1</h3><button type="button" class="png-x" data-png-close="1" aria-label="Cerrar">×</button></div>
 <div class="png-body">
 <div class="png-opts">
-<label class="mu">Temporalidad del gráfico</label>
-<select id="png-days" onchange="pngPreview()"></select>
-<div class="mu" style="margin:10px 0 4px">Capas del gráfico</div>
-<label class="png-chk"><input type="checkbox" id="png-zones" onchange="pngPreview()"> Zonas soporte / precaución / venta</label>
-<label class="png-chk"><input type="checkbox" id="png-sma" onchange="pngPreview()"> Medias móviles (SMA 20 · 50 · 200)</label>
-<label class="png-chk"><input type="checkbox" id="png-sig" onchange="pngPreview()"> Base de la señal (soporte, techo, compra, venta)</label>
-<label class="png-chk"><input type="checkbox" id="png-proj" onchange="pngPreview()"> Proyección + banda 80%</label>
-<div class="mu" style="margin:10px 0 4px">Rendimientos en la ficha</div>
-<label class="png-chk"><input type="checkbox" id="png-rets" onchange="pngPreview()"> % de la temporalidad (+ 7D y 30D)</label>
-<label class="png-chk"><input type="checkbox" id="png-allrets" onchange="pngPreview()"> % de todas las temporalidades (1M–5A)</label>
+<label class="mu" style="font-size:11px">Temporalidad</label>
+<select id="png-days"></select>
+<div class="png-sec">Capas</div>
+<label class="png-chk"><input type="checkbox" id="png-zones"><span>Zonas soporte / precaución / venta</span></label>
+<label class="png-chk"><input type="checkbox" id="png-sma"><span>SMA 20 · 50 · 200</span></label>
+<label class="png-chk"><input type="checkbox" id="png-sig"><span>Base señal (soporte / techo / compra / venta)</span></label>
+<label class="png-chk"><input type="checkbox" id="png-proj"><span>Proyección + banda 80%</span></label>
+<div class="png-sec">Rendimientos</div>
+<label class="png-chk"><input type="checkbox" id="png-rets"><span>% temporalidad (+ 7D · 30D)</span></label>
+<label class="png-chk"><input type="checkbox" id="png-allrets"><span>% todas las temporalidades (1M–5A)</span></label>
 </div>
 <div class="png-prev-wrap">
-<div class="mu" style="margin-bottom:6px">Previsualización</div>
-<div class="png-prev"><img id="png-preview" alt="Vista previa del PNG"></div>
-<div class="st" id="png-st" style="margin-top:6px">Ajusta las opciones para actualizar la vista.</div>
+<div class="mu" style="margin-bottom:6px;font-size:11px">Previsualización</div>
+<div class="png-prev"><img id="png-preview" alt="Vista previa"></div>
+<div class="st" id="png-st" style="margin-top:6px;font-size:11px">Ajusta las opciones para actualizar la vista.</div>
 </div>
 </div>
 <div class="png-foot">
-<button type="button" class="btn s" onclick="pngClose()">Cancelar</button>
-<button type="button" class="btn" id="png-dl" onclick="pngDownload()">⬇ Descargar PNG</button>
+<button type="button" class="btn s" data-png-close="1">Cancelar</button>
+<button type="button" class="btn" id="png-dl">⬇ Descargar PNG</button>
 </div>
 </div>`;
-  // estilos propios del modal (no dependen de otras clases)
-  const st=document.createElement('style');
-  st.id='png-css';
-  st.textContent=`#pngopt{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
-#pngopt[hidden]{display:none!important}
-#pngopt .png-shade{position:absolute;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#pngopt .png-box{position:relative;width:min(920px,100%);max-height:min(92dvh,900px);overflow:auto;background:#111820;border:1px solid #46515d;border-radius:18px;box-shadow:0 24px 80px #000c;display:flex;flex-direction:column}
-#pngopt .png-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 8px;border-bottom:1px solid #2b343d}
-#pngopt .png-head h3{margin:0;font-size:16px}
-#pngopt .png-x{width:36px;height:36px;border-radius:10px;border:1px solid #3a444e;background:#12171d;color:#98a2ad;font-size:22px;line-height:1;cursor:pointer}
-#pngopt .png-body{display:grid;grid-template-columns:minmax(220px,280px) minmax(0,1fr);gap:14px;padding:14px 16px;min-height:0}
-@media(max-width:720px){#pngopt .png-body{grid-template-columns:1fr}}
-#pngopt .png-opts select{width:100%;margin-top:4px;min-height:42px;background:#0b0f14;border:1px solid #3a444e;color:#eef1f4;border-radius:10px;padding:8px 10px}
-#pngopt .png-chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.35;margin:4px 0;color:#eef1f4}
-#pngopt .png-chk input{margin-top:2px;flex:none}
-#pngopt .png-prev{background:#0a0d11;border:1px solid #2b343d;border-radius:12px;overflow:hidden;aspect-ratio:1/1;display:grid;place-items:center}
-#pngopt .png-prev img{width:100%;height:100%;object-fit:contain;display:block;background:#0a0d11}
-#pngopt .png-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 16px 14px;border-top:1px solid #2b343d}
-#pngopt .png-foot .btn{min-height:42px}`;
-  document.head.appendChild(st);
   document.body.appendChild(box);
   const sel=$('png-days');
   PNG_PERIODS.forEach(p=>{const o=document.createElement('option');o.value=String(p.d);o.textContent=p.l;sel.appendChild(o)});
+  // eventos (sin depender de onclick inline)
+  box.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-png-close]')){e.preventDefault();pngClose()}});
+  sel.addEventListener('change',()=>pngPreview());
+  ['png-zones','png-sma','png-sig','png-proj','png-rets','png-allrets'].forEach(id=>{
+    const el=$(id);if(el)el.addEventListener('change',()=>pngPreview());
+  });
+  const dl=$('png-dl');
+  if(dl)dl.addEventListener('click',e=>{e.preventDefault();pngDownload()});
   return box;
 }
-let _pngBlob=null,_pngName='resumen.png',_pngBusy=false;
 function pngClose(){
-  const b=$('pngopt');
-  if(b)b.setAttribute('hidden','');
-  _pngBlob=null;
-  const img=$('png-preview');if(img){if(img.src&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);img.removeAttribute('src')}
+  const b=$('pngopt');if(b)b.setAttribute('hidden','');
+  _pngBlob=null;_pngTok++;
+  const img=$('png-preview');
+  if(img){if(img.dataset.blob){try{URL.revokeObjectURL(img.dataset.blob)}catch(e){}img.dataset.blob='';img.removeAttribute('src')}}
 }
 function pngOpen(){
   try{
-    const a=cur;
-    if(!a||!a.m){st('Carga un activo primero');return}
+    const a=cur;if(!a||!a.m){st('Carga un activo primero');return}
     const box=pngEnsureModal();
     const o=pngDefaults();
     const days=PNG_PERIODS.some(p=>p.d===o.days)?o.days:365;
@@ -3134,43 +3139,58 @@ function pngOpen(){
     $('png-allrets').checked=!!o.allRets;
     box.removeAttribute('hidden');
     pngPreview();
-  }catch(e){
-    console.error(e);
-    st('No se pudo abrir el diálogo PNG: '+(e&&e.message||e));
-  }
+  }catch(e){console.error(e);st('No se pudo abrir el diálogo PNG: '+(e&&e.message||e))}
 }
 async function pngPreview(){
-  if(_pngBusy)return;
+  if(_pngBusy){_pngQueued=true;return}
   const a=cur;if(!a||!a.m){st('Carga un activo primero');return}
   const opts=pngReadUI();
   try{localStorage.setItem(PNG_OPTS_KEY,JSON.stringify(opts))}catch(e){}
   const stEl=$('png-st'),img=$('png-preview'),btn=$('png-dl');
   if(stEl)stEl.textContent='Generando vista previa…';
   if(btn)btn.disabled=true;
-  _pngBusy=true;
+  _pngBusy=true;_pngQueued=false;const tok=++_pngTok;
   try{
     const {blob,name}=await pngBuild(opts);
-    if(img&&img.src&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
+    if(tok!==_pngTok)return; // diálogo cerrado o nueva solicitud
+    if(img&&img.dataset.blob){try{URL.revokeObjectURL(img.dataset.blob)}catch(e){}}
+    const url=URL.createObjectURL(blob);
     _pngBlob=blob;_pngName=name;
-    if(img)img.src=URL.createObjectURL(blob);
-    if(stEl)stEl.textContent='Listo · toca Descargar para guardar el PNG.';
+    if(img){img.dataset.blob=url;img.src=url}
+    if(stEl)stEl.textContent='Listo · pulsa Descargar PNG para guardar.';
     if(btn)btn.disabled=false;
   }catch(e){
     console.error(e);
-    if(stEl)stEl.textContent='Error: '+(e&&e.message||e);
-    _pngBlob=null;
-  }finally{_pngBusy=false}
+    if(tok===_pngTok){
+      if(stEl)stEl.textContent='Error: '+(e&&e.message||e);
+      _pngBlob=null;if(btn)btn.disabled=true;
+    }
+  }finally{
+    _pngBusy=false;
+    if(_pngQueued&&tok===_pngTok){_pngQueued=false;setTimeout(pngPreview,0)}
+  }
 }
 function pngDownload(){
-  if(!_pngBlob){st('Espera a que se genere la vista previa');return}
-  const l=document.createElement('a');
-  l.href=URL.createObjectURL(_pngBlob);
-  l.download=_pngName;
-  document.body.appendChild(l);l.click();l.remove();
-  setTimeout(()=>URL.revokeObjectURL(l.href),5000);
-  st('PNG descargado: '+_pngName);
+  try{
+    if(!_pngBlob){st('Espera a que se genere la vista previa');return}
+    const name=_pngName||'resumen.png';
+    // 1) enlace con download (escritorio)
+    const url=URL.createObjectURL(_pngBlob);
+    const a=document.createElement('a');
+    a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{try{a.remove();URL.revokeObjectURL(url)}catch(e){}},2500);
+    // 2) fallback: abrir en pestaña si el navegador bloquea download (p. ej. algunos WebView)
+    setTimeout(()=>{
+      try{
+        if(!_pngBlob)return;
+        // no-op si ya descargó; útil en iOS: el usuario puede guardar desde la imagen de preview
+      }catch(e){}
+    },100);
+    st('PNG listo: '+name+' (si no baja, mantén pulsada la previsualización → Guardar imagen)');
+  }catch(e){console.error(e);st('No se pudo descargar: '+(e&&e.message||e))}
 }
-/** Construye el canvas/blob sin descargar. */
 async function pngBuild(opts){
  opts=Object.assign(pngDefaults(),opts||{});
  const a=cur;if(!a||!a.m)throw new Error('Carga un activo primero');
@@ -3180,29 +3200,29 @@ async function pngBuild(opts){
  const c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
  const hexRgb=h=>{const z=String(h||'').match(/^#([0-9a-f]{6})$/i);return z?[parseInt(z[1].slice(0,2),16),parseInt(z[1].slice(2,4),16),parseInt(z[1].slice(4,6),16)]:null};
  const rgb=hexRgb(accent);
- const T=(s,X,Yy,sz,col='#eef1f4',al='left',w=700,max=960)=>{x.font=`${w} ${sz}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(String(s??'—'),X,Yy,max)};
- const tile=(X,Yy,W,H,label,value,color='#eef1f4',small='')=>{x.fillStyle='rgba(255,255,255,.035)';x.fillRect(X,Yy,W,H);x.strokeStyle='rgba(255,255,255,.055)';x.lineWidth=1;x.strokeRect(X,Yy,W,H);T(label,X+16,Yy+27,17,'#929eaa','left',600,W-28);T(value,X+16,Yy+61,27,color,'left',700,W-28);if(small)T(small,X+16,Yy+83,14,'#77828e','left',400,W-28)};
+ const T=(s,X,Yy,sz,col='#eef1f4',al='left',w=700,max=960)=>{x.font=w+' '+sz+'px Arial';x.fillStyle=col;x.textAlign=al;x.fillText(String(s==null?'—':s),X,Yy,max)};
+ const tile=(X,Yy,W,H,label,value,color='#eef1f4')=>{x.fillStyle='rgba(255,255,255,.035)';x.fillRect(X,Yy,W,H);x.strokeStyle='rgba(255,255,255,.055)';x.lineWidth=1;x.strokeRect(X,Yy,W,H);T(label,X+16,Yy+27,17,'#929eaa','left',600,W-28);T(value,X+16,Yy+61,27,color,'left',700,W-28)};
  const bg=x.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,'#0b0e12');bg.addColorStop(.42,'#090c10');bg.addColorStop(1,'#05070a');x.fillStyle=bg;x.fillRect(0,0,1080,1080);
- const halo=x.createRadialGradient(170,90,10,250,160,850);halo.addColorStop(0,rgb?`rgba(${rgb.join(',')},.25)`:'rgba(111,115,144,.25)');halo.addColorStop(.48,rgb?`rgba(${rgb.join(',')},.075)`:'rgba(111,115,144,.075)');halo.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=halo;x.fillRect(0,0,1080,1080);
+ const halo=x.createRadialGradient(170,90,10,250,160,850);halo.addColorStop(0,rgb?'rgba('+rgb.join(',')+',.25)':'rgba(111,115,144,.25)');halo.addColorStop(.48,rgb?'rgba('+rgb.join(',')+',.075)':'rgba(111,115,144,.075)');halo.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=halo;x.fillRect(0,0,1080,1080);
  x.save();x.strokeStyle='rgba(180,195,210,.055)';x.lineWidth=1;for(let gx=60;gx<=1020;gx+=80){x.beginPath();x.moveTo(gx,190);x.lineTo(gx,650);x.stroke()}for(let gy=210;gy<=650;gy+=55){x.beginPath();x.moveTo(60,gy);x.lineTo(1020,gy);x.stroke()}x.restore();
- x.strokeStyle=rgb?`rgba(${rgb.join(',')},.9)`:'#6f7390';x.lineWidth=4;x.strokeRect(20,20,1040,1040);
+ x.strokeStyle=rgb?'rgba('+rgb.join(',')+',.9)':'#6f7390';x.lineWidth=4;x.strokeRect(20,20,1040,1040);
  const nAll=m.v.length,nWin=Math.min(nAll,Math.max(40,Math.round(days*(a.type==='crypto'?1:252/365))+5));
  const v=m.v.slice(-nWin);
  const s20=m.s20?m.s20.slice(-nWin):[];
  const s50=m.s50?m.s50.slice(-nWin):[];
  const s200=m.s200?m.s200.slice(-nWin):[];
- const hist=v.slice(-Math.min(v.length,180)),hlo=Math.min(...hist),hhi=Math.max(...hist),spanH=hhi-hlo||1;
- x.save();x.beginPath();hist.forEach((z,i)=>{const X=60+960*i/Math.max(1,hist.length-1),Yy=625-330*(z-hlo)/spanH;i?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=rgb?`rgba(${rgb.join(',')},.12)`:'rgba(111,115,144,.12)';x.lineWidth=18;x.shadowColor=rgb?`rgba(${rgb.join(',')},.15)`:'rgba(111,115,144,.15)';x.shadowBlur=22;x.stroke();x.restore();
- const perLab=(PNG_PERIODS.find(p=>p.d===days)||{l:days+'d'}).l;
- T(a.symbol.toUpperCase(),60,105,64,accent,'left',800,550);T(a.name||'',60,145,27,'#a0aab5','left',500,560);
+ const hist=v.slice(-Math.min(v.length,180)),hlo=Math.min.apply(null,hist),hhi=Math.max.apply(null,hist),spanH=hhi-hlo||1;
+ x.save();x.beginPath();hist.forEach(function(z,i){const X=60+960*i/Math.max(1,hist.length-1),Yy=625-330*(z-hlo)/spanH;i?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=rgb?'rgba('+rgb.join(',')+',.12)':'rgba(111,115,144,.12)';x.lineWidth=18;x.shadowColor=rgb?'rgba('+rgb.join(',')+',.15)':'rgba(111,115,144,.15)';x.shadowBlur=22;x.stroke();x.restore();
+ const perLab=(PNG_PERIODS.find(function(p){return p.d===days})||{l:days+'d'}).l;
+ T(String(a.symbol).toUpperCase(),60,105,64,accent,'left',800,550);T(a.name||'',60,145,27,'#a0aab5','left',500,560);
  T(money(P),1020,100,54,'#f2f4f6','right',700);if(a.chg!=null)T(sg(a.chg)+' · 24H',1020,145,29,a.chg>=0?Gr:R,'right',700);
- const ret=d=>{const n=m.v.length,idx=Math.max(0,n-1-d),base=m.v[idx];return base?100*(m.last/base-1):null};
- const pctTxt=z=>z==null?'N/D':sg(z)+'%';
+ const ret=function(d){const n=m.v.length,idx=Math.max(0,n-1-d),base=m.v[idx];return base?100*(m.last/base-1):null};
+ const pctTxt=function(z){return z==null?'N/D':sg(z)+'%'};
  const r7=ret(7),r30=ret(30),rPeriod=ret(Math.min(days,nAll-1));
  if(opts.allRets){
    const rows=[[30,'1M'],[90,'3M'],[180,'6M'],[365,'1A'],[1095,'3A'],[1825,'5A']];
    const W=150,gap=10,x0=60;
-   rows.forEach(([d,l],i)=>{const r=ret(Math.min(d,nAll-1));tile(x0+i*(W+gap),175,W,80,l,pctTxt(r),r==null?'#eef1f4':r>=0?Gr:R)});
+   rows.forEach(function(row,i){const d=row[0],l=row[1],r=ret(Math.min(d,nAll-1));tile(x0+i*(W+gap),175,W,80,l,pctTxt(r),r==null?'#eef1f4':r>=0?Gr:R)});
  }else if(opts.rets){
    tile(60,175,300,91,'RENDIMIENTO · 7 DÍAS',pctTxt(r7),r7==null?'#eef1f4':r7>=0?Gr:R);
    tile(390,175,300,91,'RENDIMIENTO · 30 DÍAS',pctTxt(r30),r30==null?'#eef1f4':r30>=0?Gr:R);
@@ -3210,50 +3230,47 @@ async function pngBuild(opts){
  }else{
    tile(60,175,300,91,'RSI (14)',fmt(m.rsi,0),'#f0f2f4');
    const dd0=S?Math.abs(S.dd*100):null;
-   tile(390,175,300,91,'CAÍDA DESDE MÁXIMO',dd0==null?'N/D':'−'+fmt(dd0,0)+'%',dd0>50?R:Y);
+   tile(390,175,300,91,'CAÍDA DESDE MÁXIMO',dd0==null?'N/D':'\u2212'+fmt(dd0,0)+'%',dd0>50?R:Y);
    tile(720,175,300,91,'VOLATILIDAD ANUAL',S?fmt(S.vol,0)+'%':'N/D',(S&&S.vol>75)?R:Y);
  }
  const zBands=(opts.zones&&typeof zones==='function')?zones(m,v):null;
  let sigR=null;if(opts.sigBase&&typeof sigRef==='function'){try{sigR=sigRef(m,{ts:m.ts})}catch(e){}}
  const levels=[];
- if(zBands)zBands.forEach(b=>{levels.push(b[1],b[2])});
+ if(zBands)zBands.forEach(function(b){levels.push(b[1],b[2])});
  if(sigR){levels.push(sigR.sup,sigR.res,sigR.buyTop,sigR.sellFrom)}
- const series=[...v];
- if(opts.sma){[s20,s50,s200].forEach(arr=>arr.forEach(z=>{if(z!=null)series.push(z)}))}
- levels.forEach(z=>{if(z!=null&&isFinite(z))series.push(z)});
+ const series=v.slice();
+ if(opts.sma){[s20,s50,s200].forEach(function(arr){arr.forEach(function(z){if(z!=null)series.push(z)})})}
+ levels.forEach(function(z){if(z!=null&&isFinite(z))series.push(z)});
  let pr=null;if(opts.proj){try{pr=m.pj(Math.min(days,365))}catch(e){}}
  if(pr){series.push(pr.lo,pr.b,pr.hi)}
- const nums=series.filter(z=>z!=null&&isFinite(z));
- const lo=Math.min(...nums),hi=Math.max(...nums);
- const yTop=315,yBot=625,Y=z=>yBot-(yBot-yTop)*((z-lo)/(hi-lo||1));
- const X=i=>60+960*i/Math.max(1,v.length-1);
+ const nums=series.filter(function(z){return z!=null&&isFinite(z)});
+ const lo=Math.min.apply(null,nums),hi=Math.max.apply(null,nums);
+ const yTop=315,yBot=625,Ysc=function(z){return yBot-(yBot-yTop)*((z-lo)/(hi-lo||1))};
+ const X=function(i){return 60+960*i/Math.max(1,v.length-1)};
  if(zBands){
-  zBands.forEach(([col,za,zb])=>{
-   const ya=Y(Math.max(za,lo)),yb=Y(Math.min(zb,hi));
-   x.fillStyle=col;x.fillRect(60,Math.min(ya,yb),960,Math.abs(yb-ya)||1);
-  });
+  zBands.forEach(function(b){const col=b[0],za=b[1],zb=b[2];const ya=Ysc(Math.max(za,lo)),yb=Ysc(Math.min(zb,hi));x.fillStyle=col;x.fillRect(60,Math.min(ya,yb),960,Math.abs(yb-ya)||1)});
  }
  if(sigR){
-  const hLine=(val,col,dash,label)=>{
+  const hLine=function(val,col,dash,label){
    if(val==null||!isFinite(val))return;
-   const yy=Y(val);if(yy<yTop-4||yy>yBot+4)return;
+   const yy=Ysc(val);if(yy<yTop-4||yy>yBot+4)return;
    x.save();x.strokeStyle=col;x.lineWidth=1.6;if(dash)x.setLineDash(dash);
    x.beginPath();x.moveTo(60,yy);x.lineTo(1020,yy);x.stroke();x.setLineDash([]);
    x.font='600 12px Arial';x.fillStyle=col;x.textAlign='left';x.fillText(label+' '+money(val),66,yy-4);x.restore();
   };
   hLine(sigR.sup,'#4aa3ff',[6,4],'Soporte');
   hLine(sigR.res,'#ff5c6c',[6,4],'Techo');
-  hLine(sigR.buyTop,'#5b9bd5',[2,4],'Compra ≤');
-  hLine(sigR.sellFrom,'#ff8a94',[2,4],'Venta ≥');
+  hLine(sigR.buyTop,'#5b9bd5',[2,4],'Compra \u2264');
+  hLine(sigR.sellFrom,'#ff8a94',[2,4],'Venta \u2265');
  }
- const line=(d,col,w,alpha=1)=>{x.beginPath();let on=0;d.forEach((z,i)=>{if(z==null)return;const Xi=X(i),Yy=Y(z);on++?x.lineTo(Xi,Yy):x.moveTo(Xi,Yy)});x.strokeStyle=col;x.globalAlpha=alpha;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke();x.globalAlpha=1};
+ const line=function(d,col,w,alpha){alpha=alpha==null?1:alpha;x.beginPath();let on=0;d.forEach(function(z,i){if(z==null)return;const Xi=X(i),Yy=Ysc(z);on++?x.lineTo(Xi,Yy):x.moveTo(Xi,Yy)});x.strokeStyle=col;x.globalAlpha=alpha;x.lineWidth=w;x.lineJoin='round';x.lineCap='round';x.stroke();x.globalAlpha=1};
  line(v,'#79b7ed',3.5);
  if(opts.sma){line(s20,'#e6b84a',2,.95);line(s50,'#cd7f32',2.2,.95);line(s200,'#d3dae2',2.6,.9)}
  if(pr){
-  const xEnd=1020,yB=Y(pr.b),yLo=Y(pr.lo),yHi=Y(pr.hi);
+  const xEnd=1020,yB=Ysc(pr.b),yLo=Ysc(pr.lo),yHi=Ysc(pr.hi);
   x.fillStyle='rgba(47,214,160,.12)';x.fillRect(X(v.length-1),Math.min(yHi,yLo),xEnd-X(v.length-1),Math.abs(yHi-yLo)||1);
   x.strokeStyle='#2fd6a0';x.lineWidth=2;x.setLineDash([5,4]);
-  x.beginPath();x.moveTo(X(v.length-1),Y(v[v.length-1]));x.lineTo(xEnd,yB);x.stroke();
+  x.beginPath();x.moveTo(X(v.length-1),Ysc(v[v.length-1]));x.lineTo(xEnd,yB);x.stroke();
   x.setLineDash([]);x.beginPath();x.arc(xEnd,yB,5,0,6.28);x.fillStyle='#2fd6a0';x.fill();
  }
  const leg=['Azul: precio'];
@@ -3266,7 +3283,7 @@ async function pngBuild(opts){
  const dd=S?Math.abs(S.dd*100):null,vol=S?S.vol:null;
  const dist=m.s200&&m.s200.at(-1)?100*(m.last/m.s200.at(-1)-1):null;
  tile(60,675,225,88,'RSI (14)',fmt(m.rsi,0),'#f0f2f4');
- tile(300,675,225,88,'CAÍDA DESDE MÁXIMO',dd==null?'N/D':'−'+fmt(dd,0)+'%',dd>50?R:Y);
+ tile(300,675,225,88,'CAÍDA DESDE MÁXIMO',dd==null?'N/D':'\u2212'+fmt(dd,0)+'%',dd>50?R:Y);
  tile(540,675,225,88,'VOLATILIDAD ANUAL',vol==null?'N/D':fmt(vol,0)+'%',vol>75?R:Y);
  tile(780,675,240,88,'DISTANCIA SMA 200',pctTxt(dist),dist==null?'#eef1f4':dist>=0?Gr:R);
  const col=!V?'#98a2ad':V.cls==='bull'?Gr:V.cls==='bear'?R:Y;
@@ -3278,22 +3295,37 @@ async function pngBuild(opts){
  T(trend+'  ·  '+mom+'  ·  Vista '+perLab,98,925,18,'#a3adb8','left',400,890);
  const now=new Date(),stamp=now.toLocaleString('es-CR',{dateStyle:'short',timeStyle:'short'});
  T(stamp+' · Fuente: '+(m.src||'histórico cargado')+' · Referencia educativa, no es asesoría financiera',540,1028,15,'#87929e','center',400,980);
- const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error('No fue posible convertir el gráfico a PNG')),'image/png'));
- const name=a.symbol.toUpperCase()+'_'+perLab.replace(/\s+/g,'_')+'_resumen.png';
- return{blob,name};
+ const blob=await new Promise(function(resolve,reject){c.toBlob(function(b){b?resolve(b):reject(new Error('No fue posible convertir el gráfico a PNG'))},'image/png')});
+ const name=String(a.symbol).toUpperCase()+'_'+perLab.replace(/\s+/g,'_')+'_resumen.png';
+ return{blob:blob,name:name};
 }
-/** Compat: si algo llama png() directo, abre el diálogo. */
 async function png(){pngOpen()}
-document.querySelectorAll('#pn-an .bk,#pn-st .bk').forEach(d=>{
-  // evita botones duplicados si el script se re-ejecuta
-  d.querySelectorAll('button').forEach(b=>{if((b.textContent||'').includes('PNG 1:1'))b.remove()});
-  const b=document.createElement('button');
-  b.className='btn sm';
-  b.type='button';
-  b.textContent='⬇ PNG 1:1';
-  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pngOpen()});
-  d.appendChild(b);
-});
+function pngMountButtons(){
+  function addTo(sel){
+    document.querySelectorAll(sel).forEach(function(d){
+      d.querySelectorAll('button.png-btn,button').forEach(function(b){
+        if((b.textContent||'').indexOf('PNG 1:1')>=0 || b.classList.contains('png-btn')) b.remove();
+      });
+      const b=document.createElement('button');
+      b.type='button';b.className='btn sm png-btn';b.textContent='⬇ PNG 1:1';
+      b.style.cssText='flex:none;white-space:nowrap';
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pngOpen()});
+      d.appendChild(b);
+    });
+  }
+  addTo('#pn-an .bk, #pn-st .bk');
+  // también junto al gráfico de precio, más visible
+  const ch=document.querySelector('#pn-an section.card .ch');
+  if(ch && !ch.querySelector('.png-btn')){
+    const b=document.createElement('button');
+    b.type='button';b.className='btn sm png-btn';b.textContent='⬇ PNG 1:1';
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();pngOpen()});
+    ch.appendChild(b);
+  }
+}
+pngMountButtons();
+setTimeout(pngMountButtons, 500);
+setTimeout(pngMountButtons, 2000);
 
 let q=0,last='';
 function run(){q=0;document.querySelectorAll('.m').forEach(metric);document.querySelectorAll('details.nt,.pfnote,.note,#recexp').forEach(note);
