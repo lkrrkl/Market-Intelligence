@@ -2978,4 +2978,82 @@ const i=document.getElementById('pfinv');if(i)i.value='';st('Aporte registrado e
 /* paso 3: se apaga el trabajo de las tarjetas ocultas (solo las que no alimentan las señales) */
 [['tvCard',()=>{tvCard=function(){}}],['radarRender',()=>{radarRender=function(){}}],['thShow',()=>{thShow=function(){}}],['rotRenderTargets',()=>{rotRenderTargets=function(){}}]].forEach(([n,f])=>{try{f()}catch(e){console.warn('no se pudo apagar '+n,e)}});
 </script>
+<style>
+.ib2{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid #5b9bd5;background:none;color:#5b9bd5;font:italic 700 12px Georgia,serif;padding:0;margin:4px 0 0 6px;flex:none}
+.ibh{display:none!important}
+.m.gm{position:relative;text-align:center}.m.gm>.h{display:none}.m.gm>.ib2{position:absolute;top:2px;right:2px;margin:0}.m.gm>.k{padding:0 18px}
+.gx svg,.pfg svg{display:block;width:100%;max-width:150px;margin:auto}.pfg>svg{max-width:250px}
+#recsig .sgi,#riskb .sgi{display:inline-flex;align-items:center;gap:6px;margin:3px;padding:5px 10px;border:1px solid #3a444e;border-radius:99px;cursor:pointer}
+#recsig .sgi span.mu,#riskb .sgi span.mu{display:none}#riskb .sgs{display:block!important}
+.cr{display:grid;grid-template-columns:70px 1fr 74px;gap:8px;align-items:center;font-size:12px;margin-top:6px}
+.cr u{display:block;position:relative;height:10px;border-radius:5px;background:#ffffff14;text-decoration:none}.cr u i{position:absolute;inset:0 auto 0 0;border-radius:5px}.cr u s{position:absolute;top:-3px;width:3px;height:16px;background:#fff}
+#ipop{position:fixed;inset:0;z-index:99999;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px}#ipop[hidden]{display:none}
+#ipop>div{max-width:420px;max-height:80vh;overflow:auto;width:100%;background:#161b22;border:1px solid #e6b84a;border-radius:16px;padding:16px;font-size:13px;line-height:1.6}
+</style>
+<div id="ipop" hidden onclick="if(event.target===this)this.hidden=true"><div><div id="ipt"></div><button class="btn sm" style="margin-top:12px" onclick="$('ipop').hidden=true">Entendido</button></div></div>
+<script>
+(()=>{
+const R='#ff5c6c',Y='#e6b84a',Gr='#2fd6a0',cl=x=>Math.max(0,Math.min(1,x));
+const pop=h=>{$('ipt').innerHTML=h;$('ipop').hidden=false};
+const ib=fn=>{const b=document.createElement('button');b.type='button';b.className='ib2';b.textContent='i';b.setAttribute('aria-label','Más información');b.onclick=e=>{e.stopPropagation();pop(fn())};return b};
+function gauge(f,z,txt){const pt=(p,r)=>[60-r*Math.cos(Math.PI*p),60-r*Math.sin(Math.PI*p)];let a=0,o='';
+ z.forEach(([e,c])=>{e=cl(e);if(e>a){o+=`<path d="M${pt(a,48)} A48 48 0 0 1 ${pt(e,48)}" fill="none" stroke="${c}" stroke-width="11"/>`;a=e}});
+ return `<svg viewBox="0 0 120 ${txt?82:66}">${o}${f==null?'':`<line x1="60" y1="60" x2="${pt(cl(f),40)[0]}" y2="${pt(cl(f),40)[1]}" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`}<circle cx="60" cy="60" r="4" fill="#fff"/>${txt?`<text x="60" y="79" text-anchor="middle" fill="#eef1f4" font-size="12" font-weight="700">${txt}</text>`:''}</svg>`}
+/* [patrón, mín, máx, zonas, usar valor absoluto, ayuda] */
+const DEF=[[/RSI/,0,100,()=>[[30,Gr],[70,Y],[100,R]],0,'Bajo 30: sobrevendido. Sobre 70: sobrecomprado.'],
+[/Caída/,0,60,()=>[[20,Gr],[40,Y],[60,R]],1,'Cuánto ha caído desde su máximo. Más a la derecha, caída más profunda.'],
+[/Volatilidad/,0,120,()=>[[25,Gr],[60,Y],[120,R]],0,'Cuánto oscila el precio en un año. Verde es más estable.'],
+[/Momentum/,-30,30,()=>[[-5,R],[5,Y],[30,Gr]],0,'Cambio del precio en 30 días.'],
+[/Día malo/,0,10,()=>[[2,Gr],[5,Y],[10,R]],1,'Pérdida diaria que solo se supera 1 de cada 20 días.'],
+[/Mayor (peso|posición)/,0,100,()=>{const m=PROF[prof()].maxPos*100;return[[m,Gr],[m+15,Y],[100,R]]},0,'Peso del activo más grande. El verde es el tope de tu perfil.'],
+[/Diversificación/,1,2.5,()=>[[1.15,R],[1.4,Y],[2.5,Gr]],0,'1× significa que no diversificas. Más alto es mejor.'],
+[/efectiv/,1,8,()=>[[2.5,R],[4,Y],[8,Gr]],0,'A cuántos activos de igual peso equivale tu cartera.']];
+function metric(m){const k=m.querySelector('.k'),v=m.querySelector('.v'),h=m.querySelector('.h');if(!k||!v)return;const d=DEF.find(d=>d[0].test(k.textContent));if(!d)return;
+ let g=m.querySelector('.gx');if(!g){m.classList.add('gm');g=document.createElement('div');g.className='gx';v.before(g);m.appendChild(ib(()=>`<b>${E(k.textContent)}: ${E(v.textContent)}</b><p>${d[5]}</p>${h?E(h.textContent):''}`))}
+ if(g.dataset.v===v.textContent+prof())return;g.dataset.v=v.textContent+prof();
+ let n=parseFloat((v.textContent.replace('−','-').match(/-?\d+(\.\d+)?/)||[])[0]);if(d[4])n=Math.abs(n);
+ const sp=d[2]-d[1];g.innerHTML=gauge(isNaN(n)?null:(n-d[1])/sp,d[3]().map(([e,c])=>[(e-d[1])/sp,c]))}
+function note(e){if(e.dataset.ib||e.id==='instmsg'||e.querySelector('button,input,select,.nrow,[onclick]'))return;e.dataset.ib=1;e.classList.add('ibh');
+ e.after(ib(()=>e.innerHTML.replace(/<summary>[\s\S]*?<\/summary>/,'')))}
+function chip(s){if(s.dataset.ib)return;s.dataset.ib=1;const t=s.querySelector('span.mu');if(!t)return;
+ if(!s.querySelector('b')){const b=document.createElement('b');b.textContent=[...t.querySelectorAll('strong')].map(x=>x.textContent).join(', ')||'Aviso';t.before(b)}
+ const i=document.createElement('span');i.className='ib2';i.textContent='i';i.style.margin=0;s.appendChild(i);s.onclick=()=>pop(`<b>${E(s.querySelector('b').textContent)}</b><p>${t.innerHTML}</p>`)}
+function balance(){const r=$('recsig');if(!r||!r.querySelector('.sgi')||r.querySelector('.sbal'))return;const n={'▲':0,'●':0,'▼':0};r.querySelectorAll('.sgi .ic').forEach(x=>{if(x.textContent in n)n[x.textContent]++});
+ const t=n['▲']+n['●']+n['▼']||1;r.insertAdjacentHTML('afterbegin',`<div class="sbal"><div style="display:flex;height:14px;border-radius:7px;overflow:hidden">${[['▲',Gr],['●',Y],['▼',R]].map(([k,c])=>`<i style="width:${n[k]/t*100}%;background:${c}"></i>`).join('')}</div><div class="mu">A favor ${n['▲']} · neutras ${n['●']} · en contra ${n['▼']}</div></div>`)}
+function health(){const pb=$('pfb');if(!pb)return;let box=$('pfgauge');if(!box){box=document.createElement('div');box.id='pfgauge';box.className='pfg';pb.parentNode.insertBefore(box,$('pfviz')||pb)}
+ const pos=(PFCUR||[]).filter(c=>c.p>0&&c.q>1e-9);if(!pos.length||!PF.length){box.innerHTML='';return}
+ const g=classGaps(),tv=pos.reduce((s,c)=>s+c.p*c.q,0),top=Math.max(...pos.map(c=>c.p*c.q))/tv,max=PROF[prof()].maxPos;
+ const off=Object.values(g.G).reduce((s,x)=>s+Math.abs(x),0)/2,pen=Math.max(0,top-max)*50,sc=Math.round(Math.max(0,100-off*1.5-pen));
+ const lab=sc>=75?'Bueno':sc>=50?'Regular':'Desbalanceado',col=sc>=75?Gr:sc>=50?Y:R,C={Acciones:'#5b9bd5',Oro:Y,Cripto:'#b87333',Liquidez:Gr};
+ box.innerHTML=`<div style="text-align:center;font-weight:700">Salud del portafolio · perfil ${PROF[prof()].n}</div>${gauge(sc/100,[[.5,R],[.75,Y],[1,Gr]],sc+' / 100')}<div style="text-align:center;font-size:18px;font-weight:800;color:${col}">${lab}</div>`
+ +Object.keys(g.T).map(k=>`<div class="cr"><span>${k}</span><u><i style="width:${g.A[k]}%;background:${C[k]}"></i><s style="left:${g.T[k]}%"></s></u><b>${Math.round(g.A[k])}% / ${g.T[k]}%</b></div>`).join('')+'<div class="mu" style="margin:4px 0 12px">Barra: lo que tienes. Línea blanca: tu meta.</div>';
+ box.firstElementChild.appendChild(ib(()=>`<b>Cómo se calcula</b><p>Parte de 100. Resta 1,5 puntos por cada punto de cartera fuera de la meta de tu perfil (${Math.round(off)} ahora) y 0,5 por cada punto en que tu mayor posición supera el tope de ${Math.round(max*100)}%.</p><p>75 o más: bueno. De 50 a 74: regular. Menos de 50: desbalanceado. Es una referencia educativa, no asesoría.</p>`))}
+/* PNG 1:1 */
+async function png(){const a=cur;if(!a||!a.m){st('Carga un activo primero');return}
+ const m=a.m,S=ltStats(m),V=S?ltVerdict(a,S):null,P=a.price||m.last,c=document.createElement('canvas');c.width=c.height=1080;const x=c.getContext('2d');
+ const T=(s,X,Yy,sz,col='#eef1f4',al='left',w=700)=>{x.font=`${w} ${sz}px Arial`;x.fillStyle=col;x.textAlign=al;x.fillText(s,X,Yy,1000)};
+ x.fillStyle='#0a0d11';x.fillRect(0,0,1080,1080);x.strokeStyle=Y;x.lineWidth=4;x.strokeRect(20,20,1040,1040);
+ T(a.symbol.toUpperCase(),60,110,70,Y);T(a.name||'',60,155,30,'#98a2ad');T(money(P),1020,105,56,'#eef1f4','right');
+ if(a.chg!=null)T(sg(a.chg),1020,155,32,a.chg>=0?Gr:R,'right');
+ const v=m.v.slice(-730),s=m.s200.slice(-v.length),all=v.concat(s.filter(z=>z!=null)),lo=Math.min(...all),hi=Math.max(...all);
+ const line=(d,col,w)=>{x.beginPath();let on=0;d.forEach((z,i)=>{if(z==null)return;const X=60+960*i/(d.length-1),Yy=590-370*(z-lo)/(hi-lo||1);on++?x.lineTo(X,Yy):x.moveTo(X,Yy)});x.strokeStyle=col;x.lineWidth=w;x.stroke()};
+ line(v,'#7db3e8',4);line(s,'#c58cff',3);T('Precio (azul) y media de 200 (morado)',60,625,22,'#98a2ad');
+ const g=(X,f,zs,l,val)=>{let p=0;zs.forEach(([e,col])=>{x.beginPath();x.arc(X,770,100,Math.PI*(1+p),Math.PI*(1+e));x.strokeStyle=col;x.lineWidth=24;x.stroke();p=e});
+  const an=Math.PI*(1+cl(f));x.beginPath();x.moveTo(X,770);x.lineTo(X+80*Math.cos(an),770+80*Math.sin(an));x.strokeStyle='#fff';x.lineWidth=7;x.stroke();T(val,X,815,34,'#eef1f4','center');T(l,X,850,22,'#98a2ad','center')};
+ const dd=S?Math.abs(S.dd*100):0;
+ g(200,m.rsi/100,[[.3,Gr],[.7,Y],[1,R]],'RSI',fmt(m.rsi,0));g(540,dd/60,[[.33,Gr],[.67,Y],[1,R]],'Caída desde máximo','−'+fmt(dd,0)+'%');g(880,S?S.vol/120:0,[[.21,Gr],[.5,Y],[1,R]],'Volatilidad anual',S?fmt(S.vol,0)+'%':'—');
+ const col=!V?'#98a2ad':V.cls==='bull'?Gr:V.cls==='bear'?R:Y;x.fillStyle='#161b22';x.fillRect(60,880,960,130);x.fillStyle=col;x.fillRect(60,880,14,130);
+ T('Recomendación a largo plazo',100,920,26,'#98a2ad');T(V?V.L:'HISTORIAL INSUFICIENTE',100,978,44,col);
+ T(new Date().toLocaleDateString('es-CR')+' · Referencia educativa, no es asesoría financiera',540,1045,20,'#98a2ad','center',400);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png')),name=a.symbol.toUpperCase()+'_resumen.png',l=document.createElement('a');
+ l.href=URL.createObjectURL(blob);l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),5000)}
+document.querySelectorAll('#pn-an .bk,#pn-st .bk').forEach(d=>{const b=document.createElement('button');b.className='btn sm';b.textContent='⬇ PNG 1:1';b.onclick=()=>png().catch(e=>st('No se pudo crear la imagen: '+e.message));d.appendChild(b)});
+let q=0,last='';
+function run(){q=0;document.querySelectorAll('.m').forEach(metric);document.querySelectorAll('details.nt,.pfnote,.note,#recexp').forEach(note);
+ document.querySelectorAll('.mu').forEach(e=>{if(e.textContent.startsWith('Cómo leerlo'))note(e)});document.querySelectorAll('#recsig .sgi,#riskb .sgi').forEach(chip);balance();
+ const sig=prof()+PF.length+(PFCUR||[]).map(c=>c.x.symbol+Math.round(c.p*c.q)).join();if(sig!==last&&$('pfb')){last=sig;health()}}
+new MutationObserver(()=>{if(!q)q=setTimeout(run,150)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+run();
+})();
+</script>
 </body></html>
